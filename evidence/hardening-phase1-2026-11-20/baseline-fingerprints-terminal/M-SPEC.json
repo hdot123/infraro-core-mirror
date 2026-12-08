@@ -1,0 +1,43 @@
+{
+  "module": "M-SPEC",
+  "paths": [
+    "docs/specs/",
+    "tests/test_core_delivery_import_contract.py",
+    "tests/test_modules_toml_contract.py"
+  ],
+  "file_count": 5,
+  "files": [
+    {
+      "path": "docs/specs/key-registry.toml",
+      "sha256": "d6501e8230cbb5a321027d83e034dc64f27d67b796192a0b9a3035764d401750"
+    },
+    {
+      "path": "docs/specs/module-capabilities.toml",
+      "sha256": "678a49c2ee783e6207f44b09439f478717f739335a1bdb65553775a49ab58f08"
+    },
+    {
+      "path": "docs/specs/modules.toml",
+      "sha256": "63a3dd197620af5446c144b76b3f429391e76a7af479a7dbe920c715b7f5a326"
+    },
+    {
+      "path": "tests/test_core_delivery_import_contract.py",
+      "sha256": "70129a2158f56e025f943b4ddd4b10cd55e75124ff209ac5983fbb865aea842c"
+    },
+    {
+      "path": "tests/test_modules_toml_contract.py",
+      "sha256": "3a364f928b65ade350df62f689f82336fe97d48f338b00ae120a472d4983cf84"
+    }
+  ],
+  "sha256_of_files_payload": "30094ee47b733e122b06bb873ebe7dacfd810700619c28e565427fcc78ee3df1",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 2,
+    "test_modules": [],
+    "helpers": [
+      "test_core_delivery_import_contract.py",
+      "test_modules_toml_contract.py"
+    ],
+    "fixtures": []
+  }
+}

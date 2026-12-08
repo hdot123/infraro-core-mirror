@@ -1,0 +1,640 @@
+Execute droid task	Set up job	﻿2026-11-09T21:37:19.3087556Z Current runner version: '2.338.0'
+Execute droid task	Set up job	2026-11-09T21:37:19.3100976Z Runner name: 'arc-pve-02-runner-9f87n'
+Execute droid task	Set up job	2026-11-09T21:37:19.3102231Z Runner group name: 'Default'
+Execute droid task	Set up job	2026-11-09T21:37:19.3103622Z Machine name: 'arc-pve-02-runner-9f87n'
+Execute droid task	Set up job	2026-11-09T21:37:19.3109075Z ##[group]GITHUB_TOKEN Permissions
+Execute droid task	Set up job	2026-11-09T21:37:19.3112654Z Contents: read
+Execute droid task	Set up job	2026-11-09T21:37:19.3113470Z Issues: read
+Execute droid task	Set up job	2026-11-09T21:37:19.3114195Z Metadata: read
+Execute droid task	Set up job	2026-11-09T21:37:19.3115106Z ##[endgroup]
+Execute droid task	Set up job	2026-11-09T21:37:19.3118864Z Secret source: Actions
+Execute droid task	Set up job	2026-11-09T21:37:19.3120225Z Cache mode: write
+Execute droid task	Set up job	2026-11-09T21:37:19.3121474Z Prepare workflow directory
+Execute droid task	Set up job	2026-11-09T21:37:19.3729479Z Prepare all required actions
+Execute droid task	Set up job	2026-11-09T21:37:19.3813473Z Getting action download info
+Execute droid task	Set up job	2026-11-09T21:37:20.4642359Z Download action repository 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+Execute droid task	Set up job	2026-11-09T21:37:21.6667180Z Complete job name: Execute droid task
+Execute droid task	Validate payload	﻿2026-11-09T21:37:21.8362663Z ##[group]Run set -euo pipefail
+Execute droid task	Validate payload	2026-11-09T21:37:21.8365340Z [36;1mset -euo pipefail[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8367008Z [36;1m# 验证必需字段（值经 env: 传入，脚本零内联表达式）[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8368991Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8371084Z [36;1mif [[ -z "$KIND" || -z "$TASK_ID" || -z "$REPO" ]]; then[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8374305Z [36;1m  echo "::error::Missing required payload fields (kind/task_id/repo)"[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8376870Z [36;1m  exit 1[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8378400Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8379548Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8381562Z [36;1m# 刀0.6 切换点（直狠版裁定 2026-11-06）：白名单仅 github-frontdoor。[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8384577Z [36;1m# 老 kind（linear-gateway/error-gateway）在此拒收——老链断的第一道闸，[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8387311Z [36;1m# 拒绝面单一（本步 fail-closed），Gate A 的 linear-gateway 条件与 inflight[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8390495Z [36;1m# 帽闸的 linear-gateway 条件对新链天然不命中（无老 kind 单可进闸）。[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8394413Z [36;1mif [[ "$KIND" != "github-frontdoor" ]]; then[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8399013Z [36;1m  echo "::error::Invalid kind: $KIND (only github-frontdoor is accepted; linear-gateway/error-gateway retired at the knife06 cutover)"[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8403754Z [36;1m  exit 1[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8405340Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8406647Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8408453Z [36;1m# P8-M2 铸造口校验：repository_dispatch 铸造通道必须有 cast-stamp[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8411581Z [36;1m# （HMAC-SHA256，键=DISPATCH_TOKEN 值，msg=payload 规范形 JSON）。[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8414423Z [36;1m# 只有前门（droid-frontdoor Prepare 步）与空位放行（inflight_cap[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8417137Z [36;1m# dispatch_droid_task）两个持 DISPATCH_TOKEN 的合法铸单方能算出——[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8419526Z [36;1m# 任何绕过前门六道闸直接铸造 github-frontdoor 的 token（无 stamp/[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8422274Z [36;1m# 错 stamp）在此 fail-closed 拒收，身份链强度不再等于最弱的可派发[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8424983Z [36;1m# token。payload 规范形由事件文件（GITHUB_EVENT_PATH）重读，stamp[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8427131Z [36;1m# 键本身从规范形剔除后再计算（铸单侧同构）。[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8428759Z [36;1mpython3 - <<'PY'[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8431086Z [36;1mimport hashlib, hmac, json, os, sys[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8433039Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8434810Z [36;1mtry:[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8436878Z [36;1m    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8439799Z [36;1m        payload = json.load(fh).get("client_payload") or {}[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8442826Z [36;1mexcept Exception as exc:[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8445601Z [36;1m    print(f"::error::cast-stamp: unreadable event payload ({exc})")[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8448076Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8449858Z [36;1mexpected = os.environ.get("P_CAST_STAMP") or ""[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8452786Z [36;1mkey = os.environ.get("P_CAST_KEY") or ""[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8455274Z [36;1mstamp_face = dict(payload)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8457154Z [36;1mstamp_face.pop("cast_stamp", None)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8460323Z [36;1mcanonical = json.dumps(stamp_face, sort_keys=True, separators=(",", ":"))[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8465779Z [36;1mcomputed = hmac.new(key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8469137Z [36;1mif not expected:[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8472758Z [36;1m    print("::error::cast-stamp: missing cast_stamp — direct casts bypassing the frontdoor gates are rejected (P8-M2)")[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8476514Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8478214Z [36;1mif not key:[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8480559Z [36;1m    print("::error::cast-stamp: DISPATCH_TOKEN unavailable — cannot verify cast authorization")[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8483862Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8486036Z [36;1mif not hmac.compare_digest(computed, expected):[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8489453Z [36;1m    print("::error::cast-stamp: HMAC mismatch — cast not authorized by the DISPATCH_TOKEN holder (P8-M2)")[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8493233Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8495308Z [36;1mprint("✓ cast-stamp verified (P8-M2 铸造口校验通过)")[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8498026Z [36;1mPY[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8499198Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8501002Z [36;1m# 验证 kind-specific context 字段[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8503233Z [36;1mif [[ "$KIND" == "github-frontdoor" ]]; then[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8505695Z [36;1m  # 前门单必带 role（原案 §3.3；执行器侧纵深校验，前门已先验一轮）[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8507827Z [36;1m  if [[ -z "${P_ROLE:-}" ]]; then[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8509795Z [36;1m    echo "::error::github-frontdoor requires payload.role"[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8512100Z [36;1m    exit 1[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8513535Z [36;1m  fi[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8515040Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8516266Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8518291Z [36;1mecho "✓ Payload validated: kind=$KIND task_id=$TASK_ID repo=$REPO"[0m
+Execute droid task	Validate payload	2026-11-09T21:37:21.8553642Z shell: /usr/bin/bash -e {0}
+Execute droid task	Validate payload	2026-11-09T21:37:21.8556237Z env:
+Execute droid task	Validate payload	2026-11-09T21:37:21.8557705Z   KIND: github-frontdoor
+Execute droid task	Validate payload	2026-11-09T21:37:21.8559281Z   TASK_ID: gh-602-6752098652
+Execute droid task	Validate payload	2026-11-09T21:37:21.8561792Z   REPO: hdot123/infraro-core
+Execute droid task	Validate payload	2026-11-09T21:37:21.8563653Z   P_ROLE: developer
+Execute droid task	Validate payload	2026-11-09T21:37:21.8565419Z   P_ERROR_TYPE: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8566711Z   P_METHOD: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8568054Z   P_FAILED_EVENT: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8569301Z   P_IDENTIFIER: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8570955Z   P_TEAM_KEY: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8572195Z   P_TITLE: 
+Execute droid task	Validate payload	2026-11-09T21:37:21.8574286Z   P_CAST_STAMP: 523036f11380f8787e3ff22fe8ef915fdf6e4175338fd197aecc0bd0eb198d3a
+Execute droid task	Validate payload	2026-11-09T21:37:21.8578730Z   P_CAST_KEY: ***
+Execute droid task	Validate payload	2026-11-09T21:37:21.8580023Z ##[endgroup]
+Execute droid task	Validate payload	2026-11-09T21:37:21.9176542Z ✓ cast-stamp verified (P8-M2 铸造口校验通过)
+Execute droid task	Validate payload	2026-11-09T21:37:21.9201099Z ✓ Payload validated: kind=github-frontdoor task_id=gh-602-6752098652 repo=hdot123/infraro-core
+Execute droid task	Checkout executor host repo (self)	﻿2026-11-09T21:37:21.9849568Z ##[group]Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9852237Z with:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9853513Z   repository: hdot123/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9857229Z   token: ***
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9858644Z   persist-credentials: false
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9860172Z   ssh-strict: true
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9861562Z   ssh-user: git
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9862746Z   clean: true
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9864118Z   sparse-checkout-cone-mode: true
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9865872Z   fetch-depth: 1
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9867264Z   fetch-tags: false
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9868550Z   show-progress: true
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9869831Z   lfs: false
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9871173Z   submodules: false
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9872480Z   set-safe-directory: true
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9874301Z   allow-unsafe-pr-checkout: false
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:21.9876026Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.1925373Z Syncing repository: hdot123/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.1934314Z ##[group]Getting Git version info
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.1939514Z Working directory is '/home/runner/_work/infraro-core/infraro-core'
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.1947885Z [command]/usr/bin/git version
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.1951732Z git version 2.55.0
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2006477Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2024536Z Temporarily overriding HOME='/home/runner/_work/_temp/3efb7ab7-61f8-4c7e-86ab-744aee83be50' before making global git config changes
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2032166Z Adding repository directory to the temporary git global config as a safe directory
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2036636Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2080401Z Deleting the contents of '/home/runner/_work/infraro-core/infraro-core'
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2088861Z ##[group]Initializing the repository
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2100929Z [command]/usr/bin/git init /home/runner/_work/infraro-core/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2165985Z hint: Using 'master' as the name for the initial branch. This default branch name
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2172254Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2178080Z hint: to use in all of your new repositories, which will suppress this warning,
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2182758Z hint: call:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2185550Z hint:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2188544Z hint: 	git config --global init.defaultBranch <name>
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2192336Z hint:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2196341Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2202048Z hint: 'development'. The just-created branch can be renamed via this command:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2206109Z hint:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2207541Z hint: 	git branch -m <name>
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2208949Z hint:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2211413Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2217104Z Initialized empty Git repository in /home/runner/_work/infraro-core/infraro-core/.git/
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2223781Z [command]/usr/bin/git remote add origin https://github.com/hdot123/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2251879Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2256886Z ##[group]Disabling automatic garbage collection
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2261241Z [command]/usr/bin/git config --local gc.auto 0
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2315193Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2319495Z ##[group]Setting up auth
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2332842Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2392172Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2815383Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.2885151Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3316437Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3374622Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3801370Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3861914Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3864568Z ##[group]Fetching the repository
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:22.3884603Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0fc818f8b2e53308828e520d128262a19ddc82f9:refs/remotes/origin/main
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3591208Z From https://github.com/hdot123/infraro-core
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3592978Z  * [new ref]         0fc818f8b2e53308828e520d128262a19ddc82f9 -> origin/main
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3603815Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3605537Z ##[group]Determining the checkout info
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3609404Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3622170Z [command]/usr/bin/git sparse-checkout disable
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3687713Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3733562Z ##[group]Checking out the ref
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.3742287Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4594202Z Switched to a new branch 'main'
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4595780Z branch 'main' set up to track 'origin/main'.
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4609125Z ##[endgroup]
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4680395Z [command]/usr/bin/git log -1 --format=%H
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4719078Z 0fc818f8b2e53308828e520d128262a19ddc82f9
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4735719Z ##[group]Removing auth
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4743694Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.4805396Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5225616Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5275411Z http.https://github.com/.extraheader
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5288792Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5337408Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5775702Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.5829387Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Checkout executor host repo (self)	2026-11-09T21:37:24.6251171Z ##[endgroup]
+Execute droid task	Install Droid CLI	﻿2026-11-09T21:37:24.6489943Z ##[group]Run set -euo pipefail
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6491196Z [36;1mset -euo pipefail[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6491897Z [36;1m# 宿主候选择优（D1-c，移植自 droid-review.yml 同款链路）：扫描两条安装[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6492697Z [36;1m# 路径（/usr/local/bin/droid + ~/.local/bin/droid），语义化版本比较选[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6493489Z [36;1m# 最新——不再 first-on-PATH 锁死旧版。候选非空零外网下载；双路径皆缺失[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6494404Z [36;1m# 时 fallback 原 curl 下载路径（GitHub-hosted 兼容）。[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6495150Z [36;1m# --max-time 300：INFRA-613 运维插曲——下载挂死时在 5×300s 窗口内自救，[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6495809Z [36;1m# 快速红灯而非 45min 挂死。[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6496488Z [36;1mHOST_CANDIDATES="/usr/local/bin/droid $HOME/.local/bin/droid"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6497225Z [36;1mBEST_PATH=""[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6497679Z [36;1mBEST_MAJOR=-1[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6498144Z [36;1mBEST_MINOR=-1[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6498631Z [36;1mfor CAND in $HOST_CANDIDATES; do[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6499203Z [36;1m  [ -x "$CAND" ] || continue[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6500230Z [36;1m  CAND_TEXT="$("$CAND" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6501399Z [36;1m  CAND_MAJOR="${CAND_TEXT%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6502097Z [36;1m  case "$CAND_MAJOR" in ''|*[!0-9]*) CAND_MAJOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6502800Z [36;1m  CAND_MINOR="${CAND_TEXT#*.}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6503555Z [36;1m  CAND_MINOR="${CAND_MINOR%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6504466Z [36;1m  case "$CAND_MINOR" in ''|*[!0-9]*) CAND_MINOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6505798Z [36;1m  if [ "$CAND_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$CAND_MAJOR" -eq "$BEST_MAJOR" ] && [ "$CAND_MINOR" -gt "$BEST_MINOR" ]; }; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6506882Z [36;1m    BEST_PATH="$CAND"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6507399Z [36;1m    BEST_MAJOR="$CAND_MAJOR"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6508089Z [36;1m    BEST_MINOR="$CAND_MINOR"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6508594Z [36;1m  fi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6508976Z [36;1mdone[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6509364Z [36;1m[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6509815Z [36;1mif [ -z "$BEST_PATH" ]; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6510857Z [36;1m  echo "::warning::droid not found on host, falling back to download"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6512154Z [36;1m  curl --retry 5 --retry-delay 2 --retry-all-errors --max-time 300 -fsSL https://app.factory.ai/cli | sh[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6514382Z [36;1m  echo "$HOME/.local/bin" >> "$GITHUB_PATH"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6515215Z [36;1m  BEST_PATH="$HOME/.local/bin/droid"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6515819Z [36;1m  FALLBACK_DOWNLOADED=1[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6516307Z [36;1mfi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6516679Z [36;1m[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6517147Z [36;1m# 选择支配执行（D1-c 追加）：PATH 裸 droid 未解析到被选二进制（双路径[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6517809Z [36;1m# 漂移或唯一候选不在 PATH）时，把选中目录前插 GITHUB_PATH，防静默用旧版。[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6518441Z [36;1m# PATH 解析份更新时跳过写入（防降级，warn-only）。[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6519131Z [36;1mRESOLVED_DROID="$(command -v droid 2>/dev/null || true)"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6519817Z [36;1mPREPEND_SELECTION="true"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6520948Z [36;1mif [ -n "$RESOLVED_DROID" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6522204Z [36;1m  RES_TEXT="$("$RESOLVED_DROID" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6523244Z [36;1m  RES_MAJOR="${RES_TEXT%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6524246Z [36;1m  case "$RES_MAJOR" in ''|*[!0-9]*) RES_MAJOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6524942Z [36;1m  RES_MINOR="${RES_TEXT#*.}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6525488Z [36;1m  RES_MINOR="${RES_MINOR%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6526128Z [36;1m  case "$RES_MINOR" in ''|*[!0-9]*) RES_MINOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6527331Z [36;1m  if [ "$RES_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$RES_MAJOR" -eq "$BEST_MAJOR" ] && [ "$RES_MINOR" -gt "$BEST_MINOR" ]; }; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6528296Z [36;1m    PREPEND_SELECTION="false"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6529715Z [36;1m    echo "::warning::PATH-resolved droid $RESOLVED_DROID ($RES_TEXT) newer than selected $BEST_PATH ($BEST_MAJOR.$BEST_MINOR) — skip GITHUB_PATH prepend (no downgrade)"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6531922Z [36;1m  fi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6532339Z [36;1mfi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6533212Z [36;1mif [ -z "${FALLBACK_DOWNLOADED:-}" ] && [ "$PREPEND_SELECTION" = "true" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6534746Z [36;1m  SEL_DIR="$(dirname "$BEST_PATH")"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6535717Z [36;1m  echo "✓ Selection-dominant: prepending $SEL_DIR to GITHUB_PATH (bare droid → $BEST_PATH)"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6536692Z [36;1m  echo "$SEL_DIR" >> "$GITHUB_PATH"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6537378Z [36;1mfi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6537887Z [36;1m[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6538326Z [36;1m# 生效路径与版本打印 + 下限 0.200 检查（D1-e，warn-only 不阻断）[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6539290Z [36;1mEFFECTIVE_TEXT="$("$BEST_PATH" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6540436Z [36;1mEFFECTIVE_TEXT="${EFFECTIVE_TEXT:-unknown}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6541615Z [36;1mecho "✓ Effective droid CLI: $BEST_PATH (version $EFFECTIVE_TEXT)"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6542451Z [36;1mEFF_MAJOR="${EFFECTIVE_TEXT%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6543138Z [36;1mcase "$EFF_MAJOR" in ''|*[!0-9]*) EFF_MAJOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6544352Z [36;1mEFF_MINOR="${EFFECTIVE_TEXT#*.}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6545048Z [36;1mEFF_MINOR="${EFF_MINOR%%.*}"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6545701Z [36;1mcase "$EFF_MINOR" in ''|*[!0-9]*) EFF_MINOR=0 ;; esac[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6546496Z [36;1mif [ "$EFF_MAJOR" -gt 0 ] || [ "$EFF_MINOR" -ge 200 ]; then[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6547330Z [36;1m  : # floor satisfied[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6547934Z [36;1melse[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6548690Z [36;1m  echo "::warning::host droid $EFFECTIVE_TEXT ($BEST_PATH) < 0.200 — warn-only, not blocking (D1-e)"[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6549575Z [36;1mfi[0m
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6570034Z shell: /usr/bin/bash -e {0}
+Execute droid task	Install Droid CLI	2026-11-09T21:37:24.6571086Z ##[endgroup]
+Execute droid task	Install Droid CLI	2026-11-09T21:37:25.0238926Z ✓ Effective droid CLI: /usr/local/bin/droid (version 0.245.0)
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	﻿2026-11-09T21:37:25.0603355Z Prepare all required actions
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0893678Z ##[group]Run ./.github/actions/setup-byom-go-github
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0894738Z with:
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0895564Z   go-github-run-token: ***
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0896641Z   byom-model: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0897365Z ##[endgroup]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.0999927Z ##[start-action display=Write BYOM settings file;id=__self.__run]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1054708Z ##[group]Run set -euo pipefail
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1055420Z [36;1mset -euo pipefail[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1056102Z [36;1m# LLM 链路（go-github，2026-09-27 F3 起 dynamic 分时路由，经 Worker 入口）：[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1056994Z [36;1m# CI → https://gh.lumivane.dpdns.org（域名不变——org policy[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1057803Z [36;1m# allowedBaseUrls 白名单老域名，2026-09-27 实证换原生域会被[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1058580Z [36;1m# 「Model blocked by organization policy」拦，run 36283619676）[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1059433Z [36;1m# → droid-review-gateway Worker（CF account 0a14f655，zone[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1060550Z [36;1m# lumivane.dpdns.org 所在账号；custom domain 绑定）三合一入口层：[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1061680Z [36;1m#   ① IP 门禁：GitHub Actions CIDR（KV 6h 缓存，fail-closed）∪[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1062611Z [36;1m#      静态白名单（两台白名单服务器出口，明细见 cf-registry[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1063269Z [36;1m#      Worker 条目）→ 403；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1063912Z [36;1m#   ② 时段标记：Mon-Fri UTC 01-04/06-10 → peak，否则 off-peak，[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1064760Z [36;1m#      注入 cf-aig-metadata.time_slot；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1065417Z [36;1m#   ③ 非流式请求改写 stream=true 转发 + 聚合 SSE 回完整 JSON[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1066095Z [36;1m#      （根治 /compat 统一入口 ~9s 非流式首字节墙，29×504 实证）；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1066690Z [36;1m#      流式原样透传；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1067287Z [36;1m#   ④ CI_KEY 门禁（2026-09-27 F2，三合一 → 四合一）：REQUIRE_CI_KEY=true[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1068097Z [36;1m#      时 x-ci-key 缺失/不匹配 → 401 {error:"unauthorized"}（零细节[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1068821Z [36;1m#      泄露，常量时间比较）；IP 门禁语义退出（GUARD_MODE=off）。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1069624Z [36;1m# Worker 下游 = CF AI Gateway「go-github」@ 0a14f655 /compat +[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1070666Z [36;1m# dynamic/droid-review 动态路由（dashboard 侧配置，Worker 零改动；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1071738Z [36;1m# 2026-10-30 起上游 = GLM 官方 coding 端点，仅标准 ***
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1072627Z [36;1m# baseUrl 域名与路径保持 provider-direct 形态不变（/custom-opencode-go/v1）——[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1073431Z [36;1m# 路径由 Worker 统一接管并转发 /compat，CI 侧零路径变更；[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1074598Z [36;1m# guard Worker（go-github.exa.edu.kg）已于 2026-09-27 退役删除，[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1075322Z [36;1m# 门禁职责由本 Worker 在同一实链入口域上承接。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1075913Z [36;1m# 完全脱离 node01 内网（Kong/new-api 均不再经过），公网直达。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1076651Z [36;1m# 链路形态（实测 2026-09-27 F3 交接探针 200 + cf-aig-cache-status MISS）：[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1077601Z [36;1m#   - x-ci-key: Worker 层 CI_KEY 共享密钥（常量时间比较；REQUIRE_CI_KEY[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1078694Z [36;1m#     =true 后为过 Worker 的唯一通行证，缺失/不匹配 → 401 零细节）[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1079610Z [36;1m#   - cf-aig-authorization: 网关认证（run token，AI Gateway Run 权限）[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1080919Z [36;1m#   - Authorization: CF 路由模式（2026-10-18 用户裁定）下由 Worker 一律[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1081687Z [36;1m#     剥离、不透传——上游 provider 认证统一由 AI Gateway 端存储的[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1082842Z [36;1m#     credential 承担（客户端带了也到不了 provider）。CI 侧 apiKey 仅[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1083684Z [36;1m#     为满足 custom provider 必填约束的占位值，无认证语义。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1084734Z [36;1m#   - x-opencode-session / x-opencode-request: 已退役（2026-10-30[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1085558Z [36;1m#     上游切换 GLM 官方）。旧 opencode SDK 硬性要求 session 头（缺头[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1086332Z [36;1m#     400 MissingSessionID）；新 opencode SDK 与 GLM 官方均为标准[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1087315Z [36;1m#     ***
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1087994Z [36;1m#   - User-Agent: 自标识编程 agent（上游条款要求，非通用 SDK UA）[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1088735Z [36;1m# 凭证只经 action inputs → step env → settings.json，不落 job env[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1089573Z [36;1m# （用户裁定 2026-09-21：BYOM 配置收敛 composite action）。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1090869Z [36;1m#[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1091721Z [36;1m# 合并写铁律（2026-09-21 事故）：禁止 `cat >` 整文件覆盖——同脚本在[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1092478Z [36;1m# 本机/自托管环境执行时会把用户已有 customModels 全部清空。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1093329Z [36;1m# 合并语义：BYOM 条目恒占 customModels[0]（引擎脚本 fallback 与凭证[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1094563Z [36;1m# 注入都读 [0]），同 id 旧条目原位替换，其余模型原样保留。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1095270Z [36;1mmkdir -p ~/.factory[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1095795Z [36;1mpython3 << 'PYEOF'[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1096286Z [36;1mimport json, os[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1096738Z [36;1m[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1097202Z [36;1m# 模型元数据内嵌为 raw-string JSON（不带凭证；凭证只在下方注入）[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1098095Z [36;1mENTRY = json.loads(r"""[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1098631Z [36;1m{[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1099191Z [36;1m  "customModels": [[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1100043Z [36;1m    {[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1101007Z [36;1m      "model": "dynamic/droid-review",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1101708Z [36;1m      "id": "custom:DeepSeek-V4.1-Flash-Go",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1102486Z [36;1m      "displayName": "DeepSeek V4.1 Flash (OpenCode Go)",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1103517Z [36;1m      "baseUrl": "https://gh.lumivane.dpdns.org/custom-opencode-go/v1",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1104515Z [36;1m      "apiKey": "",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1105130Z [36;1m      "provider": "generic-chat-completion-api",[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1105804Z [36;1m      "maxOutputTokens": 65536,[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1106372Z [36;1m      "noImageSupport": true,[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1107064Z [36;1m      "extraHeaders": {}[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1107689Z [36;1m    }[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1108068Z [36;1m  ][0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1108426Z [36;1m}[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1108788Z [36;1m""")[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1109195Z [36;1mbyom = ENTRY['customModels'][0][0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1109911Z [36;1m# Inject credentials from step env. KeyError here aborts BEFORE any[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1111330Z [36;1m# file write, so a local dry-run without secrets never touches disk.[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1112194Z [36;1m# CF 路由模式（2026-10-18 用户裁定）：上游凭证由 CF AI Gateway 端[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1112883Z [36;1m# provider 存储 credential 承担，CI 不携带任何上游 key。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1114545Z [36;1m# apiKey 仅占位（generic-chat-completion-api provider 必填非空），[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1115787Z [36;1m# 值到达 Worker 即被剥离，无认证语义、无需轮换。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1116418Z [36;1mbyom['apiKey'] = 'cf-route'[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1116961Z [36;1mextra_headers = {[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1117662Z [36;1m    'cf-aig-authorization': 'Bearer ' + os.environ['GO_GITHUB_RUN_TOKEN'],[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1118479Z [36;1m    'User-Agent': 'droid-ci/1.0',[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1119005Z [36;1m}[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1119674Z [36;1m# Worker 层 CI_KEY 门禁头（2026-09-27 F2）：REQUIRE_CI_KEY=true 后[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1120776Z [36;1m# x-ci-key 是过 Worker 的唯一通行证。未配置时省略该头而非发空值——[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1121500Z [36;1m# pull_request_target 读 base 定义的 with: 块，过渡窗口内 base 尚无[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1122649Z [36;1m# worker-ci-key 键；缺失即不发头，由 Worker 侧 401 fail-closed 兜底[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1123289Z [36;1m# （CI 侧不做二次判定，门禁单一真源 = Worker）。[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1124244Z [36;1mworker_ci_key = os.environ.get('WORKER_CI_KEY', '').strip()[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1125020Z [36;1mif worker_ci_key:[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1125557Z [36;1m    extra_headers['x-ci-key'] = worker_ci_key[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1126183Z [36;1mbyom['extraHeaders'] = extra_headers[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1126978Z [36;1mp = os.path.expanduser('~/.factory/settings.json')[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1127575Z [36;1mtry:[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1127984Z [36;1m    d = json.load(open(p))[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1128486Z [36;1mexcept FileNotFoundError:[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1128964Z [36;1m    d = {}[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1129934Z [36;1mmodels = [m for m in d.get('customModels', []) if m.get('id') != byom['id']][0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1131230Z [36;1md['customModels'] = [byom] + models[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1131994Z [36;1mjson.dump(d, open(p, 'w'), indent=2)[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1133319Z [36;1mprint('BYOM settings merged: customModels[0]=%s (%d models total)'[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1134616Z [36;1m      % (byom['id'], len(d['customModels'])))[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1135254Z [36;1mPYEOF[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1158081Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1158864Z env:
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1159738Z   GO_GITHUB_RUN_TOKEN: ***
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1160413Z   WORKER_CI_KEY: 
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1160895Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1161654Z ##[endgroup]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1568857Z BYOM settings merged: customModels[0]=custom:DeepSeek-V4.1-Flash-Go (1 models total)
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1645938Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=64]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1652551Z ##[start-action display=Export BYOM model for engine script;id=__self.__run_2]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1734969Z ##[group]Run echo "BYOM_MODEL=custom:DeepSeek-V4.1-Flash-Go" >> "$GITHUB_ENV"
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1737067Z [36;1mecho "BYOM_MODEL=custom:DeepSeek-V4.1-Flash-Go" >> "$GITHUB_ENV"[0m
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1787796Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1788566Z ##[endgroup]
+Execute droid task	Setup BYOM (go-github / DeepSeek V4.1 Flash)	2026-11-09T21:37:25.1878656Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=22]
+Execute droid task	Gate verdict (explicit aggregator)	﻿2026-11-09T21:37:25.2073514Z ##[group]Run set -euo pipefail
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2074479Z [36;1mset -euo pipefail[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2075127Z [36;1m# 显式判定契约：仅两闸的显式 skip=true 拦停（Gate A completed 短路 /[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2075850Z [36;1m# 帽闸 defer 满帽）。空串或 false = 闸未适用或闸放行——不再让下游依赖[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2076523Z [36;1m# 空串 != 'true' 的偶然真值。判定结果四态自述，缺省输出显式落 false。[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2077329Z [36;1mif [ "${LINEAR_SKIP:-}" = "true" ] || [ "${INFLIGHT_SKIP:-}" = "true" ]; then[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2078148Z [36;1m  echo "go=false" >> "$GITHUB_OUTPUT"[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2079289Z [36;1m  echo "✗ Gate verdict: gate skip=true (linear=${LINEAR_SKIP:-<unset>} inflight=${INFLIGHT_SKIP:-<unset>}) — task not admitted"[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2080779Z [36;1m  exit 0[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2081294Z [36;1mfi[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2082283Z [36;1mecho "go=true" >> "$GITHUB_OUTPUT"[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2083345Z [36;1mecho "✓ Gate verdict: no gate skipped (linear=${LINEAR_SKIP:-<unset>} inflight=${INFLIGHT_SKIP:-<unset>}) — go"[0m
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2104809Z shell: /usr/bin/bash -e {0}
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2105353Z env:
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2105807Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2106777Z   LINEAR_SKIP: 
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2107283Z   INFLIGHT_SKIP: 
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2107709Z ##[endgroup]
+Execute droid task	Gate verdict (explicit aggregator)	2026-11-09T21:37:25.2177032Z ✓ Gate verdict: no gate skipped (linear=<unset> inflight=<unset>) — go
+Execute droid task	Budget record (observe-only)	﻿2026-11-09T21:37:25.2286569Z ##[group]Run set -euo pipefail
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2287349Z [36;1mset -euo pipefail[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2288113Z [36;1m# linear-gateway 卡带 identifier；error-gateway 无 → 回退 task_id 作 ref[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2288918Z [36;1mREF="${B_REF:-$P_TASK_ID}"[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2289467Z [36;1mif [ -z "$REF" ]; then[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2290205Z [36;1m  echo "::warning::Budget record skipped: no ref resolvable from payload"[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2291502Z [36;1m  exit 0[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2291950Z [36;1mfi[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2292745Z [36;1mwebhook-scripts/record-dispatch.sh "$B_SOURCE" "$REF" "$B_KIND" "${B_TITLE:-unknown}" || true[0m
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2312625Z shell: /usr/bin/bash -e {0}
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2313170Z env:
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2313615Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2314347Z   B_SOURCE: droid-task
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2314971Z   B_REF: 
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2315645Z   B_KIND: github-frontdoor
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2316162Z   B_TITLE: 
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2316667Z   P_TASK_ID: gh-602-6752098652
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2317158Z ##[endgroup]
+Execute droid task	Budget record (observe-only)	2026-11-09T21:37:25.2934746Z [POSTHOG] Skipping event (no POSTHOG_API_KEY): budget_ok
+Execute droid task	Checkout target repo	﻿2026-11-09T21:37:25.4901551Z ##[group]Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4902469Z with:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4902921Z   repository: hdot123/infraro-core
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4904325Z   token: ***
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4904838Z   persist-credentials: false
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4905342Z   path: target-repo
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4905774Z   ssh-strict: true
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4906201Z   ssh-user: git
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4906610Z   clean: true
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4907050Z   sparse-checkout-cone-mode: true
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4907580Z   fetch-depth: 1
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4908022Z   fetch-tags: false
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4908457Z   show-progress: true
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4908902Z   lfs: false
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4909300Z   submodules: false
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4909817Z   set-safe-directory: true
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4910552Z   allow-unsafe-pr-checkout: false
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4911091Z env:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4911532Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.4912098Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6571135Z Syncing repository: hdot123/infraro-core
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6585211Z ##[group]Getting Git version info
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6586241Z Working directory is '/home/runner/_work/infraro-core/infraro-core/target-repo'
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6645464Z [command]/usr/bin/git version
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6720817Z git version 2.55.0
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6768394Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6798453Z Temporarily overriding HOME='/home/runner/_work/_temp/35158cb0-c890-4063-8d73-b2ebfc8b07ca' before making global git config changes
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6801315Z Adding repository directory to the temporary git global config as a safe directory
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6811328Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core/target-repo
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6871221Z ##[group]Initializing the repository
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6883336Z [command]/usr/bin/git init /home/runner/_work/infraro-core/infraro-core/target-repo
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6945178Z Initialized empty Git repository in /home/runner/_work/infraro-core/infraro-core/target-repo/.git/
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6947938Z hint: Using 'master' as the name for the initial branch. This default branch name
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6959745Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6961140Z hint: to use in all of your new repositories, which will suppress this warning,
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6962077Z hint: call:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6963215Z hint:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6964355Z hint: 	git config --global init.defaultBranch <name>
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6965120Z hint:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6965790Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6966824Z hint: 'development'. The just-created branch can be renamed via this command:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6968206Z hint:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6969165Z hint: 	git branch -m <name>
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6969762Z hint:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6970852Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.6973043Z [command]/usr/bin/git remote add origin https://github.com/hdot123/infraro-core
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7019461Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7020740Z ##[group]Disabling automatic garbage collection
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7028616Z [command]/usr/bin/git config --local gc.auto 0
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7078572Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7079419Z ##[group]Setting up auth
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7092987Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7147906Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7603093Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.7657817Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8121559Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8183079Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8634371Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8694623Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8695536Z ##[group]Fetching the repository
+Execute droid task	Checkout target repo	2026-11-09T21:37:25.8713200Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0fc818f8b2e53308828e520d128262a19ddc82f9:refs/remotes/origin/main
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0731541Z From https://github.com/hdot123/infraro-core
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0732470Z  * [new ref]         0fc818f8b2e53308828e520d128262a19ddc82f9 -> origin/main
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0742699Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0743367Z ##[group]Determining the checkout info
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0748365Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0759650Z [command]/usr/bin/git sparse-checkout disable
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0826481Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0868991Z ##[group]Checking out the ref
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.0877538Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1775466Z Switched to a new branch 'main'
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1776478Z branch 'main' set up to track 'origin/main'.
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1791659Z ##[endgroup]
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1866359Z [command]/usr/bin/git log -1 --format=%H
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1906969Z 0fc818f8b2e53308828e520d128262a19ddc82f9
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1928047Z ##[group]Removing auth
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.1938578Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2001289Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2418983Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2460939Z http.https://github.com/.extraheader
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2473557Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2522814Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2928240Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.2980170Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Checkout target repo	2026-11-09T21:37:28.3384240Z ##[endgroup]
+Execute droid task	Configure git identity	﻿2026-11-09T21:37:28.3689295Z ##[group]Run set -euo pipefail
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3690011Z [36;1mset -euo pipefail[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3690800Z [36;1mgit config user.name "droid-task[bot]"[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3691619Z [36;1mgit config user.email "droid-task[bot]@users.noreply.github.com"[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3692426Z [36;1mgit -C target-repo config user.name "droid-task[bot]"[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3693306Z [36;1mgit -C target-repo config user.email "droid-task[bot]@users.noreply.github.com"[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3694698Z [36;1m# r16 sweep D 配套：checkout 已 persist-credentials: false（PAT 不再[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3695660Z [36;1m# 持久进 .git/config），droid 的 push 改走 gh credential helper[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3696622Z [36;1m# （GH_TOKEN=DISPATCH_TOKEN，值不进命令行与日志）——droid-autofix.yml[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3697340Z [36;1m# 同款解法（其 263-264 行注释即本机教训：裸关持久化会让 push 403）。[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3698357Z [36;1mgit -C target-repo config credential.helper '!gh auth git-credential'[0m
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3717861Z shell: /usr/bin/bash -e {0}
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3718513Z env:
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3718877Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Configure git identity	2026-11-09T21:37:28.3719367Z ##[endgroup]
+Execute droid task	Build prompt (github-frontdoor)	﻿2026-11-09T21:37:28.3965922Z ##[group]Run set -euo pipefail
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3966556Z [36;1mset -euo pipefail[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3967038Z [36;1m# 执行器侧 role 白名单校验（纵深防御第二道，原案 §3.3——前门已拒非法[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3967694Z [36;1m# role 于门前；执行器不信任 payload 直通）。一期仅 developer（原案 §4.1[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3968310Z [36;1m# 首批角色），fail-closed。[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3968743Z [36;1mcase "$P_ROLE" in[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3969147Z [36;1m  developer) ;;[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3969539Z [36;1m  *)[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3970157Z [36;1m    echo "::error::github-frontdoor role not allowed: $P_ROLE (allowed: developer)"[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3971142Z [36;1m    exit 1[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3971512Z [36;1m    ;;[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3971855Z [36;1mesac[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3972265Z [36;1m# 组装前门 prompt（工单正文原样透传 + 交活契约；元数据零注入）。[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3972848Z [36;1m# 红线：登录名/身份关联等工单元数据与帽子文件路径不进 prompt 面[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3973414Z [36;1m# （帽子由安装步装入项目 droids 目录，CLI 按项目定义自动解析）。[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3974215Z [36;1mprintf '%s\n' \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3975022Z [36;1m  "GitHub 前门工单。请按已安装的 developer 帽子执行。" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3975563Z [36;1m  "" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3975909Z [36;1m  "## 工单上下文" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3976650Z [36;1m  "- **Task ID**: ${P_TASK_ID}" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3977218Z [36;1m  "- **GitHub Repo**: ${P_REPO}" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3977852Z [36;1m  "- **Source Issue**: #${P_ISSUE_NUMBER}（${P_ISSUE_URL}）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3978485Z [36;1m  "- **Role**: ${P_ROLE}" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3978927Z [36;1m  "" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3979303Z [36;1m  "## 工单正文（评论首行命令之外，原样透传）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3979772Z [36;1m  "${P_PROMPT_HINT}" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3980189Z [36;1m  "" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3980751Z [36;1m  "## 交活要求" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3981261Z [36;1m  "1. 用 gh 只读查阅 Source Issue 的正文与全部评论（工单上下文，单一事实源）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3981902Z [36;1m  "2. 创建 feature 分支（分支名包含 ${P_TASK_ID}）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3983067Z [36;1m  "3. 执行代码变更" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3983538Z [36;1m  "4. 运行验证（聚焦测试/lint，禁本地全量套件）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3984171Z [36;1m  "5. 提交并推送（commit 消息使用中文）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3984930Z [36;1m  "6. 创建 PR，描述按 developer 帽子「输出」固定节（头部带 task_id=${P_TASK_ID} 与 role=${P_ROLE}）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3985909Z [36;1m  "7. 交活后在 Source Issue 评论回执（PR 链接 + task_id；回执首行禁 @droid 命令格式，防自触发回路）" \[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3986635Z [36;1m  > /tmp/droid-prompt.txt[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.3987292Z [36;1mecho "✓ github-frontdoor prompt written to /tmp/droid-prompt.txt"[0m
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4005783Z shell: /usr/bin/bash -e {0}
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4006222Z env:
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4006600Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4007097Z   P_ROLE: developer
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4007464Z   P_TASK_ID: gh-602-6752098652
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4007898Z   P_REPO: hdot123/infraro-core
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4008312Z   P_ISSUE_NUMBER: 602
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4008848Z   P_ISSUE_URL: https://github.com/hdot123/infraro-core/issues/602
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4009523Z   P_PROMPT_HINT: 
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4009870Z ##[endgroup]
+Execute droid task	Build prompt (github-frontdoor)	2026-11-09T21:37:28.4066668Z ✓ github-frontdoor prompt written to /tmp/droid-prompt.txt
+Execute droid task	Install developer hat into runner droids dir	﻿2026-11-09T21:37:28.4151438Z ##[group]Run set -euo pipefail
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4152072Z [36;1mset -euo pipefail[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4152617Z [36;1m# 帽子源=engine 单源：本执行器 engine/ 检出（Checkout executor host[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4153350Z [36;1m# repo (self)）即 workspace 根，lead.yml 的 engine/ 子目录前缀与这里的[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4154247Z [36;1m# workspace 根路径同一语义（基线源，非 target-repo 被改分支面）。[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4154914Z [36;1mENGINE_DROID=".github/task/droids/developer.md"[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4155497Z [36;1mif [ ! -f "$ENGINE_DROID" ]; then[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4156280Z [36;1m  echo "::error::developer hat missing at engine checkout ($ENGINE_DROID) — fail-closed"[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4157074Z [36;1m  exit 1[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4157409Z [36;1mfi[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4157842Z [36;1mmkdir -p target-repo/.factory/droids[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4158514Z [36;1mcp "$ENGINE_DROID" target-repo/.factory/droids/developer.md[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4159505Z [36;1mecho "Developer hat installed from engine checkout: target-repo/.factory/droids/developer.md"[0m
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4180170Z shell: /usr/bin/bash -e {0}
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4181125Z env:
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4181839Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4182701Z ##[endgroup]
+Execute droid task	Install developer hat into runner droids dir	2026-11-09T21:37:28.4287877Z Developer hat installed from engine checkout: target-repo/.factory/droids/developer.md
+Execute droid task	Execute droid	﻿2026-11-09T21:37:28.4382183Z ##[group]Run set -euo pipefail
+Execute droid task	Execute droid	2026-11-09T21:37:28.4382777Z [36;1mset -euo pipefail[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4383252Z [36;1mPROMPT=$(cat /tmp/droid-prompt.txt)[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4383741Z [36;1m[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4384210Z [36;1m# 组装 tag 元数据[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4384616Z [36;1mTAG_JSON=$(jq -n \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4385035Z [36;1m  --arg name "$P_KIND" \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4385990Z [36;1m  --arg taskId "$P_TASK_ID" \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4386487Z [36;1m  --arg repo "$P_REPO" \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4387056Z [36;1m  '{name: $name, metadata: {taskId: $taskId, repo: $repo}}')[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4387655Z [36;1m[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4388091Z [36;1mecho "Launching droid exec --auto high --tag ..."[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4388637Z [36;1m[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4388998Z [36;1m# 执行 droid（auto high 模式，允许改仓）[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4389474Z [36;1mdroid exec \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4389845Z [36;1m  --auto high \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4390449Z [36;1m  --output-format json \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4390999Z [36;1m  --tag "$TAG_JSON" \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4391429Z [36;1m  "$PROMPT" \[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4391835Z [36;1m  | tee /tmp/droid-output.json[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4392288Z [36;1m[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4392655Z [36;1mecho "✓ Droid execution completed"[0m
+Execute droid task	Execute droid	2026-11-09T21:37:28.4410135Z shell: /usr/bin/bash -e {0}
+Execute droid task	Execute droid	2026-11-09T21:37:28.4410766Z env:
+Execute droid task	Execute droid	2026-11-09T21:37:28.4411135Z   BYOM_MODEL: custom:DeepSeek-V4.1-Flash-Go
+Execute droid task	Execute droid	2026-11-09T21:37:28.4412662Z   GH_TOKEN: ***
+Execute droid task	Execute droid	2026-11-09T21:37:28.4413427Z   FACTORY_API_KEY: ***
+Execute droid task	Execute droid	2026-11-09T21:37:28.4413964Z   P_KIND: github-frontdoor
+Execute droid task	Execute droid	2026-11-09T21:37:28.4414389Z   P_TASK_ID: gh-602-6752098652
+Execute droid task	Execute droid	2026-11-09T21:37:28.4414809Z   P_REPO: hdot123/infraro-core
+Execute droid task	Execute droid	2026-11-09T21:37:28.4415218Z ##[endgroup]
+Execute droid task	Execute droid	2026-11-09T21:37:28.4527846Z Launching droid exec --auto high --tag ...
+Execute droid task	Execute droid	2026-11-09T21:39:03.5158898Z {"type":"result","subtype":"success","is_error":false,"duration_ms":91466,"num_turns":13,"result":"I finished the work for task gh-602-6752098652 and opened PR https://github.com/hdot123/infraro-core/pull/603.\n\n- **Which request this was:** Issue #602 has three requests in its comments (probe-1, probe-2 and probe-3). The task ID matches comment 6752098652, which asks for probe-1. So this PR covers probe-1 only and leaves probe-2 and probe-3 to their own tasks.\n- **Change:** I created branch `feat/gh-602-6752098652-h1-probe-1` and added one file, `evidence/h1-livecheck-2026-11-10/probe-1.md`. It holds a single line saying this is check 1 of 3 for H1, with no code changes. The commit message is in Chinese.\n- **PR:** The description starts with `task_id=gh-602-6752098652` and `role=developer`, and fills in the four sections the developer template requires.\n- **Checks:** The only check was confirming the diff against main is that one file with one line. I did not run pytest or ruff, because nothing in Python or code changed. The full suite runs in CI.\n- **Issue comment:** I posted a reply on #602 with the PR link and the task ID. Its first line is not an `@droid` command, so it won't trigger another run: https://github.com/hdot123/infraro-core/issues/602#issuecomment-6752146741","session_id":"4fcd502d-21d7-4a0b-8c23-289a5fe66ad1","usage":{"input_tokens":3827,"output_tokens":2951,"cache_read_input_tokens":92122,"cache_creation_input_tokens":25782,"factory_credits":80555,"thinking_tokens":326,"ttft_ms":4689.833333333333}}
+Execute droid task	Execute droid	2026-11-09T21:39:04.5640188Z ✓ Droid execution completed
+Execute droid task	Failure fallback (create Issue)	﻿2026-11-09T21:39:04.5750191Z ##[error]The template is not valid. .github/workflows/droid-task.yml (Line: 667, Col: 21): A mapping was not expected
+Execute droid task	Post Checkout target repo	﻿2026-11-09T21:39:04.6014740Z Post job cleanup.
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.7790965Z [command]/usr/bin/git version
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.7858368Z git version 2.55.0
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.7937895Z Temporarily overriding HOME='/home/runner/_work/_temp/e5bdadd6-d28b-4c27-9c20-8d6c03bdcc23' before making global git config changes
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.7954178Z Adding repository directory to the temporary git global config as a safe directory
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.7955614Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core/target-repo
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.8008822Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.8063624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.8545561Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.8607532Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.9062199Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Post Checkout target repo	2026-11-09T21:39:04.9119521Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Post Checkout executor host repo (self)	﻿2026-11-09T21:39:04.9861392Z Post job cleanup.
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1773890Z [command]/usr/bin/git version
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1840699Z git version 2.55.0
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1919804Z Temporarily overriding HOME='/home/runner/_work/_temp/1bb66b70-f625-4e3b-b231-a468cebe0a3c' before making global git config changes
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1922662Z Adding repository directory to the temporary git global config as a safe directory
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1929614Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.1989182Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.2041993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.2508956Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.2565953Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.2992473Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Execute droid task	Post Checkout executor host repo (self)	2026-11-09T21:39:05.3048167Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Execute droid task	Complete job	﻿2026-11-09T21:39:05.3741167Z Cleaning up orphan processes

@@ -1,0 +1,711 @@
+# =============================================================================
+# 钥匙总管理台账（第一阶段硬化 M2 · key-registry · VAL-KEY-001）
+# =============================================================================
+#
+# 唯一真源：本仓钥匙的「名/持有人位置/能开的门（消费面）/读写性质/定性/状态」
+# 三轨归一——① repo secrets（GitHub Actions secret 面）② Mac 本地散钥面
+# ③ 1P vault sever GitHub 族。owner=M-SPEC（specs 面；作废动作与回读证据落
+# evidence/hardening-phase1-2026-11-20/key-ledger.md，append-only）。
+#
+# 铁律：
+#   - 零密钥值：本文件只记名与元数据，任何字段禁止出现密钥值本体
+#     （契约测试 value_leak_scan 以常见密钥值前缀族全文件扫描；行文提及
+#     前缀族时省略尾随分隔符，如 OAuth gho 前缀／Factory fk 前缀）。
+#   - schema 一次定死：键集与词表硬编码在
+#     tests/test_key_registry_contract.py；增删键/词表须同批改契约测试，
+#     禁止二改 schema 单边漂移。
+#   - 对账口径：repo secrets 名单以 `gh secret list` 实测为准（契约测试
+#     GITHUB_REPO_EXPECTED_SECRETS 一次定死；对账输出留 evidence）。
+#     消费面 refs 以 origin/main 实测 grep（词边界精确）为准，登记时点
+#     2026-11-21（基线 7bdf40e）；文件增删不改语义（点名 workflow 即消费面）。
+#   - 本文件只登记，不轮换/不撤销；在役改能力钥匙「只盘不动」。
+#     作废批（GATEWAY_GW_TOKEN 删除、X-Release-Token 退役）按 M2 zombie-revocations
+#     feature 执行，逐笔回读验证后在本文件改 status 并追加 key-ledger。
+#
+# 定性词表（nature）：
+#   use          = 使用钥匙（只消费既有能力，不能改仓库能力面）
+#   cap_change   = 改能力钥匙（能改文件/合并/铸单/起 agent 等能力面）
+# 状态词表（status）：
+#   active       = 在役（消费链活着）
+#   dormant      = 休眠（登记在册、消费链停机）
+#   zombie       = 僵尸（零消费者，作废候选）
+#   revoked      = 已作废（回读验证「打不开」在案）
+# 读写词表（access）：read / write / read_write / verify（仅验签比对）
+#
+# GITHUB_TOKEN 说明：per-run 临时令牌（平台内建，40+ 处引用），不进收口范围，
+# 独立登记为 platform_builtin 轨参考条目（不占 10 把编号）。
+
+schema_version = 1
+
+[meta]
+owner = "M-SPEC"
+registry_kind = "key-registry"
+value_policy = "zero-values-names-and-metadata-only"
+revocation_ledger = "evidence/hardening-phase1-2026-11-20/key-ledger.md"
+inventory_snapshot = "evidence/hardening-phase1-2026-11-20/（对账输出；装配盘点正本=mission 装配包）"
+baseline = "7bdf40e"
+inventory_date = "2026-11-21"
+repo_secret_source = "gh secret list（装配实测 11 把；2026-11-20T19:11:55Z 作废 GATEWAY_GW_TOKEN 后实测 10 把——作废批对账见 key-ledger）"
+
+# =============================================================================
+# 轨 1：repo secrets（10 把在役登记＝装配 11 把作废 GATEWAY_GW_TOKEN 后；编号=装配盘点顺序）
+# =============================================================================
+
+[[repo_secret]]
+name = "DISPATCH_TOKEN"
+kind = "github_pat"
+holder = "repo secret（值源 1P 两代条目：dispatch-token-automerge/2026-10-13 与 dispatch-infraro-core/2026-09-13）"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "11 workflow 派单/合并/清理/守卫腿：actions-budget-guard:auto-merge-pipeline:auto-merge:branch-cleanup:droid-frontdoor:droid-task:engine-consumer-audit:exception-catcher:merge-board:release-please:runner-image-pin-sentinel（权限面 Contents/PR/Actions RW＋Issues；另多仓 pin——消费仓以 GitHub 侧设置为准，本仓外面不展开；pr-queue-controller 腿 2026-11-25 随退役批摘除，12→11）"
+consumes = [
+    ".github/workflows/actions-budget-guard.yml:73",
+    ".github/workflows/auto-merge-pipeline.yml:46",
+    ".github/workflows/auto-merge-pipeline.yml:880",
+    ".github/workflows/auto-merge-pipeline.yml:946",
+    ".github/workflows/auto-merge-pipeline.yml:985",
+    ".github/workflows/auto-merge-pipeline.yml:1034",
+    ".github/workflows/auto-merge.yml:148",
+    ".github/workflows/branch-cleanup.yml:146",
+    ".github/workflows/droid-frontdoor.yml:72",
+    ".github/workflows/droid-frontdoor.yml:174",
+    ".github/workflows/droid-frontdoor.yml:289",
+    ".github/workflows/droid-frontdoor.yml:472",
+    ".github/workflows/droid-frontdoor.yml:504",
+    ".github/workflows/droid-task.yml:198",
+    ".github/workflows/droid-task.yml:342",
+    ".github/workflows/droid-task.yml:522",
+    ".github/workflows/droid-task.yml:628",
+    ".github/workflows/droid-task.yml:739",
+    ".github/workflows/droid-task.yml:758",
+    # 大哥 2026-12-08 批（密钥面停点①）＋第十阶段 D-03 承接面随链登记（前门命令评论腿）
+    ".github/workflows/gateway-patrol.yml:134",
+    ".github/workflows/engine-consumer-audit.yml:53",
+    ".github/workflows/evolution-heartbeat.yml:212",
+    ".github/workflows/evolution-heartbeat.yml:220",
+    ".github/workflows/evolution-scan.yml:218",
+    ".github/workflows/evolution-scan.yml:230",
+    ".github/workflows/exception-catcher.yml:108",
+    ".github/workflows/exception-catcher.yml:130",
+    ".github/workflows/exception-catcher.yml:646",
+    ".github/workflows/merge-board.yml:68",
+    ".github/workflows/merge-board.yml:106",
+    ".github/workflows/release-please.yml:50",
+    ".github/workflows/release-please.yml:71",
+    ".github/workflows/runner-image-pin-sentinel.yml:59",
+]
+notes = "权限面最大改能力钥匙（可改全部 16 模块文件/发版/合并）；只盘不动（呈裁项 A3：轮换/拆分/多仓 pin 收敛 runbook 另裁）。清单含 workflow_call 蛇形同值形态 secrets.dispatch_token 8 处（auto-merge-pipeline/evolution-scan/evolution-heartbeat）。pr-queue-controller.yml:54 消费 2026-11-25 随退役批摘除。"
+track_ref = "dispatch_token"
+
+[[repo_secret]]
+name = "MERGE_TOKEN"
+kind = "github_pat"
+holder = "repo secret；1P 登记缺位（vault 检索零命中——装配盘点新发现，补登记事项在案）"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "board-sync 直合腿四调用（update-branch/补链 dispatch/合并后 dispatch/合并本体）＋selfheal-bootstrap 引导腿（Contents/PR/Workflows RW；无 Checks/Issues 读位——BS403 勘误）"
+consumes = [
+    ".github/workflows/board-sync.yml:612",
+    ".github/workflows/board-sync.yml:1380",
+    ".github/workflows/board-sync.yml:1536",
+    ".github/workflows/board-sync.yml:1538",
+    ".github/workflows/selfheal-bootstrap.yml:5",
+    ".github/workflows/selfheal-bootstrap.yml:46",
+    ".github/workflows/selfheal-bootstrap.yml:79",
+    "scripts/board_sync_parse.py:1562",
+]
+notes = "能合并＋推代码；只盘不动。scripts/board_sync_parse.py:1562 是解析器 docstring 引用（同值形态字面量，MERGE-F-05/F-09 抽体随链重锚，原 :1337），非执行消费。"
+track_ref = ""
+
+[[repo_secret]]
+name = "BOARD_TOKEN"
+kind = "github_oauth_classic"
+holder = "repo secret；与 Mac keyring gh:github.com 同值（P9 定谳）"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "board-sync 板 GraphQL 读写腿（project/issue 面，非代码面）"
+consumes = [
+    ".github/workflows/board-sync.yml:171",
+    ".github/workflows/board-sync.yml:382",
+    ".github/workflows/board-sync.yml:629",
+    ".github/workflows/board-sync.yml:882",
+    ".github/workflows/board-sync.yml:883",
+    ".github/workflows/board-sync.yml:1533",
+    "scripts/board_sync_parse.py:1554",
+]
+notes = "scripts/board_sync_parse.py:1554 为解析器测试面引用（MERGE-F-05/F-09 抽体随链重锚，原 :1329）。与 keyring 同值=退役联动面（见 mac_keyring 条目）。"
+track_ref = ""
+
+[[repo_secret]]
+name = "DISPATCH_STAMP_KEY"
+kind = "hmac_symmetric"
+holder = "repo secret；值源 1P GitHub-Actions-DISPATCH-STAMP-KEY-infraro-core（A2 分离后双侧换值 2026-11-12）"
+access = "verify"
+nature = "cap_change"
+status = "active"
+opens = "droid-frontdoor 铸单签章＋droid-task 验单比对（HMAC-SHA256 对称）；泄露可伪造前门任务卡→间接驱动写码"
+consumes = [
+    ".github/workflows/droid-frontdoor.yml:351",
+    ".github/workflows/droid-task.yml:128",
+    ".github/workflows/droid-task.yml:757",
+]
+notes = "只盘不动；换值须双侧同步（frontdoor 铸＋task 验，窗口互斥）——轮换另裁。"
+track_ref = ""
+
+[[repo_secret]]
+name = "FACTORY_API_KEY"
+kind = "factory_cli_key"
+holder = "repo secret；值源 1P Factory 条目（field \"api\"，Factory fk 前缀形态）"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "droid-review/droid-task runner 内 droid exec 认证（可起 agent 执行改码）"
+consumes = [
+    ".github/workflows/droid-review-lead.yml:365",
+    ".github/workflows/droid-review-lead.yml:543",
+    ".github/workflows/droid-review-lead.yml:870",
+    ".github/workflows/droid-review.yml:370",
+    ".github/workflows/droid-task.yml:634",
+    # 大哥 2026-12-08 批（密钥面停点①）＋第十阶段 D-04 承接面随链登记（限时限资源修后 :48，2026-12-08 随链重锚）
+    ".github/workflows/wiki-refresh.yml:63",
+    # 大哥 2026-12-08 批（密钥面停点①）＋第十阶段 D-07 承接面随链登记（:15 头注同面）
+    ".github/workflows/ci-complete-notify.yml:17",
+    ".github/workflows/ci-complete-notify.yml:73",
+]
+notes = "只盘不动。droid-review-lead 三处为蛇形同值形态 secrets.factory_api_key（workflow_call），已并入清单。"
+track_ref = "factory_api_key"
+
+[[repo_secret]]
+name = "DROID_REVIEW_RESOLVE_PAT"
+kind = "github_pat"
+holder = "repo secret；值源 1P autoresolve 条目（Contents:write）"
+access = "read_write"
+nature = "use"
+status = "dormant"
+opens = "droid-review auto-resolve-threads（线 2026-09-29 后停机——消费链停机故休眠）"
+consumes = [
+    ".github/workflows/droid-review.yml:673",
+]
+notes = "休眠态僵尸候选（装配盘点在案）；处置待裁，不在本 mission 授权作废面。"
+track_ref = ""
+
+[[repo_secret]]
+name = "LINEAR_API_KEY"
+kind = "linear_token"
+holder = "repo secret；值源 1P Linear 条目（本地 4+ 脚本经 op-mcp 同条目）"
+access = "read_write"
+nature = "use"
+status = "active"
+opens = "branch-cleanup/watchdog/droid-task 任务管理写腿＋evolution-scan 蛇形腿；本地消费：trigger-droid/ci-failed/reconcile-evolution/linear-queue/write_comment（机外）"
+consumes = [
+    ".github/workflows/branch-cleanup.yml:150",
+    ".github/workflows/droid-review-watchdog.yml:693",
+    ".github/workflows/droid-task.yml:298",
+    ".github/workflows/evolution-scan.yml:234",
+]
+notes = "evolution-scan.yml:234 为蛇形同值形态 secrets.linear_api_key（workflow_call），已并入清单。"
+track_ref = "linear_api_key"
+
+[[repo_secret]]
+name = "GO_GITHUB_RUN_TOKEN"
+kind = "cf_ai_gateway_run_token"
+holder = "repo secret；疑似对应本地 byom-keys.json go 条目（长度 49 同形）"
+access = "read"
+nature = "use"
+status = "active"
+opens = "droid-review/droid-task/droid-review-lead 模型路由供给（setup-byom-go-github 注入；纯推理供给）"
+consumes = [
+    ".github/workflows/droid-review-lead.yml:358",
+    ".github/workflows/droid-review-lead.yml:748",
+    ".github/workflows/droid-review.yml:371",
+    ".github/workflows/droid-task.yml:283",
+    # 大哥 2026-12-08 BYOM 补全裁定：wiki 刷新承接面 Setup BYOM 消费面（对平 droid-task 形制）
+    ".github/workflows/wiki-refresh.yml:57",
+]
+notes = "droid-review-lead 两处为蛇形同值形态 secrets.go_github_run_token（workflow_call），已并入清单。"
+track_ref = "go_github_run_token"
+
+[[repo_secret]]
+name = "WORKER_CI_KEY"
+kind = "worker_gateway_key"
+holder = "repo secret；疑似对应本地 byom-keys.json opencodedirect 条目（长度 67 同形）"
+access = "read"
+nature = "use"
+status = "active"
+opens = "droid-review/droid-task/droid-review-lead 模型路由 Worker 门禁（x-ci-key 头；Worker 侧 401 fail-closed）"
+consumes = [
+    ".github/workflows/droid-review-lead.yml:361",
+    ".github/workflows/droid-review-lead.yml:749",
+    ".github/workflows/droid-review.yml:372",
+    ".github/workflows/droid-task.yml:284",
+    # 大哥 2026-12-08 BYOM 补全裁定：wiki 刷新承接面 Setup BYOM 消费面（对平 droid-task 形制）
+    ".github/workflows/wiki-refresh.yml:58",
+    "scripts/livetruth_probes.py:616",
+    "scripts/livetruth_probes.py:621",
+]
+notes = "scripts/livetruth_probes.py 两处为探测脚本对 env 名的引用面（env 形态，非值）。2026-11-30 重锚（F-T07/T08/T10 施工行位移 +12）：:603→:615、:608→:620，键集零变更。2026-12-03 dated 注：T09 并发化 import 增 1 行，:615→:616、:620→:621，键集零变更。"
+track_ref = "worker_ci_key"
+
+[[repo_secret]]
+name = "CCR_READER_TOKEN"
+kind = "registry_basic_auth"
+holder = "repo secret"
+access = "read"
+nature = "use"
+status = "active"
+opens = "runner-image-pin-sentinel registry 只读腿（最小权限正面样本）"
+consumes = [
+    ".github/workflows/runner-image-pin-sentinel.yml:64",
+    ".github/workflows/runner-image-pin-sentinel.yml:95",
+]
+notes = ""
+track_ref = ""
+
+# =============================================================================
+# 轨 1 参考条目：platform builtin（不占 11 把编号）
+# =============================================================================
+
+[[repo_secret]]
+name = "GITHUB_TOKEN"
+kind = "platform_builtin"
+holder = "GitHub Actions per-run 临时令牌（平台自动注入，非 repo secret 对象）"
+access = "read_write"
+nature = "use"
+status = "active"
+opens = "42 处引用/16 文件（CI/守卫/合并器回退/看板腿；U-3 changeset 守卫步新增 1 处）；平台内建不进收口范围（PyPI 发布走 OIDC 零密钥范式）"
+consumes = [
+    ".github/workflows/auto-merge-pipeline.yml:184",
+    ".github/workflows/auto-merge-pipeline.yml:343",
+    ".github/workflows/board-sync.yml:168",
+    ".github/workflows/board-sync.yml:613",
+    ".github/workflows/board-sync.yml:901",
+    ".github/workflows/board-sync.yml:974",
+    ".github/workflows/board-sync.yml:1136",
+    ".github/workflows/board-sync.yml:1373",
+    ".github/workflows/board-sync.yml:1532",
+    ".github/workflows/ci.yml:453",
+    ".github/workflows/ci.yml:474",
+    ".github/workflows/ci.yml:480",
+    ".github/workflows/ci.yml:751",
+    ".github/workflows/ci.yml:838",
+    ".github/workflows/droid-review-lead.yml:215",
+    ".github/workflows/droid-review-lead.yml:399",
+    ".github/workflows/droid-review-watchdog-handlers.yml:80",
+    ".github/workflows/droid-review-watchdog-handlers.yml:156",
+    ".github/workflows/droid-review-watchdog.yml:204",
+    ".github/workflows/droid-review-watchdog.yml:306",
+    ".github/workflows/droid-review-watchdog.yml:410",
+    ".github/workflows/droid-review-watchdog.yml:630",
+    ".github/workflows/droid-review-watchdog.yml:681",
+    ".github/workflows/droid-review-watchdog.yml:943",
+    ".github/workflows/droid-review.yml:141",
+    ".github/workflows/droid-review.yml:277",
+    ".github/workflows/droid-review.yml:538",
+    ".github/workflows/evolution-governance.yml:55",
+    ".github/workflows/exception-catcher.yml:107",
+    ".github/workflows/exception-catcher.yml:177",
+    ".github/workflows/exception-catcher.yml:199",
+    ".github/workflows/gate2-cross-repo-inspection.yml:49",
+    ".github/workflows/merge-board.yml:68",
+    ".github/workflows/merge-board.yml:106",
+    ".github/workflows/quality-gate.yml:104",
+    ".github/workflows/quality-gate.yml:105",
+    ".github/workflows/quality-gate.yml:149",
+    ".github/workflows/quality-gate.yml:150",
+    ".github/workflows/quality-gate.yml:339",
+    ".github/workflows/quality-gate.yml:340",
+    ".github/workflows/runner-image-pin-sentinel.yml:58",
+    # 大哥 2026-12-08 批（密钥面停点①）＋第十阶段 D-04 承接面随链登记（限时限资源修后 :49，2026-12-08 随链重锚）
+    ".github/workflows/wiki-refresh.yml:64",
+    ".github/workflows/selfheal-bootstrap.yml:47",
+    "scripts/board_sync_parse.py:1557",
+]
+notes = "登记为对账参考；gh secret list 不含此名。merge-board.yml:68/106 为 ‖ 回退形态（DISPATCH_TOKEN ‖ GITHUB_TOKEN）；pr-queue-controller.yml:54 同形态消费已随 2026-11-25 退役批摘除。2026-12-03 dated 注（BL-UTR1-2 CI 封印步）：guards job 插入 11 行封印 verify 步，ci.yml 五处 GITHUB_TOKEN 消费行位移 +11：:442→:453、:463→:474、:469→:480、:740→:751、:827→:838，键集与消费面语义零变更。2026-12-04 dated 注（MERGE-F-05/F-09 抽体）：board-sync.yml detect/selfheal 双 heredoc 收敛 -205 行，三处消费行随链重锚：board-sync :1472→:1373、:1631→:1532；board_sync_parse :1332→:1557（测试面引用），键集与消费面语义零变更。2026-12-04 dated 注（RUL-P8-QG1 F0 超时余量）：quality-gate.yml quality-gate job timeout 10→15（行前插 4 行 dated 注），四处消费行位移 +4：:145→:149、:146→:150、:335→:339、:336→:340，键集与消费面语义零变更。"
+track_ref = ""
+
+# =============================================================================
+# 轨 1 对账参考：悬空/已退役名（gh secret list 不含；防幽灵复活）
+# =============================================================================
+
+[[dangling_name]]
+name = "GATEWAY_GW_TOKEN"
+reason = "2026-11-20T19:11:55Z 已删 repo secret（M2 zombie-revocations，点火令第2步授权面）；作废前消费面零引用复核（workflow/scripts/src/actions 固定串 grep 空）＋删后回读 gh secret list 缺席（11→10）＋守卫 needle 面全绿；台账原 repo_secret 条目转本表防幽灵复活"
+status_note = "repo 侧已无对象（回读缺席在案）"
+
+[[dangling_name]]
+name = "N8N_CI_TOKEN"
+reason = "secret 已删；docs 标历史名（consumer-onboarding 清理在案）"
+status_note = "repo 侧已无对象"
+
+[[dangling_name]]
+name = "N8N_CI_WEBHOOK_URL"
+reason = "secret 已删；docs 标历史名（同上清理面）"
+status_note = "repo 侧已无对象"
+
+[[dangling_name]]
+name = "INFRA_WATCH_GH_PAT"
+reason = "2026-11-12 已删（回读验证在案）"
+status_note = "repo 侧已无对象"
+
+[[dangling_name]]
+name = "BAILIAN_API_KEY"
+reason = "2026-11-15 已裁删"
+status_note = "repo 侧已无对象"
+
+[[dangling_name]]
+name = "RELEASE_BROADCAST_TOKEN"
+reason = "引用悬空但按既有裁定保留不动；hooks 侧验签值（X-Release-Token 死腿）2026-11-21 已退役（webhook 重载＋其余 6 路由存活在案，备份 ~/.factory/webhook/hooks.json.pre-release-retention-20261121.bak，mode 600）——repo 侧 secret 保留不动维持裁定，本表只登记状态，不动值"
+status_note = "保留不动（裁定在案）；hooks 侧已退役（M2 zombie-revocations）"
+
+[[dangling_name]]
+name = "CF_ACCESS_CLIENT_ID"
+reason = "引用悬空未裁（T7 待裁名单）"
+status_note = "待裁"
+
+[[dangling_name]]
+name = "CF_ACCESS_CLIENT_SECRET"
+reason = "引用悬空未裁（T7 待裁名单）"
+status_note = "待裁"
+
+[[dangling_name]]
+name = "LUMIVANE_KONG_KEY"
+reason = "零引用不在册（登记防幽灵复活）"
+status_note = "不在册"
+
+[[dangling_name]]
+name = "REVOCATION_TEST_KEY"
+reason = "牺牲品演示钥匙（假值，M4 gate-ledger-revoker 专设）：2026-11-21T06:04:51Z 经 scripts/key_revoker.sh 一键作废（创建→登记→作废→回读缺席全链，VAL-GATE-004），本表登记防幽灵复活；生产钥匙零触碰"
+status_note = "已作废（牺牲品全链回读缺席在案）"
+
+# =============================================================================
+# 轨 1 对账参考：repo 变量面（vars.*，非密钥；实测 24 个在册）
+# 变量值非密钥，登记以「配置面完整性」为限：引用名与孤儿名，不做值对账。
+# =============================================================================
+
+[[repo_variable]]
+name = "ARC_RUNNER_PINNED_DIGEST"
+referenced = true
+
+[[repo_variable]]
+name = "AUTOFIX_AUTO_ENABLED"
+referenced = false
+
+[[repo_variable]]
+name = "BOARD_SYNC_ENABLED"
+referenced = true
+
+[[repo_variable]]
+name = "BRANCH_AGE_CLOSED_HOURS"
+referenced = true
+
+[[repo_variable]]
+name = "BRANCH_AGE_MERGED_HOURS"
+referenced = true
+
+[[repo_variable]]
+name = "BRANCH_AGE_ORPHAN_HOURS"
+referenced = true
+
+[[repo_variable]]
+name = "FRONTDOOR_TEAM_ACTORS"
+referenced = true
+
+[[repo_variable]]
+name = "LEAD_TIMEOUT_MINUTES"
+referenced = true
+
+[[repo_variable]]
+name = "LINEAR_PROJECT_INFRA_CORE_ID"
+referenced = true
+
+[[repo_variable]]
+name = "MERGE_BOARD_COLUMN"
+referenced = true
+
+[[repo_variable]]
+name = "MERGE_BOARD_ENABLED"
+referenced = true
+
+[[repo_variable]]
+name = "MERGE_BOARD_ISSUE"
+referenced = true
+
+[[repo_variable]]
+name = "MERGE_BOARD_PROJECT_ID"
+referenced = true
+
+[[repo_variable]]
+name = "PIN_SENTINEL_ENABLED"
+referenced = true
+
+[[repo_variable]]
+name = "SELFHEAL_BOOTSTRAP_ENABLED"
+referenced = true
+
+[[repo_variable]]
+name = "SHARD_MAX_FILES"
+referenced = false
+
+[[repo_variable]]
+name = "SHARD_MAX_LINES"
+referenced = false
+
+[[repo_variable]]
+name = "SHARD_MAX_PARALLEL"
+referenced = false
+
+[[repo_variable]]
+name = "SHARD_TIMEOUT_MINUTES"
+referenced = false
+
+[[repo_variable]]
+name = "WATCHDOG_KILL_SWITCH"
+referenced = true
+
+[[repo_variable]]
+name = "WEBHOOK_NOTIFY_STRICT"
+referenced = false
+
+[[repo_variable]]
+name = "XC_DRY_RUN"
+referenced = true
+
+[[repo_variable]]
+name = "XC_KILL_SWITCH"
+referenced = true
+
+# =============================================================================
+# 轨 2：Mac 本地散钥面（机外，密钥值永不入仓；登记位置/门/性质元数据）
+# =============================================================================
+
+[[mac_face]]
+id = "hooks-verify-values"
+face = "hooks.json 验签值族"
+holder = "~/.factory/webhook/hooks.json 明文验签值（8 名族；值为 trigger-rule match.value 或引用态）"
+access = "verify"
+nature = "use"
+status = "active"
+opens = "webhook 第一跳路由鉴权（webhook 工具按 trigger-rule 比对）；各值能开的门=对应脚本路由"
+members = [
+    { name = "X-Webhook-Token", length = 43, consumer = "linear-to-droid → trigger-droid.sh", state = "active" },
+    { name = "X-Linear-Signature", consumer = "linear-to-droid LINEAR_SIGNATURE（引用态，签名验签面）", state = "active" },
+    { name = "X-Gitlab-Token", length = 15, consumer = "wiki-refresh 主腿（trigger-rule 主比较值）", state = "active" },
+    { name = "X-Wiki-Token", length = 48, consumer = "wiki-refresh push 腿 AND 分支", state = "active" },
+    { name = "X-CI-Secret", length = 12, consumer = "ci-failed → ci-failed.sh", state = "active" },
+    { name = "X-Error-Token", length = 16, consumer = "factory-errors → factory-errors.sh", state = "active" },
+    { name = "X-Posthog-Token", length = 48, consumer = "posthog-error → trigger-error-droid.sh", state = "active" },
+    { name = "X-CI-Token", length = 14, consumer = "ci-complete → trigger-ci-droid.sh", state = "active" },
+    { name = "X-Release-Token", length = 64, consumer = "release-broadcast 死腿（上游 Worker 已死在案）；2026-11-21 hooks.json 条目退役＝值已不在配置（回读缺席＋路由 404＋重载 6 hooks 在案）", state = "retired" },
+]
+notes = "X-Release-Token 死腿退役=M2 zombie-revocations 授权面（webhook 重载＋其余路由存活验证）；回显风险在案：trigger-ci-droid.sh:709 打印 FACTORY_TOKEN 前 10 字符入日志（Factory fk 前缀＋7 字符）。"
+
+[[mac_face]]
+id = "launchd-plaintext"
+face = "launchd plist 明文族"
+holder = "~/Library/LaunchAgents/ 四 plist EnvironmentVariables 明文"
+access = "read_write"
+nature = "use"
+status = "active"
+opens = "launchd 服务进程 env 注入（webhook 服务/reconcile/hygiene/local-branch-cleanup）"
+members = [
+    { name = "com.factory.webhook", consumer = "POSTHOG_API_KEY(48)＋WEBHOOK_SECRET_TOKEN(43)＋WIKI_GITHUB_TOKEN(48) 明文注入", state = "active" },
+    { name = "com.factory.webhook-reconcile", consumer = "POSTHOG_API_KEY(48) 明文注入", state = "active" },
+    { name = "com.factory.webhook-hygiene", consumer = "POSTHOG_API_KEY(48) 明文注入", state = "active" },
+    { name = "com.factory.local-branch-cleanup", consumer = "POSTHOG_API_KEY(48) 明文注入", state = "active" },
+]
+notes = "NF-4 先例（迁 op-mcp 运行时解析）可复制四处；迁移属改机外配置，呈裁另批。"
+
+[[mac_face]]
+id = "mcp-json-bootstrap"
+face = "mcp.json 引导钥族"
+holder = "~/.factory/mcp.json（1P Connect apikey＋8 服务鉴权头；值经明文 JSON）"
+access = "read"
+nature = "use"
+status = "active"
+opens = "MCP 服务接入鉴权：1password-connect 引导链（webhook-scripts/lib/op-mcp.sh → 本文件 apikey → Tailscale [REDACTED-IP]:9081 → vault sever 171 条目）＋9 服务面（web-reader/web-search-prime/zai/zread/posthog/mostlogin/stitch/magic-patterns 的 Authorization 或 key 头）"
+members = [
+    { name = "mcpServers.1password-connect.headers.apikey", consumer = "1P Connect 引导链（op-mcp 237 处消费）", state = "active" },
+    { name = "mcpServers.{web-reader,web-search-prime,zread,posthog,mostlogin,magic-patterns}.headers.Authorization", consumer = "各 MCP 服务鉴权头", state = "active" },
+    { name = "mcpServers.zai-mcp-server.env.Z_AI_API_KEY", consumer = "ZAI 模型服务", state = "active" },
+    { name = "mcpServers.stitch.headers.X-Goog-Api-Key", consumer = "Stitch 服务", state = "active" },
+]
+notes = "轮换路径在案（1P Connect 服务端轮换→本文件→op-mcp 链运行时拉取无感）；本文件只登记名。"
+
+[[mac_face]]
+id = "byom-keys"
+face = "byom-keys.json 模型 key 族"
+holder = "~/.factory/config/byom-keys.json（node01/go/opencodedirect 三把，明文 JSON）"
+access = "read"
+nature = "use"
+status = "active"
+opens = "模型路由 BYOM 供给（setup-byom-go-github 消费；go(49)/opencodedirect(67) 与 repo secrets GO_GITHUB_RUN_TOKEN/WORKER_CI_KEY 同形疑似对应——同值性未定谳只记疑似）"
+members = [
+    { name = "node01", length = 51, consumer = "node01 模型路由", state = "active" },
+    { name = "go", length = 49, consumer = "go-github 模型路由（疑似=GO_GITHUB_RUN_TOKEN）", state = "active" },
+    { name = "opencodedirect", length = 67, consumer = "opencode-direct 模型路由（疑似=WORKER_CI_KEY）", state = "active" },
+]
+notes = ""
+
+[[mac_face]]
+id = "mac-keyring-gh"
+face = "macOS keyring gh:github.com"
+holder = "keyring generic-password（svce=gh:github.com，acct=hdot123；值长 74，OAuth gho 前缀形态）"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "gh CLI 全量操作（7 scopes：admin:org/delete_repo/gist/project/read:packages/repo/workflow）；与 repo secret BOARD_TOKEN 同值（P9 定谳）——板面写腿共用此值"
+members = []
+notes = "泄露半径最大单点（7 scopes 全量）；后 4 scope 仓内零消费（P9 C1 在案）。退役面=gh auth logout＋OAuth revoke＋BOARD_TOKEN 联动换载体（P9 T5，不在本 mission 授权面）。本地消费：poll-releases（只读）/trigger-error-droid（issue 写）/wiki-refresh（dispatch 写）/local_branch_cleanup。"
+
+[[mac_face]]
+id = "repositories-yml"
+face = "repositories.yml 团队 key 族"
+holder = "~/.factory/config/repositories.yml（7 团队 teamKey/repoKey 明文 YAML）"
+access = "read_write"
+nature = "use"
+status = "dormant"
+opens = "多团队 Linear/GitHub 挂接配置（teamKey×7＋repoKey×14）；性质待核（装配盘点在案），仓内零消费"
+members = [
+    { name = "teams.{infra,gateway,workbot,tiku,jiaoxue,youzy,engine}.teamKey", consumer = "团队挂接配置面", state = "unverified" },
+    { name = "teams.*.repos.*.repoKey", consumer = "仓挂接配置面", state = "unverified" },
+]
+notes = "消费面活性与同值性未定谳；登记为待核面。"
+
+[[mac_face]]
+id = "auth-v2-family"
+face = "auth.v2 族（Factory CLI 身份）"
+holder = "~/.factory/auth.v2.{file,key,loginkeychain}"
+access = "read_write"
+nature = "cap_change"
+status = "active"
+opens = "Factory CLI/daemon 身份面（droid 会话发起身份）"
+members = []
+notes = "身份凭证族；只登记存在与定性，消费面=Factory 平台侧（机外黑盒）。"
+
+[[mac_face]]
+id = "webhook-backup-copies"
+face = "webhook 历史备份副本面"
+holder = "~/.factory/webhook/ 下 .sync-backups/ 归档与 scripts 散件 .bak（含 hooks.json.bak.20260823 等历史副本）"
+access = "read"
+nature = "use"
+status = "dormant"
+opens = "无活消费（逻辑面冗余）；历史副本含已退役验签值旧值=作废不彻底半径（对账在案）"
+members = []
+notes = "备份清理属机外卫生批，不在本 mission 授权面；登记半径供作废动作 ledger 引用。"
+
+[[mac_face]]
+id = "cf-worker-wrangler-secrets"
+face = "cf/ gh-proxy Worker wrangler secret 族"
+holder = "Cloudflare Worker 侧（wrangler secret；值不在本机明文面）"
+access = "read_write"
+nature = "use"
+status = "active"
+opens = "gh-proxy Worker 代理门（PROXY_KEY/GH_PRIVATE_PAT——后者 1P r47xd7edzn Contents:RO；CF API Token 为部署面）"
+members = [
+    { name = "PROXY_KEY", consumer = "gh-proxy 代理门", state = "active" },
+    { name = "GH_PRIVATE_PAT", consumer = "gh-proxy 私仓读腿（1P ghproxy-mirror-readonly）", state = "active" },
+]
+notes = "值在 CF 平台侧；本仓 cf/ 树只含代码面。UPSTREAM_READ_TOKEN/MIRROR_PUSH_TOKEN（infraro-core-mirror，至 2026-12-28）与 DISPATCH_TOKEN 多仓 pin 同属多仓面，本仓外不展开。"
+
+# =============================================================================
+# 轨 3：1P vault sever GitHub 族（11 条在役登记＋2 条待核；只记条目名/定位）
+# vault id=ozqqpvh5…（171 条目总量）；以下只筛 GitHub 族。
+# =============================================================================
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-dispatch-token-automerge"
+item_ref = "vpwoong4ah"
+maps_to = "repo secret DISPATCH_TOKEN（现值源候选，2026-10-13 更新）"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-dispatch-infraro-core"
+item_ref = "zqedhjcjwm"
+maps_to = "repo secret DISPATCH_TOKEN（上代值源，2026-09-13）"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-autoresolve-infraro-core-专用 GitHub App P R 操作"
+item_ref = "avsp6x77"
+maps_to = "repo secret DROID_REVIEW_RESOLVE_PAT（休眠腿）"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-ghproxy-mirror-readonly"
+item_ref = "r47xd7edzn"
+maps_to = "cf/ gh-proxy Worker GH_PRIVATE_PAT（Contents:RO）＋mirror 多仓面"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub-Actions-DISPATCH-STAMP-KEY-infraro-core"
+item_ref = "serhfd7m6"
+maps_to = "repo secret DISPATCH_STAMP_KEY（A2 分离后现值源，2026-11-12）"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub / hdot123/gitlab-ci-release-sync / PAT"
+item_ref = "rv6wgrnn"
+maps_to = "gitlab-ci-release-sync 腿（机外消费；仓内零引用）"
+state = "active"
+
+[[onepassword_item]]
+item_name = "GitHub / hdot123 / Personal Access Token"
+item_ref = "74dnxrf4f2"
+maps_to = "P9 点名僵尸候选（hdot123-PAT；桌面确认零消费后呈裁作废——本 mission 不执行）"
+state = "zombie-candidate-p9"
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-A-Z"
+item_ref = "qc4ug2e3yz"
+maps_to = "引擎层白名单控制面（P9 T4：scopes 桌面核＋消费面扫描后收窄——待裁）"
+state = "pending-scope-audit"
+
+[[onepassword_item]]
+item_name = "GitHub- GitHub OAuth App"
+item_ref = "yu422nbnwa"
+maps_to = "P9 点名僵尸候选（OAuth App；本 mission 不执行 revoke）"
+state = "zombie-candidate-p9"
+
+[[onepassword_item]]
+item_name = "github-drive-backup"
+item_ref = "7kcu7rgmrl"
+maps_to = "P9 点名僵尸候选（drive-backup；本 mission 不执行 revoke）"
+state = "zombie-candidate-p9"
+
+[[onepassword_item]]
+item_name = "GitHub-PAT-h0-diag-throwaway"
+item_ref = "lu7zau56t7"
+maps_to = "P9 点名僵尸候选（throwaway，链亡 40+ 天；本 mission 不执行 revoke）"
+state = "zombie-candidate-p9"
+
+[[onepassword_item]]
+item_name = "Linear / API Token"
+item_ref = "uxsq45ao"
+maps_to = "repo secret LINEAR_API_KEY 值源＋本地 op-mcp 同条目"
+state = "active"
+
+[[onepassword_item]]
+item_name = "Factory droid CLI key（field api）"
+item_ref = "d2da72sb"
+maps_to = "repo secret FACTORY_API_KEY 值源"
+state = "active"
+
+# =============================================================================
+# 对账注记（2026-11-21 实测；作废批 zombie-revocations 执行后口径）
+# - 装配时点 gh secret list 实测 11 名；2026-11-20T19:11:55Z GATEWAY_GW_TOKEN
+#   删除（zombie-revocations 授权面）后实测 10 名，与本轨 10 条一一对应
+#   （删除即刻回读＝02 号证据；交付批终局回读＝同目录 06 号证据）。
+# - 全仓 secrets.* 引用 grep：10 把非内建 secret 精确形态合计 55 处行引用
+#   ＋蛇形同值形态 18 处（对账并入各条 consumes）＋GITHUB_TOKEN 41 处；
+#   孤儿=零（每处引用均可回溯到台账条目——契约测试
+#   test_consumption_surface_reconciles 机器对账）。
+# - vars.* 定义面 24 名对账：18 名在役被引用；AUTOFIX_AUTO_ENABLED/SHARD_MAX_*
+#   4 名/WEBHOOK_NOTIFY_STRICT 共 6 名孤儿（引用仅存 evidence 归档与 docs 散文）。
+# - 作废批已执行（回读缺席逐笔在案，key-ledger 追账）：
+#   GATEWAY_GW_TOKEN repo secret 删除（转 dangling_name 表防复活）＋
+#   X-Release-Token hooks.json 验签值条目退役（mac_face hooks-verify-values
+#   成员 state=retired）；RELEASE_BROADCAST_TOKEN repo 侧按既有裁定保留不动。
+# =============================================================================

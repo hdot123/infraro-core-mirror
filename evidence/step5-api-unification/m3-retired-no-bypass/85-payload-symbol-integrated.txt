@@ -1,0 +1,47 @@
+# 85 号件——内联/引号体未登记符号负探针（tree=e19767d 集成终态 main 直跑）
+date: 2026-11-26T00:30Z
+tree: e19767d（/tmp 临时 worktree 同 commit；注入后 checkout 还原，树零残留）
+
+背景：77 号件只有单判词帧（union 树 #853 时刻，quoted 腿 #854 尚未并入）。
+本件在集成终态（双判词都已合流的 main）重导：多行引号体载荷的物理行首
+from 形态同时落入全文捕获与载荷捕获两清单——跨 owner 消费面两判词双红
+（violations=2）；same-owner 边缘（droid-task.yml，M-CAP 自家文件）quoted
+腿走 same-owner 豁免，仅 inline 判词红（violations=1）。
+
+未登记符号：totally_unregistered_payload_sym（同 77 号件负探针符号）。
+注入载荷形态（workflow run 块内）：
+    python3 -c '
+from infra_core.engine.inflight_cap import totally_unregistered_payload_sym
+print(totally_unregistered_payload_sym)
+    '
+
+== d1: ci.yml 注入未登记符号载荷（跨 owner 双判词形态）==
+d1-GUARD-EXIT=1
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=2
+RED unregistered-inline-payload-symbol: .github/workflows/ci.yml: inline python -c payload imports totally_unregistered_payload_sym from infra_core.engine.inflight_cap resolving to src/infra_core/engine/inflight_cap.py owned by M-CAP; workflow payload symbol clauses must be symbol-level registered — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload imports)
+RED unregistered-quoted-payload-import: .github/workflows/ci.yml: python -c quoted payload from infra_core.engine.inflight_cap import totally_unregistered_payload_sym resolves to src/infra_core/engine/inflight_cap.py owned by M-CAP; consumer M-TIERS; payload symbol clause requires symbol-level registration on M-CAP face — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload symbols)
+d1-restored: dirty=0
+
+== d2: droid-task.yml 注入未登记符号载荷（same-owner 边缘形态）==
+d2-GUARD-EXIT=1
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=1
+RED unregistered-inline-payload-symbol: .github/workflows/droid-task.yml: inline python -c payload imports totally_unregistered_payload_sym from infra_core.engine.inflight_cap resolving to src/infra_core/engine/inflight_cap.py owned by M-CAP; workflow payload symbol clauses must be symbol-level registered — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload imports)
+（quoted 判词缺席＝same-owner 豁免腿按设计放行消费面本体；inline 腿无
+same-owner 豁免仍红——符号级执法在自家面同样全量，边缘形态如实并录。）
+d2-restored: dirty=0
+
+== d3: ci.yml 注入已登记符号同形态正控（预期吸收）==
+BLOCK 同 d1，仅符号替换为 is_evolution_card_title（登记面六符号之一）。
+d3-GUARD-EXIT=0
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+d3-restored: dirty=0
+
+== 终态复验（三注入全还原后）==
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+FINAL-GUARD-EXIT=0
+FINAL-TREE-DIRTY=0
+
+结论：集成终态 main@e19767d 上载荷符号执法完整形态在树——未登记符号
+跨 owner 双判词双红（violations=2）、same-owner 边缘单红（violations=1）、
+已登记符号同形态吸收（violations=0）；判词点名六符号登记面与 M-CAP
+api 键 [path] 条目一致。较 77 号件单判词帧，本件补齐 quoted 腿在树证据。

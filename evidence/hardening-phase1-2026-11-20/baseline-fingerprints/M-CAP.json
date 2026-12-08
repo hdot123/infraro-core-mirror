@@ -1,0 +1,32 @@
+{
+  "module": "M-CAP",
+  "paths": [
+    "src/infra_core/engine/inflight_cap.py",
+    ".github/workflows/droid-task.yml",
+    "docs/guides/evolution-inflight-pr-cap.md"
+  ],
+  "file_count": 3,
+  "files": [
+    {
+      "path": ".github/workflows/droid-task.yml",
+      "sha256": "b9ce41239e548d9ff7c1442f3f466b045000cad386a7c4ad7802b76f675c4461"
+    },
+    {
+      "path": "docs/guides/evolution-inflight-pr-cap.md",
+      "sha256": "049072b41a14059d95dc901231b3761897a7965b98760b8fb4b9e199cf462d46"
+    },
+    {
+      "path": "src/infra_core/engine/inflight_cap.py",
+      "sha256": "68c6e01861e61bee218048e3bf5b603b9aa574d93170e9092c62588b509f2f0d"
+    }
+  ],
+  "sha256_of_files_payload": "55aefa647b5e513a9fce8f6b21bdf4f777b9390b5228cd7ce5fafbe9179a9aa5",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

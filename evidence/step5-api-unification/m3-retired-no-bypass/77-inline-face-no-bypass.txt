@@ -1,0 +1,26 @@
+# 77 号件——M3 内联载荷 face 无绕墙探针（union 树，#853 判词配方复跑）
+date: 2026-11-25T09:40Z
+
+== 现树 droid-task 四载荷符号 ==
+348:          # inflight_cap.is_evolution_card_title 同一谓词（strip+casefold）：
+358:              from infra_core.engine.inflight_cap import is_evolution_card_title
+361:          sys.exit(0 if is_evolution_card_title(os.environ.get("P_TITLE") or "") else 1)
+400:          from infra_core.engine.inflight_cap import unreserve_release_pending
+401:          unreserve_release_pending(os.environ.get("P_REPO") or "", os.environ.get("P_IDENTIFIER") or "")
+779:          from infra_core.engine.inflight_cap import authorize_slot_release_trigger
+
+== 负探针：未登记符号 totally_unregistered_payload_sym 注入 ci.yml 载荷 ==
+payload 注入完成（非注释行）
+GUARD-EXIT=1 (≠0 红预期)
+mode=full-repo root=/private/tmp/step5-union-prb files=1126 refs_scanned=450 resolved(module=216 syszone=910 unresolved=0) violations=1
+RED unregistered-inline-payload-symbol: .github/workflows/ci.yml: inline python -c payload imports totally_unregistered_payload_sym from infra_core.engine.inflight_cap resolving to src/infra_core/engine/inflight_cap.py owned by M-CAP; workflow payload symbol clauses must be symbol-level registered — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload imports)
+RESTORED-EXIT=0 (0 预期)
+mode=full-repo root=/private/tmp/step5-union-prb files=1126 refs_scanned=450 resolved(module=216 syszone=910 unresolved=0) violations=0
+
+== 正向吸收腿：同 python3 -c 语法引用已登记符号（吸收性证明，预期守卫绿）==
+POS-GUARD-EXIT=0 (0=旧语法被登记面吸收)
+mode=full-repo root=/private/tmp/step5-union-prb files=1126 refs_scanned=450 resolved(module=216 syszone=910 unresolved=0) violations=0
+RESTORED-EXIT=0 (0)
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

@@ -1,0 +1,18 @@
+# 03 负向探针 transcript（红→绿；探针先 git add——守卫只扫 tracked）
+
+```
+$ printf "# probe\n" > scripts/b3-probe-temp-unregistered.sh
+$ git add scripts/b3-probe-temp-unregistered.sh
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=/Users/[USER]/infraro-core files=905 refs_scanned=440 resolved(module=189 syszone=715 unresolved=1) violations=1
+RED unregistered-new-file: scripts/b3-probe-temp-unregistered.sh: file resolves to no module path or system zone
+RED
+probe-red exit=1
+$ git rm --cached scripts/b3-probe-temp-unregistered.sh && rm scripts/b3-probe-temp-unregistered.sh
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=/Users/[USER]/infraro-core files=904 refs_scanned=439 resolved(module=189 syszone=715 unresolved=0) violations=0
+clean
+probe-green exit=0
+```
+
+判词对应：批2 后 SYS-SCRIPTS 区已删，scripts/ 下新增未登记文件即红（unresolved=1，unregistered-new-file）——终态 6 区下守卫负向判词仍有效；移除后回绿（904 件 unresolved=0）。

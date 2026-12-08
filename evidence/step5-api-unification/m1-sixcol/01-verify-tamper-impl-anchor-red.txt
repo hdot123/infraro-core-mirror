@@ -1,0 +1,5 @@
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 6:
+    table: | 2 | M-GOV（治理守卫（boundary/doc-classification/fix-has-test/ref-consistency）） | module-capabilities.toml:286（schema v5 键集锁） | （锚定 3）src/infra_core/governance.py:1
+    render: | 2 | M-GOV（治理守卫（boundary/doc-classification/fix-has-test/ref-consistency）） | module-capabilities.toml:286（schema v5 键集锁） | （锚定 3）src/infra_core/governance.py:1
+tamper exit: 1

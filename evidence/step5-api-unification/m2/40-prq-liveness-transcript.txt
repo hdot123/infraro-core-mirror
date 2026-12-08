@@ -1,0 +1,140 @@
+pr_queue_controller 零活体核验 transcript（VAL-M2-004）
+日期：2026-11-25 ｜ 执行：step5-m2 worker（只读面：gh view/list、rg、git log）
+六面：①调用面 ②workflow 触发状态 ③kill switch ④标签介质 ⑤分支/PR 处置史 ⑥移交面
+
+================================================================ ======
+§1 调用面：控制器脚本活引用（rg 全仓，排除 evidence 历史档）
+================================================================ ======
+
+$ rg -n 'pr_queue_controller|pr-queue-controller' --glob '!evidence/**' /Users/[USER]/infraro-core
+  [活引用归类]
+  - scripts/pr_queue_controller.sh tick 唯一执行调用点：
+      .github/workflows/pr-queue-controller.yml:62（本体 workflow 自调用）
+  - 注释行命中（非活引用）：
+      src/infra_core/shell/auto_merge_triage.sh:48,50,302
+      .github/workflows/auto-merge-pipeline.yml:433,506
+      .github/workflows/droid-review-watchdog.yml:81
+      scripts/merge_board.sh:2
+      tests/test_droid_review_watchdog_contract.py:160
+  - 测试/登记面命中（守卫自体/登记正文）：
+      tests/test_pr_queue_controller.py（测试自体）
+      docs/specs/modules.toml:182-183 / docs/specs/module-capabilities.toml:416,439,471,472,487,515,533,538
+      docs/specs/key-registry.toml:61,92,303,314 / docs/guides/*（叙述面）
+  结论：生产活引用唯一载体＝本体 workflow；删除本体后调用面自然归零。
+
+$ rg -n 'isQueueHead' src/infra_core/shell/auto_merge_triage.sh
+  48:#   createdAt；③ 队头唯一写者 = pr-queue-controller（本脚本只读 isQueueHead）。
+  50:#   信息位，isQueueHead 注入步只读保留）：队头与持标信息仍计算与落日志，
+  152:      (pr.isQueueHead // false) == true;
+  302:      # 队列资格（merge-queue + isQueueHead）不再 gate 合并（防不漏合，
+  结论：triage 消费的是 pipeline 注入的 isQueueHead 信息位（jq 只读），
+       零调用 pr_queue_controller.sh；队列资格 #740 改判后不再是合并门槛。
+
+$ rg -n 'QUEUE_HEAD|isQueueHead' .github/workflows/auto-merge-pipeline.yml
+  433:  # FIFO 队头只读注入（FINAL-PLAN §2）：唯一写者是 pr-queue-controller。
+  435-443:（FLEET_JSON 自 gh pr list 现算队头——只读 label 舰队，不经控制器）
+  445:  PR_DATA=(... '. + {isQueueHead: $ih}')
+  结论：pipeline 自己算队头注入；控制器停机不产生 isQueueHead 断供面。
+
+================================================================ ======
+§2 workflow 触发状态（gh 只读实测）
+================================================================ ======
+
+$ gh workflow list -R hdot123/infraro-core --all --json name,state,id \
+    --jq '.[] | select(.name=="PR Queue Controller")'
+  {"id":387330486,"name":"PR Queue Controller","state":"disabled_manually"}
+
+$ gh workflow view pr-queue-controller.yml -R hdot123/infraro-core
+  Total runs 4228
+  Recent runs
+  completed	success	PR Queue Controller	main	workflow_run	35s	42360975430   2026-11-07T09:44:08Z
+  completed	skipped	PR Queue Controller	main	workflow_run	1s	42360941689    2026-11-07T09:43:39Z
+  completed	skipped	PR Queue Controller	main	workflow_run	1s	42360737669    2026-11-07T09:40:42Z
+  completed	skipped	PR Queue Controller	main	workflow_run	1s	42360499177    2026-11-07T09:37:07Z
+  completed	success	PR Queue Controller	main	schedule	21s	42359069665       2026-11-07T09:17:00Z
+  completed	skipped	PR Queue Controller	main	workflow_run	1s	42356612470    2026-11-07T08:42:25Z
+  结论：末次触发 2026-11-07T09:44Z → 核验时点（2026-11-25）18 天零触发；
+       总史 4228 run 全部终结于 11-07 停机批。
+
+================================================================ ======
+§3 kill switch 默认关确认
+================================================================ ======
+
+$ gh variable list -R hdot123/infraro-core | grep PR_QUEUE
+  PR_QUEUE_KILL_SWITCH	enabled	2026-11-07T14:14:12Z
+
+$ sed -n '31,37p' .github/workflows/pr-queue-controller.yml
+  # P8-T5 fail-closed 定向（2026-11-08）：未设=停（|| 'enabled' 兜底关位），
+  # 显式 disabled（=「queue-controller 在役」）才开。
+  if: |
+    (vars.PR_QUEUE_KILL_SWITCH || 'enabled') != 'enabled' && ...
+
+  真值表（VAL-P8-T5 勘误口径，business_policy 锁 tests/test_pr_queue_controller.py:121）：
+    未设/空        → 'enabled' 兜底 → != 'enabled' 为假 → 停（fail-closed 默认关）
+    =enabled      → 假 → 停（止血停位；现值即此态）
+    =disabled 等非 enabled → 真 → 门过（唯一开位；页面 disabled_manually 仍拦）
+  结论：默认关确认。开须「翻值＋页面 enable」双因子（rollback.md:15 在档）。
+
+================================================================ ======
+§4 标签介质（merge-queue / merge-queue-cooldown）
+================================================================ ======
+
+$ gh label list -R hdot123/infraro-core --json name --jq '[.[].name] | join(",")'
+  accessibility,bug,documentation,duplicate,enhancement,good first issue,help wanted,
+  invalid,question,wontfix,evolution-found,evolution-isolated,autorelease: pending,
+  evolution-heartbeat,automation,branch-cleanup,autorelease: tagged,dependencies,
+  github_actions,python,python:uv,needs-human,test,r1-cleared,r1-halted,r1-dispatched,
+  do-not-merge,queue-jump,area/ci,P2
+  → 无 merge-queue、无 merge-queue-cooldown（介质标签已不存在）
+
+  【dated correction 2026-11-25 UT-R1 修复批，DF-7】上列观察不实：命令未带
+  --limit，gh 默认页 30 条静默截断（本仓共 52 个 label）。带 `--limit 200`
+  全量实测：merge-queue 与 merge-queue-cooldown 两标签**在册**（2026-10-25
+  创建）。退役裁定依据不受影响——真实依据是标签零在役消费（零 open PR 持标
+  ＋merge_board 零读写＋defaultLabels 零播种），而非「标签不存在」。裁定记录
+  41 号件同句（§2.1 标签介质面）按本更正对平；tests/test_prq_retirement.py
+  docstring 同步 dated correction。
+
+$ for pr in 846 847 848; do gh pr view $pr --json labels --jq '[.labels[].name]|join(",")'; done
+  （空）（空）（空）   → 当前 open PR 零人持队列标签
+
+$ rg -n 'merge-queue' scripts/merge_board.sh | head -3
+  23:# 资格面（对齐退役前队列口径，但零 merge-queue 系标签读写）：
+  136:# ── PR 舰队（资格面；零 merge-queue 系标签读写）─────────────────────────
+  → 替代面自证零介质消费；test_merge_board.py:507,518,925-927 契约锁零标签读写；
+  test_auto_merge_escape_hatch.py:384-388 锁 defaultLabels 零播种；
+  droid_absence_sentinel P8-M9 摘队列标签豁免（test_droid_absence_sentinel.py:219）。
+  结论：标签介质全仓零在役生产者/消费者。
+
+================================================================ ======
+§5 分支/PR 处置史（PR abandonment triad 输入）
+================================================================ ======
+
+$ git log mission/queue-retire-b1 --oneline -1
+  8d210e9 feat(merge): 事件腿舰队化 + BEHIND 刹车 + stuck-green 巡查兜底（退役批 1）
+$ gh pr list --state all --head mission/queue-retire-b1 --json number,state
+  [{"number":526,"state":"MERGED"}]
+$ git log mission/queue-projects-b1b --oneline -1
+  43afa36 feat(merge): Projects 看板排序层（批 1b，无缝替换看板）
+$ gh pr list --state all --head mission/queue-projects-b1b --json number,state
+  [{"number":527,"state":"MERGED"}]
+
+  结论：替换链两 PR 均 MERGED 终态（squash 内容在 main；本地分支名为
+       squash 后未删残名，非 triad 缺项）。无 abandoned closed-unmerged
+       PR → triad「关单」步零事项，不触碰用户保留裁决面。
+
+================================================================ ======
+§6 P8 批4 KNIFE-QUEUE 移交面
+================================================================ ======
+
+$ rg -ln 'M13|退役评估批' --glob '!evidence/**'
+  tests/test_p8_t1_file_locks_contract.py（仅注释提及）
+  → 老三件退役评估批（M13 同批）未开工；KNIFE-QUEUE 原文：
+    「pr-queue-controller：PR_QUEUE_DRY_RUN 默认真跑；判定本体脚本内未读 →
+     随退役评估批」「现状：两件页面 Disable+文件锁双因子停位」
+  → 本裁定 = 该移交刀位的落地批。
+
+================================================================ ======
+六面结论：零活体成立（无调用/无触发/无介质/无替代依赖）；
+处置 = 退役销账（删除＋登记三方同步）；关单事项零。
+================================================================ ======

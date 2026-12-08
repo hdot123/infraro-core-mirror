@@ -1,0 +1,31 @@
+deptry DEP001 修复红绿双口径（module_resolution known_first_party scoped 登记）
+
+=== 红相（git stash 撤出修复后复跑） ===
+$ deptry .
+Scanning 59 files...
+
+scripts/check_module_wall.py:60:1: DEP001 'module_resolution' imported but missing from the dependency definitions
+scripts/check_module_wall.py:61:1: DEP001 'module_resolution' imported but missing from the dependency definitions
+scripts/hardening_baseline.py:44:1: DEP001 'module_resolution' imported but missing from the dependency definitions
+Found 3 dependency issues.
+
+For more information, see the documentation: https://deptry.com/
+deptry-red-exit=1
+
+$ python3 -m pytest tests/test_api_b3_contract.py::test_deptry_known_first_party_scoped_registration -q
+AssertionError: known_first_party 未登记或非列表
+test-red-exit=1
+
+=== 绿相（修复恢复后复跑） ===
+$ deptry .
+Scanning 59 files...
+（零 DEP001 报告）
+deptry-green-exit=0
+
+$ python3 -m pytest tests/test_api_b3_contract.py::test_deptry_known_first_party_scoped_registration -q
+1 passed
+test-green-exit=0
+
+=== 对齐锚 ===
+CI run 45061715024 / job 137331419444 step "Run deptry" 报文与本红相逐行一致
+（check_module_wall.py:60/:61 ＋ hardening_baseline.py:44，deptry 0.25.1）。

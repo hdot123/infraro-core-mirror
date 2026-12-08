@@ -1,0 +1,56 @@
+# r4 修复批复验器实跑 transcript（2026-11-24，fix-ut-m2-r3-crosswalk-final 批终态树）
+# command: python3 evidence/step4-api-wall/closeout/12-crosswalk-r2-crosscheck.py.txt
+# 采集时点：本修复批 11/12 号件修订＋27 号件落盘后、git add 前工作树实跑
+# 期望：TOTAL: 33/33 matched / VERDICT: ALL-MATCH / exit 0
+
+ 1. [MATCH] M1 headline wr name-instances  (table=15 toml=15)
+ 2. [MATCH] M1 per-module producer lists  (M-MERGE:7==7:ok; M-QG:2==2:ok; M-HEAL:2==2:ok; M-PUB:3==3:ok; M-DAR:1==1:ok; M-CAP:dispatchok; M-HOOK:produced-mirrorok)
+ 3. [MATCH] M2 headline artifact entries  (table=9 toml=9)
+ 4. [MATCH] M2 per-module artifact totals  (M-DAR:table=3 toml=3; M-PUB:table=2 toml=2; M-TIERS:table=3 toml=3; M-REL:table=1 toml=1)
+ 5. [MATCH] M3 M-SPEC guard_test set  (toml=['test_module_capabilities_contract.py', 'test_modules_toml_contract.py'] wall_zero_hit=True)
+ 6. [MATCH] M4 M-MERGE local_uses  (table=2 toml=2)
+ 7. [MATCH] M5 M-EVO api composition  (table=七模块级 toml=7 (ml=6+pkg=1+sym=0))
+ 8. [MATCH] M6 M-HOOK entry composition  (toml=len10=dir1+sh7+engine2)
+ 9. [MATCH] state_reads total  (toml=2 ['.evolution/config.yml', '.evolution/mirrors.toml'])
+10. [MATCH] probes counts M-TIERS/M-OBS  (toml=TIERS 2/OBS 2)
+11. [MATCH] probe_classification.entries  (table=5 toml=5)
+12. [MATCH] probe_classification.uncovered  (table=12 toml=12)
+13. [MATCH] seam table count  (toml=9)
+14. [MATCH] 「等 N」paths counts (all rows)  (M-GOV:table=27 toml=27:ok; M-CAP:table=7 toml=7:ok; M-EVO:table=16 toml=16:ok; M-DAR:table=4 toml=4:ok; M-PUB:table=6 toml=6:ok; M-QG:table=12 toml=12:ok; M-MERGE:table=22 toml=22:ok; M-REL:table=5 toml=5:ok)
+15. [MATCH] M-DAR entry composition  (toml=engine 8 + entry 9)
+16. [MATCH] M-EVO entry workflow count  (toml=2 ['.github/workflows/evolution-scan.yml', '.github/workflows/evolution-heartbeat.yml'])
+17. [MATCH] coverage fingerprint frame (module=216 both frames＋unresolved=0)  (pre-frame module 216/merged-frame module 216（files/syszone 漂移不锁，21 号件双帧留证）)
+18. [MATCH] R4 seam direction per-row (strict registry-verbatim, r3 both-orders blind retired)  (9 rows table==expect ok; endpoints_all_module_ids=True)
+19. [MATCH] R4 seam id set＋verdict per-row (table-text id set: row deletion → MISMATCH)  (id_set_ok=True; 9 verdicts maintain==maintain:ok)
+20. [MATCH] R3 producer name-list membership (exact sequence)  (M-MERGE:seq-ok; M-QG:seq-ok; M-HEAL:seq-ok; M-PUB:seq-ok; M-DAR:seq-ok)
+21. [MATCH] R3 M-HOOK .sh name membership  (table == toml, 7 names)
+22. [MATCH] R3 headline numeric re-lock (15/9/9)  (literals 15/9/9 present)
+23. [MATCH] R3 artifact name+op membership per producer  (M-DAR:ok; M-PUB:ok; M-TIERS:ok; M-REL:ok)
+24. [MATCH] R3 16-module row count cells (six cells)  (all ok)
+25. [MATCH] R3 headline pair＋SYS-DOCS 26 件 double anchor  (mods=16 zones=6 sysdocs_desc_26件=True docs_paths=29)
+26. [MATCH] R3 M-MERGE workflows＋wildcard 27＋RPACK anchors  (merge_wf=8 wf_files=27 scope_27=27 rpk_anchor=4)
+27. [MATCH] R3 fingerprint two-frame faces＋exit contract textual self-check (behaviour probe at R4-31)  (pre=('1017', '216', '801') merged=('1022', '216', '806'); sys.exit present=True)
+28. [MATCH] R4 16-module consumers column vs --impact∪seam (named ⊆ live∪seam; phantom dies)  (16 rows ok)
+29. [MATCH] R4 consumer-edge table full-table (direction+claims+anchors)  (11 rows anchor/direction/claims ok＋events-face carrier checks ok＋neg-claim M-HOOK∉--impact M-CAP:ok)
+29. [MATCH] R4 consumer-edge expected-row completeness (row deletion dies)  (expected_api+seam=20 table_rows=22 missing=none)
+30. [MATCH] R4 board-sync self-loop row (merge_board zero-ref＋real face)  (merge_board_zero_ref=True)
+31. [MATCH] R4 exit contract true sys.exit behaviour (mutated copy → exit 1)  (probe_exit=1 (expect 1))
+
+TOTAL: 33/33 matched (r3 增批)
+VERDICT: ALL-MATCH
+exit=0
+
+# 复跑帧：提交前最终确认（git add 前）同树复跑 TOTAL: 33/33 ALL-MATCH exit 0；自变异重测同树复跑
+# applied=28 caught=28 survived=0 ALL-CAPTURED（27 号件）——两帧均 harness/复验器确定性输出（复验器
+# --impact 实跑走守卫登记推导，非表格镜像），同树重跑数值稳定。
+
+# 判据 28 细节帧（16 模块逐行）：
+# M-SPEC:named[]-full[]:ok; M-GOV:named[]-full['M-MERGE']:ok; M-HOOK:named['M-CAP']-full['M-CAP']:ok;
+# M-CAP:named['M-EVO']-full['M-EVO', 'M-MERGE']:ok; M-EVO:named['M-CAP','M-HOOK','M-OBS','M-RPACK']-full[同]:ok;
+# M-DAR:named['M-PUB']-full['M-PUB']:ok; M-PUB:named[]-full['M-DAR','M-HEAL','M-MERGE']:ok;
+# M-HEAL:named[]-full[]:ok; M-QG:named[]-full['M-MERGE','M-PUB']:ok; M-MERGE:named[]-full[]:ok;
+# M-TIERS:named[]-full['M-DAR','M-HEAL','M-MERGE','M-PUB','M-QG']:ok; M-REL:named[]-full[]:ok;
+# M-RPACK:named[]-full[]:ok; M-OBS:named[]-full[]:ok; M-FIX:named[]-full[]:ok; M-PREP:named['M-DAR']-full['M-DAR']:ok
+# （--impact 实跑 16 次×0.7s＋memo 缓存；--probe-root 显式传根——镜像树沙箱可用，非 git repo 亦可）
+# 判据 29c 期望边枚举：--impact 全 16 模块实跑并集（20 对，含 M-TIERS 五 event 面）＋非自环缝 4 对，
+# 11 表行＋双 face 行（M-CAP→M-EVO api+state_reads 两行、M-PUB→M-DAR api+artifacts 两行）覆盖全集 missing=none。

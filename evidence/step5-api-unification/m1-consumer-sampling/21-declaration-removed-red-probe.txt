@@ -1,0 +1,15 @@
+# --changes 探针（红腿）：同变更集去声明行（2026-11-24）
+# 口径：TOML（登记面）+ tests + 表（功能面）混合变更，无声明行必红
+
+变更集清单（无声明行）:
+docs/specs/module-capabilities.toml
+evidence/step4-api-wall/closeout/11-crosswalk-table.md
+tests/test_module_capabilities_contract.py
+
+守卫输出:
+mode=changes root=/Users/[USER]/infraro-core files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/module-capabilities.toml: changeset mixes registry/guard faces (docs/specs/module-capabilities.toml) with functional faces (evidence/step4-api-wall/closeout/11-crosswalk-table.md, tests/test_module_capabilities_contract.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+exit: 0（注：管道尾 exit 为 tail 退出码；下方补实测退出码）
+
+# 实测退出码：with-declaration=0, without-declaration=1

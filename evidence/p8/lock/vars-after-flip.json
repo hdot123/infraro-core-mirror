@@ -1,0 +1,6 @@
+# AFTER-flip raw readbacks — captured 2026-11-07T14:18:07Z
+# capture method: gh api repos/hdot123/infraro-core/actions/variables/<NAME> --jq '{name,value,updated_at}'
+# provenance: values at 14:14Z probe (immediately post-PATCH) were MERGE_BOARD_ENABLED=disabled / PR_QUEUE_KILL_SWITCH=enabled / WATCHDOG_KILL_SWITCH=enabled; this file is the full re-capture of the same state
+{"name":"MERGE_BOARD_ENABLED","updated_at":"2026-11-07T14:14:09Z","value":"disabled"}
+{"name":"PR_QUEUE_KILL_SWITCH","updated_at":"2026-11-07T14:14:12Z","value":"enabled"}
+{"name":"WATCHDOG_KILL_SWITCH","updated_at":"2026-11-07T14:14:16Z","value":"enabled"}

@@ -1,0 +1,67 @@
+# ut r4mech · --impact 全 16 模块实跑（carrier 修后，生成器输入基线帧）
+# date: 2026-11-24T01:54:20Z · tree: 09c3950+修改（守卫修后、生成器落地前）
+
+== --impact M-SPEC ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-SPEC", "consumers": []}
+exit=0
+
+== --impact M-GOV ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-GOV", "consumers": [{"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Evolution Governance", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-HOOK ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-HOOK", "consumers": [{"module": "M-CAP", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/extract_anchor.py", "face": "symbols-level api"}, {"kind": "event", "name": "droid-task", "path": ".github/workflows/droid-task.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-CAP ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-CAP", "consumers": [{"module": "M-EVO", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/inflight_cap.py", "face": "module-level api"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Droid Task Executor", "path": ".github/workflows/exception-catcher.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-EVO ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-EVO", "consumers": [{"module": "M-CAP", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/evolution_utils.py", "face": "module-level api"}, {"kind": "state-read", "path": ".evolution/config.yml", "face": "state_reads (cross-module state tree read)"}]}, {"module": "M-HOOK", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/evolution_utils.py", "face": "module-level api"}]}, {"module": "M-RPACK", "capabilities": [{"kind": "state-read", "path": ".evolution/mirrors.toml", "face": "state_reads (cross-module state tree read)"}]}]}
+exit=0
+
+== --impact M-DAR ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-DAR", "consumers": [{"module": "M-PUB", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/droid_review/adapt_validated.py", "face": "module-level api"}, {"kind": "artifact", "pattern": "droid-review-debug-${{ github.run_id }}-lead*", "path": ".github/workflows/droid-review-lead.yml", "face": "artifacts (download pattern ↔ producer upload name)"}]}]}
+exit=0
+
+== --impact M-PUB ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-PUB", "consumers": [{"module": "M-DAR", "capabilities": [{"kind": "artifact", "pattern": "droid-review-debug-${{ github.run_id }}-lead*", "path": ".github/workflows/droid-review.yml", "face": "artifacts (download pattern ↔ producer upload name)"}, {"kind": "artifact", "pattern": "droid-review-debug-${{ github.run_id }}-lead*", "path": "actions/droid-review-aggregate/action.yml", "face": "artifacts (download pattern ↔ producer upload name)"}]}, {"module": "M-HEAL", "capabilities": [{"kind": "event", "name": "Droid Auto Review", "path": ".github/workflows/droid-review-watchdog.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Droid Auto Review", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-HEAL ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-HEAL", "consumers": []}
+exit=0
+
+== --impact M-QG ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-QG", "consumers": [{"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Quality Gate", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-PUB", "capabilities": [{"kind": "event", "name": "Quality Gate", "path": ".github/workflows/droid-review.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-MERGE ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-MERGE", "consumers": []}
+exit=0
+
+== --impact M-TIERS ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-TIERS", "consumers": [{"module": "M-DAR", "capabilities": [{"kind": "event", "name": "CI", "path": "", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-HEAL", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/droid-review-watchdog.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "QA", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "Runner Image Pin Sentinel", "path": ".github/workflows/exception-catcher.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-PUB", "capabilities": [{"kind": "event", "name": "CI", "path": "", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-QG", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/quality-gate.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "QA", "path": ".github/workflows/quality-gate.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+exit=0
+
+== --impact M-REL ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-REL", "consumers": []}
+exit=0
+
+== --impact M-RPACK ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-RPACK", "consumers": []}
+exit=0
+
+== --impact M-OBS ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-OBS", "consumers": []}
+exit=0
+
+== --impact M-FIX ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-FIX", "consumers": []}
+exit=0
+
+== --impact M-PREP ==
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-PREP", "consumers": []}
+exit=0
+

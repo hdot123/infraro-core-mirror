@@ -1,0 +1,41 @@
+# ut r4mech · 对照表机械生成闭环 transcript（生成器 render/verify/selftest＋自变异捕获）
+# date: 2026-11-24T02:06:30Z · tree: 本批分支 step4-ut-crosswalk-mech 工作树
+
+## ① render（生成段重写 11 号件）
+$ python3 evidence/step4-api-wall/closeout/gen-crosswalk-table.py render
+rendered: evidence/step4-api-wall/closeout/11-crosswalk-table.md (114 lines in generated block)
+exit=0
+
+## ② verify（在树文本 vs 渲染输出逐字节 diff）＝干净树 OK
+$ python3 evidence/step4-api-wall/closeout/gen-crosswalk-table.py verify
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+exit=0
+
+## ③ selftest（负对照：三族已知坏 fixture 必须被结构性捕获）
+$ python3 evidence/step4-api-wall/closeout/gen-crosswalk-table.py selftest
+selftest[count-cell-drift]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[event-carrier-fake-anchor]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[seam-direction-reversal]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest: PASS — 全部已知坏 fixture 被结构性捕获（verify 对其 exit 1）
+exit=0
+
+## ④ 生成器修后自变异（结构性保证）：对 11 号件任一格篡改必须被 diff 捕获
+
+### 变异 1：计数格 9→8（制品 headline）
+applied
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 61:
+    table: ## 制品契约面（登记条目 8 条）
+    render: ## 制品契约面（登记条目 9 条）
+exit=1 （期望 1＝捕获）
+restored
+
+### 变异 2：事件载体伪锚（exception-catcher.yml→droid-task.yml，r4 :103 缺陷类回植）＋变异 3：缝方向反转（M-DAR→M-PREP 反写，r2 :38 缺陷类回植）
+applied
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 31:
+    table: | dar-lead-calls-engine-scripts | M-PREP→M-DAR | engine pin 安全裁决（round-10 P1） | maintain | pin 策略或调用面增删 |
+    render: | dar-lead-calls-engine-scripts | M-DAR→M-PREP | engine pin 安全裁决（round-10 P1） | maintain | pin 策略或调用面增删 |
+exit=1 （期望 1＝捕获）
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+restored-exit=0

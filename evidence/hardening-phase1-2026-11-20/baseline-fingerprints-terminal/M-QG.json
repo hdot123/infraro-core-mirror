@@ -1,0 +1,72 @@
+{
+  "module": "M-QG",
+  "paths": [
+    "substrate/gates/",
+    "substrate/gate0-exemptions.md",
+    ".github/workflows/quality-gate.yml",
+    ".github/workflows/gate2-cross-repo-inspection.yml",
+    "scripts/quality_gate_judge.py",
+    "scripts/quality_gate_unlock_rerun.sh",
+    "scripts/check_cheap_gates_green.sh"
+  ],
+  "file_count": 12,
+  "files": [
+    {
+      "path": ".github/workflows/gate2-cross-repo-inspection.yml",
+      "sha256": "92974033a02e70d10b2526c0fea097e2fab271236780523912c1d355eb55ee3a"
+    },
+    {
+      "path": ".github/workflows/quality-gate.yml",
+      "sha256": "7a2a11165fce7d13c2e2d6878bc66eda26cf8ba7c68b81b0de558ebc12d0d885"
+    },
+    {
+      "path": "scripts/check_cheap_gates_green.sh",
+      "sha256": "b39545dd6848bf76e2d5ac26b4814f2e4cbd3d5f465f599c6b9327607553ed92"
+    },
+    {
+      "path": "scripts/quality_gate_judge.py",
+      "sha256": "2859b7f21ef63cf7cf007d744f3bff94c3c63313c5b8298c1d1f7e183bf37899"
+    },
+    {
+      "path": "scripts/quality_gate_unlock_rerun.sh",
+      "sha256": "717f022eab6124cbc2d6ca0b3dcea369656c9c4e602173f1bfd17bffba185052"
+    },
+    {
+      "path": "substrate/gate0-exemptions.md",
+      "sha256": "e363377bb25ae3ddc6f49a9cd4b22b958c6f21257b36c9fa7453201b2da73bfb"
+    },
+    {
+      "path": "substrate/gates/gate0_coverage.py",
+      "sha256": "18e8bc0b27a4f59c8de0d8db93b0f9565a69bc7e9af0e837ad1343796a5535cc"
+    },
+    {
+      "path": "substrate/gates/gate1_interface.py",
+      "sha256": "58955f416ec63a099d18f3d4d8f170b17e359f587320cd536e5145801e3091dc"
+    },
+    {
+      "path": "substrate/gates/gate2_cross_repo.py",
+      "sha256": "ca511af7fa60c8a9bf23141ae50aa6c648a2bd23614ccc5504352778ecaaa9b9"
+    },
+    {
+      "path": "substrate/gates/gate3_exposure.py",
+      "sha256": "1230764d823327b3e31635dfc28098230096d8e93251a0451e8311bd1a3aa67a"
+    },
+    {
+      "path": "substrate/gates/gate4_timing_bootstrap.py",
+      "sha256": "3c830a8c1aeaf3e993480e15a1a88ec3bc191976c9546120e414649467f95cc1"
+    },
+    {
+      "path": "substrate/gates/gate_common.py",
+      "sha256": "65766f4b4503f0fdf9c9598b408aef71b415054ffe2f5d55746c4a4707fb120c"
+    }
+  ],
+  "sha256_of_files_payload": "aaea190246038665ac6ec687de338ec3cad703b74553fc0c02d819db652b0522",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

@@ -1,0 +1,3 @@
+dispatch-snapshot.json SHA256: 1c0c8789b84c22d400dcd531c3ca7dcd3729f410369a8cde82c7ae5b3f2583c2
+method: shasum -a 256 evidence/route-baseline-phase9-2026-12/dispatch-snapshot.json
+written into baseline-inventory.md line 6 (首行 tells header)

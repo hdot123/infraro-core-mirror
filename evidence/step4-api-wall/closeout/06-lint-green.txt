@@ -1,0 +1,7 @@
+# VAL-REG-001(d) lint 双命令（ruff check + ruff format --check，触及面 scripts/）
+$ ruff check scripts/
+All checks passed!
+exit=0
+$ ruff format --check scripts/
+17 files already formatted
+exit=0

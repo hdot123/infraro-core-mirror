@@ -1,0 +1,5 @@
+# ruff check . ＋ ruff format --check .（2026-11-24）
+[1;32mAll checks passed![0m
+check exit: 0
+334 files already formatted
+format exit: 0

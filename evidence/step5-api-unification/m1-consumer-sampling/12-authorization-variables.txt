@@ -1,0 +1,11 @@
+# 授权面实读 transcript（ENGINE_CONSUMERS 变量门，采样 2026-11-24）
+# 命令：gh variable list -R <repo>（只读）；engine-consumer-audit.yml 周审计的授权数据面
+
+## hdot123/memory
+ENGINE_CONSUMERS	authorized	2026-10-12T21:41:50Z
+
+## hdot123/infraro
+ENGINE_CONSUMERS	authorized	2026-09-19T18:22:46Z
+
+## 判读
+双仓 ENGINE_CONSUMERS=authorized（engine-consumer-audit 授权令牌面）——抽样引用面全部持授权，零未授权引用。

@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: cov-7.1.0, xdist-3.8.0, timeout-2.4.0
+collected 122 items
+
+tests/test_module_wall_ci_wiring.py .......                              [  5%]
+tests/test_api_b3_contract.py .......................                    [ 24%]
+tests/test_api_scrutiny_fix_contract.py ...................              [ 40%]
+tests/test_api_adv_r1_contract.py ........................               [ 59%]
+tests/test_modules_toml_contract.py ...........................          [ 81%]
+tests/test_documentation_contract.py ......................              [100%]
+
+============================= 122 passed in 46.88s =============================
+EXIT: 0

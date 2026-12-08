@@ -1,0 +1,54 @@
+UT-R1 修复批负探针留痕（DF-3 修正针四探针重跑 · 2026-11-25 · 一次性 detached worktree @ 41ee298+本批工作树件）
+================================================================
+
+背景：scrutiny DF-3／user-testing NB-14 实证 tests/test_prq_retirement.py
+test_wr_pairs_table_zero_prq_pair 原针 `"pr-queue-controller.yml"`（前导双
+引号）对全路径键形态 `".github/workflows/pr-queue-controller.yml"` 永不匹配
+——退役前真树（504974b，wr 对平表 13 对含 prq 对）注入后哨仍 10 passed。
+本批修正针形并重跑四负探针（全部在一次性 detached worktree 内做，主检出
+只读；探针后 worktree 已 remove＋prune，`git worktree list` 无残留）。
+
+§0 修正针空转自检（修正过程中的真牙确认）
+
+修正稿曾写 `assert '"prq…"' not in text or ".github/…/prq…yml" not in text`
+——or 两腿恒真一腿，仍空转（探针注入后 1 passed）。终稿＝单腿无前导引号针：
+`assert ".github/workflows/pr-queue-controller.yml" not in text.replace("#", "")`。
+
+§1 正向对照（干净树）：10 passed，rc=0。
+
+§2 负探针族（每发先注入、跑哨、记录 rc 与失败用例、还原）
+
+探针 N1（wr 对平表注入退役前对，verbatim 504974b 行）：
+  注入 `.github/workflows/pr-queue-controller.yml": {"Quality Gate",
+  "Droid Auto Review"}` 对入 _EXPECTED_WR_PAIRS
+  → test_wr_pairs_table_zero_prq_pair FAILED（修正针命中）rc=1
+  ——DF-3 修正后该锁首次对目标回归真实变红（修正前同注入 10 passed）。
+
+探针 N2（本体复活·非注释调用行 stub）：
+  重建 .github/workflows/pr-queue-controller.yml（schedule 腿 +
+  `bash scripts/pr_queue_controller.sh tick` 非注释行）
+  → 2 failed（test_workflow_file_absent＋domain1 非注释活引用）rc=1。
+
+探针 N3（独立探针件挂活引用）：
+  重建 .github/workflows/zz-prq-probe.yml（run: gh workflow run
+  pr-queue-controller.yml）
+  → 1 failed（domain1：zz-prq-probe.yml: pr-queue-controller.yml）rc=1。
+
+探针 N4（注释行点名·载体双牙）：
+  重建 .github/workflows/zz-prq-probe2.yml（仅注释行点名 prq 文件名）
+  → 1 failed（domain1 yml 载体全文本扫描双牙命中）rc=1
+  ——「先删哨再挂注释引用」漂白路径不可静默通过。
+
+探针 N5（登记面回登记）：
+  modules.toml M-MERGE paths 注回 "scripts/pr_queue_controller.sh"
+  → test_modules_toml_zero_prq_paths FAILED rc=1。
+
+（原四探针口径＝N2-N5 同族；本批以 N1 替换原探针 A 的空转腿并全部留痕。
+全部探针后还原注入件，哨回 10 passed。）
+
+§3 结论
+
+test_wr_pairs_table_zero_prq_pair 针形修正后具备真牙：对它声明锁定的回归
+（wr 对平表 13→11 收缩被回退）注入即红；四负探针族（表对/本体复活/独立
+挂引用/注释漂白/登记回潮）全红，正向对照绿。DF-3 的「四负探针重跑红」
+完成声称自此为实。

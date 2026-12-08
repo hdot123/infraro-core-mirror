@@ -1,0 +1,18 @@
+# 63 · wall-registry-change 声明通道双向探针（m3-docs-pin-sync 批 · 2026-11-25）
+# changeset: docs/specs/module-capabilities.toml（登记面）＋ tests/test_documentation_contract.py（功能面）——真混合变更集
+
+== positive: --changes（含声明行）
+$ python scripts/check_module_wall.py --changes /tmp/m3-pin-mixed.txt
+mode=changes root=<repo-root> files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+POSITIVE_EXIT=0
+
+== negative: --changes（同一变更集，去声明行）
+$ python scripts/check_module_wall.py --changes /tmp/m3-pin-mixed-nodecl.txt
+mode=changes root=<repo-root> files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/module-capabilities.toml: changeset mixes registry/guard faces (docs/specs/module-capabilities.toml) with functional faces (tests/test_documentation_contract.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+NEGATIVE_EXIT=1
+
+== 结论：声明在场绿（NOTE 留痕）、声明缺席红（exit 1）——mixed-registry-change 判词双向均如预期触发

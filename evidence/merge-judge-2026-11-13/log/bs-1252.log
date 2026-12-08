@@ -1,0 +1,135 @@
+R2 · infra failure rerun	UNKNOWN STEP	﻿2026-11-13T07:27:22.9777138Z Current runner version: '2.338.0'
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9794738Z Runner name: 'arc-pve-02-runner-png8x'
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9797350Z Runner group name: 'Default'
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9799018Z Machine name: 'arc-pve-02-runner-png8x'
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9806149Z ##[group]GITHUB_TOKEN Permissions
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9811948Z Actions: write
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9813504Z Checks: write
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9815017Z Contents: read
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9816024Z Metadata: read
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9817462Z ##[endgroup]
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9824125Z Secret source: Actions
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9826432Z Cache mode: read
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:22.9828515Z Prepare workflow directory
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.0982068Z Prepare all required actions
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.1171804Z Complete job name: R2 · infra failure rerun
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.3997678Z ##[group]Run set -euo pipefail
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.3998969Z ^[[36;1mset -euo pipefail^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.3999896Z ^[[36;1m# 契约锚「成功 run 不进重审判定」步内面：路由面（job if）只认^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4001603Z ^[[36;1m# failure/cancelled，此处兜第二层——非失败触发（理论不可能到达，^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4003132Z ^[[36;1m# 防触发面漂移/手动误触）零取数零解析直接收场。^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4004018Z ^[[36;1mcase "${WR_CONCLUSION}" in^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4004903Z ^[[36;1m  failure|cancelled) ;;^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4006035Z ^[[36;1m  *) echo "成功 run 不进重审判定（conclusion=${WR_CONCLUSION}），零动作收场"; exit 0 ;;^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4007424Z ^[[36;1mesac^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4008221Z ^[[36;1m# 供给：决策脚本（默认分支单文件拉取，零 checkout——独立 runner 面^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4009404Z ^[[36;1m# 与 board-sync job 不共享 /tmp）^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4010646Z ^[[36;1mmkdir -p /tmp/board-sync^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4011805Z ^[[36;1mgh api -H "Accept: application/vnd.github.raw" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4013593Z ^[[36;1m  "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${GITHUB_REF_NAME:-main}" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4015191Z ^[[36;1m  > /tmp/board-sync/board_sync_parse.py^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4017051Z ^[[36;1mpython3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4019287Z ^[[36;1m  || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4021330Z ^[[36;1m# P7-M3 勘误：计数读面=native attempt（同一 --json 调用面顺带取，^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4022624Z ^[[36;1m# gh run view 缺 attempt 字段则 fail-closed 空——计数退回 0 只少^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4024561Z ^[[36;1m# 不多，rerun_count_from_attempt 单源转换 attempt-1）^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4027431Z ^[[36;1mWR_ATTEMPT=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --json headSha,attempt \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4030772Z ^[[36;1m  --jq '[.headSha, (.attempt // "")] | @tsv' 2>/dev/null || printf '\t')^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4033345Z ^[[36;1mHEAD_SHA=$(printf '%s' "$WR_ATTEMPT" | cut -f1)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4035732Z ^[[36;1mATTEMPT=$(printf '%s' "$WR_ATTEMPT" | cut -f2)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4038128Z ^[[36;1m# P8-H3 人命刹车读取面：急停标签下的 QG 失败不重跑（两腿均 skip——^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4040095Z ^[[36;1m# 直合腿刹车不合并、重跑腿刹车不再供绿）。上游 run 头→开放 PR 反查^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4041912Z ^[[36;1m# 与 R2② 同源（associatedPullRequests，取 OPEN 第一笔），labels 缺^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4043064Z ^[[36;1m# （非 PR 面/已关）→ 刹车不参与判定，原判定语义不变。^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4044120Z ^[[36;1m# 取数面守卫（P8-WR-LEG-NOISE 三连红同根因修复，随 P7-M4 PR 落 main；^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4045293Z ^[[36;1m# 批4 移交面同源 run 42426600282/42426690025/42426883480）：^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4046342Z ^[[36;1m# 半途失败已吐部分输出再非零退出时，「垃圾输出+[]」拼进同一变量，^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4048239Z ^[[36;1m# 消费面裸 json.loads 抛 Extra data 整步红（live run 42444538737/^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4050840Z ^[[36;1m# 42444509525/42444445371 实证 main 旧形）。守卫单源=^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4053488Z ^[[36;1m# parse.parse_brake_labels（合法 JSON 数组原样；空/空白/null/非^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4056004Z ^[[36;1m# JSON/拼接垃圾兜底 []——兜底=「刹车不参与判定」，既有口径同向），^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4058342Z ^[[36;1m# 判定仍 has_do_not_merge 单源。^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4060939Z ^[[36;1m# shellcheck disable=SC2016  # GraphQL 变量 $owner/$name/$sha 非.shell 展开^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4063407Z ^[[36;1mBRAKE_LABELS=$(gh api graphql \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4069725Z ^[[36;1m  -f query='query($owner:String!,$name:String!,$sha:GitObjectID!){repository(owner:$owner,name:$name){object(oid:$sha){... on Commit {associatedPullRequests(first:10){nodes{number state labels(first:20){nodes{name}}}}}}}}' \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4075590Z ^[[36;1m  -F owner="${REPO_FULL%%/*}" -F name="${REPO_FULL##*/}" -F sha="$HEAD_SHA" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4080222Z ^[[36;1m  --jq '[.data.repository.object.associatedPullRequests.nodes[] | select(.state == "OPEN")][0].labels.nodes // []' 2>/dev/null || true)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4082972Z ^[[36;1mBRAKE_JSON=$(BRAKE_LABELS="$BRAKE_LABELS" python3 - <<'PYEOF'^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4084186Z ^[[36;1mimport os, sys^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4085892Z ^[[36;1msys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4087812Z ^[[36;1mfrom board_sync_parse import has_do_not_merge, parse_brake_labels^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4089864Z ^[[36;1mprint("true" if has_do_not_merge(parse_brake_labels(os.environ.get("BRAKE_LABELS"))) else "false")^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4091983Z ^[[36;1mPYEOF^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4092682Z ^[[36;1m)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4093395Z ^[[36;1mif [ "$BRAKE_JSON" = "GAP" ]; then^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4094612Z ^[[36;1m  echo "::warning::P8-H3 刹车取数面残次（非 JSON）→ 急停判定本轮缺席，按原判定继续（缺口留痕，不放大为急停）"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4095813Z ^[[36;1m  BRAKE_JSON="false"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4096592Z ^[[36;1mfi^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4097523Z ^[[36;1mif [ "$BRAKE_JSON" = "true" ]; then^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4098804Z ^[[36;1m  echo "P8-H3 人命刹车：PR 持 do-not-merge（急停标签）→ 不重跑（直合/重跑两腿均 skip，escape hatch）"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4100041Z ^[[36;1m  exit 0^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4101166Z ^[[36;1mfi^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4102295Z ^[[36;1mFAILED_JOBS=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --json jobs \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4104598Z ^[[36;1m  --jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")]')^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4106535Z ^[[36;1mif [ "$(echo "$FAILED_JOBS" | jq 'length')" = "0" ]; then^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4108028Z ^[[36;1m  echo "无 failure job（可能已被并发重跑或已恢复），零动作收场"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4109002Z ^[[36;1m  exit 0^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4109675Z ^[[36;1mfi^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4110823Z ^[[36;1m# 单次全量日志面（--log 带 job 前缀，覆盖全部失败 job；tail 只取尾部^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4112054Z ^[[36;1m# 噪音面）。签名判定单源=parse.infra_signatures_hit（P7-L3：judge^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4113238Z ^[[36;1m# reason 串形态前缀 + timeout/canceled 词边界锚定；步内独立签名扫描^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4114273Z ^[[36;1m# 已退场——P7-M3 收敛 parse 单源）。^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4116295Z ^[[36;1mLOG=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --log 2>/dev/null | tail -400 || true)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4120092Z ^[[36;1mDECISION=$(LOG="$LOG" WR_RUN_ID="$WR_RUN_ID" WR_CONCLUSION="$WR_CONCLUSION" ATTEMPT="$ATTEMPT" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4123187Z ^[[36;1m  python3 <<'PYEOF'^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4124861Z ^[[36;1mimport json, os, sys^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4127088Z ^[[36;1msys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4131602Z ^[[36;1mfrom board_sync_parse import infra_signatures_hit, rerun_count_from_attempt, should_rerun^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4134483Z ^[[36;1mlog = os.environ.get("LOG", "")^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4136366Z ^[[36;1mhits = infra_signatures_hit(log)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4138609Z ^[[36;1m# cancelled 收尾（无失败日志签名）属 runner/infra 面——QG cancelled^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4141176Z ^[[36;1m# 空洞腿（P7-M7 同根因：原 failure-only 条件留下无人补跑的空洞）^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4143604Z ^[[36;1mcancelled_run = os.environ.get("WR_CONCLUSION") == "cancelled"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4146127Z ^[[36;1mis_infra = bool(hits) or cancelled_run^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4148552Z ^[[36;1m# 计数面=native run attempt（P7-M3 勘误：tracker 注解 summary 永不^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4151168Z ^[[36;1m# 进 run 日志，旧日志 grep 读面恒 0→上限失守；读面单源=^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4152504Z ^[[36;1m# rerun_count_from_attempt（attempt-1，空/垃圾 fail-closed 归 0^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4153803Z ^[[36;1m# 只少不多），与写面 attempt=<rerun_count+1> round-trip 闭合；^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4155173Z ^[[36;1m# should_rerun 单源判定（infra ∧ rerun_count < RERUN_MAX，P7-M3：^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4156303Z ^[[36;1m# 进程级集合死代码已退场）^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4157609Z ^[[36;1mrerun_count = rerun_count_from_attempt(os.environ.get("ATTEMPT"))^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4160836Z ^[[36;1mverdict = should_rerun(rerun_count, is_infra, run_id=os.environ["WR_RUN_ID"], key="infra")^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4164310Z ^[[36;1mprint(json.dumps({"hits": hits, "rerun_count": rerun_count, "verdict": verdict}))^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4166834Z ^[[36;1mPYEOF^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4168394Z ^[[36;1m)^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4169811Z ^[[36;1mecho "decision=${DECISION}"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4171939Z ^[[36;1mHITS=$(jq -c '.hits' <<<"$DECISION")^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4174185Z ^[[36;1mVERDICT=$(jq -r '.verdict' <<<"$DECISION")^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4176331Z ^[[36;1m# tracker 注解留痕（返修单「存 run 注解」口径——写面 summary 恒^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4178689Z ^[[36;1m# attempt=<rerun_count+1>；注解失败不阻断主流程。P7-M3 勘误：^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4181021Z ^[[36;1m# 计数判定面=native attempt 读面，注解只留痕不承载计数）^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4304045Z ^[[36;1mgh api "repos/${REPO_FULL}/check-runs" --method POST \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4307200Z ^[[36;1m  -f name="board-sync-rerun-tracker" -f status=completed -f conclusion=neutral \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4310114Z ^[[36;1m  -F head_sha="$HEAD_SHA" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4311952Z ^[[36;1m  -f "output[title]=R2① infra 重跑追踪" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4313588Z ^[[36;1m  -f "output[summary]=attempt=$(( $(jq -r '.rerun_count' <<<"$DECISION") + 1 )) hits=${HITS}" \^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4316281Z ^[[36;1m  >/dev/null 2>&1 || true^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4318334Z ^[[36;1mif [ "$VERDICT" != "true" ]; then^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4320659Z ^[[36;1m  echo "判定型失败或已达上限（verdict=${VERDICT} hits=${HITS}）→ 不重跑"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4323019Z ^[[36;1m  exit 0^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4324419Z ^[[36;1mfi^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4326264Z ^[[36;1mgh run rerun "$WR_RUN_ID" --repo "$REPO_FULL" --failed^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4328871Z ^[[36;1mecho "✓ infra 重跑已触发（decision=${DECISION}）"^[[0m
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4432672Z shell: /usr/bin/bash -e {0}
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4437879Z env:
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4439426Z   RERUN_MAX: 2
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4443088Z   INFRA_SIGNATURES: api_error:check-runs network error:,pr_resolve_error:check-runs network error:,check-runs HTTP 5,pulls HTTP 5,HTTP Error 5
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4458159Z   GH_TOKEN: ***
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4459869Z   REPO_FULL: hdot123/infraro-core
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4462105Z   WR_RUN_ID: 43385696701
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4463968Z   BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4466027Z   WR_CONCLUSION: failure
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:23.4467939Z ##[endgroup]
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:31.7180572Z decision={"hits": [], "rerun_count": 0, "verdict": false}
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:32.7696794Z 判定型失败或已达上限（verdict=false hits=[]）→ 不重跑
+R2 · infra failure rerun	UNKNOWN STEP	2026-11-13T07:27:32.8095049Z Cleaning up orphan processes

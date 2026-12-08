@@ -1,0 +1,9 @@
+=== adv-r1 真树活体探针：预置发现①形态注入未登记符号（修后必红；目标=无缝对 M-EVO→M-HOOK）===
+mode=full-repo root=/Users/[USER]/infraro-core files=989 refs_scanned=446 resolved(module=216 syszone=773 unresolved=0) violations=1
+RED non-whitelisted-direct-import: src/infra_core/engine/evolution_scanner.py: from extract_anchor import _adv_r1_living_probe resolves to src/infra_core/engine/extract_anchor.py owned by M-HOOK; consumer M-EVO; symbol(s) _adv_r1_living_probe not on M-HOOK public API face — registered symbols on this face: ['extract_linkback_anchor', 'fetch_comments']; no whitelist seam M-EVO->M-HOOK
+RED
+RED-leg exit=1
+mode=full-repo root=/Users/[USER]/infraro-core files=989 refs_scanned=446 resolved(module=216 syszone=773 unresolved=0) violations=0
+clean
+GREEN-leg exit=0
+(empty=restore ok)

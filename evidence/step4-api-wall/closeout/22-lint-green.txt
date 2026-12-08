@@ -1,0 +1,6 @@
+# ut r2 修复批 lint 双绿复跑（2026-11-24，ut-r2 修复批；ruff 判定面=scripts/，本批零 Python 改动）
+# command: ruff check scripts/ && ruff format --check scripts/
+All checks passed!
+ruff_check_exit=0
+17 files already formatted
+ruff_format_exit=0

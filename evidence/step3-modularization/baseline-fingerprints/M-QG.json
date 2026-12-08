@@ -1,0 +1,97 @@
+{
+  "module": "M-QG",
+  "paths": [
+    "substrate/gates/",
+    "substrate/gate0-exemptions.md",
+    ".github/workflows/quality-gate.yml",
+    ".github/workflows/gate2-cross-repo-inspection.yml",
+    "scripts/quality_gate_judge.py",
+    "scripts/quality_gate_unlock_rerun.sh",
+    "scripts/check_cheap_gates_green.sh",
+    "scripts/check_doc_lane.py",
+    "scripts/bootstrap-substrate.sh",
+    "test_shell_guards.sh",
+    "scripts/check_zero_red.sh",
+    "docs/guides/pr-pipeline-cutover-FINAL-PLAN.md"
+  ],
+  "file_count": 17,
+  "files": [
+    {
+      "path": ".github/workflows/gate2-cross-repo-inspection.yml",
+      "sha256": "92974033a02e70d10b2526c0fea097e2fab271236780523912c1d355eb55ee3a"
+    },
+    {
+      "path": ".github/workflows/quality-gate.yml",
+      "sha256": "e59631fed824abe6670f8cc8d6af50a0fdf819fd20adbfa972fa1a1975ec54da"
+    },
+    {
+      "path": "docs/guides/pr-pipeline-cutover-FINAL-PLAN.md",
+      "sha256": "939814f417d5df9d4d942cc46b523eb09b4cdff29425e5e2f18017dc78e2c155"
+    },
+    {
+      "path": "scripts/bootstrap-substrate.sh",
+      "sha256": "1469da2356b170510da08b2c136450b641423cd2aa18278b063209639464dce7"
+    },
+    {
+      "path": "scripts/check_cheap_gates_green.sh",
+      "sha256": "7baeadc672325e1f34dc1c78671ca0d99f75a8fd045f27dec75dd6499a77cf0c"
+    },
+    {
+      "path": "scripts/check_doc_lane.py",
+      "sha256": "684e433662c401b543efc1872b378dec4adcf61b047a036f9ad55949919c0f5d"
+    },
+    {
+      "path": "scripts/check_zero_red.sh",
+      "sha256": "f5f7917ba1e24217a583e3c23481dbd4629610b6aa519923cd49e91bb9dbe84f"
+    },
+    {
+      "path": "scripts/quality_gate_judge.py",
+      "sha256": "12b274d2d4675a383a235483539efa97c5b6c21459805aa304a812292b012038"
+    },
+    {
+      "path": "scripts/quality_gate_unlock_rerun.sh",
+      "sha256": "a0fc95649442cab761bfa2b512fd00bb63722fbb60d8add155cc81becfbaad86"
+    },
+    {
+      "path": "substrate/gate0-exemptions.md",
+      "sha256": "e363377bb25ae3ddc6f49a9cd4b22b958c6f21257b36c9fa7453201b2da73bfb"
+    },
+    {
+      "path": "substrate/gates/gate0_coverage.py",
+      "sha256": "ec00b1b7fe4031fe7c890ca5c46575c2a454d37fc0ba37006e299f9d53179589"
+    },
+    {
+      "path": "substrate/gates/gate1_interface.py",
+      "sha256": "58955f416ec63a099d18f3d4d8f170b17e359f587320cd536e5145801e3091dc"
+    },
+    {
+      "path": "substrate/gates/gate2_cross_repo.py",
+      "sha256": "cfb6ee89d72e3a0d2f0c6d48b57422a25ed9f9ad481b442921e993a6c092a692"
+    },
+    {
+      "path": "substrate/gates/gate3_exposure.py",
+      "sha256": "9929bc80c3ab9a3a92845a6ec473f044041b7eefeaa7de09c10699d3a0512098"
+    },
+    {
+      "path": "substrate/gates/gate4_timing_bootstrap.py",
+      "sha256": "3c830a8c1aeaf3e993480e15a1a88ec3bc191976c9546120e414649467f95cc1"
+    },
+    {
+      "path": "substrate/gates/gate_common.py",
+      "sha256": "15563cccf319847cfae7678ed77c0c57634ef0832394dfd3259d6aee0437639b"
+    },
+    {
+      "path": "test_shell_guards.sh",
+      "sha256": "5ab5aef92b2c9de0741979ac295cbd79bfcb37810e60a331758a0341a826f97b"
+    }
+  ],
+  "sha256_of_files_payload": "75dc95c23aa9dfbc4e41fe5c80daba454164c47413a1c97128ec27d76e07d452",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

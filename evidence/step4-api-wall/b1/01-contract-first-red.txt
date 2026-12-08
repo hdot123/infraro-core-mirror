@@ -1,0 +1,37 @@
+FAILED tests/test_api_symbol_contract.py::test_form_multiline_paren_import_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_form_from_import_alias_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_bad_schema_version_rejected
+FAILED tests/test_api_symbol_contract.py::test_form_import_star_on_symbol_module_red
+FAILED tests/test_api_symbol_contract.py::test_registry_module_level_api_green_for_any_symbol_from_import
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_from_mixed_alias
+FAILED tests/test_api_symbol_contract.py::test_module_entry_no_longer_saves_symbol_clause
+FAILED tests/test_api_symbol_contract.py::test_impact_module_id_lists_registered_consumers
+FAILED tests/test_api_symbol_contract.py::test_symbol_from_import_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_impact_unknown_target_fails_loud
+FAILED tests/test_api_symbol_contract.py::test_e2e_probe_inject_and_revert_cycle
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_star - Asserti...
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_dangling_symbol_rejected
+FAILED tests/test_api_symbol_contract.py::test_symbol_from_import_registered_green
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_try_block_relative_fallback
+FAILED tests/test_api_symbol_contract.py::test_schema_version_is_three - asse...
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_from_alias_symbol
+FAILED tests/test_api_symbol_contract.py::test_impact_path_resolves_to_module
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_bad_shape_rejected
+FAILED tests/test_api_symbol_contract.py::test_impact_registry_cross_check_three_modules
+FAILED tests/test_api_symbol_contract.py::test_star_import_without_any_api_red
+FAILED tests/test_api_symbol_contract.py::test_guard_rejects_stale_schema - A...
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_multiline_paren
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_dangling_seam_owner_path_rejected
+FAILED tests/test_api_symbol_contract.py::test_seam_leg_unaffected_by_symbol_gate
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_plain_and_dotted
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_from_single_symbol
+FAILED tests/test_api_symbol_contract.py::test_registry_api_dual_shape_loaded
+FAILED tests/test_api_symbol_contract.py::test_symbol_level_import_star_not_green
+FAILED tests/test_api_symbol_contract.py::test_form_from_import_multi_one_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_dangling_seam_rejected
+FAILED tests/test_api_symbol_contract.py::test_form_from_import_single_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_py_import_names_from_multi_symbols
+FAILED tests/test_api_symbol_contract.py::test_symbol_multi_clause_one_unregistered_red
+FAILED tests/test_api_symbol_contract.py::test_symbol_probe_unregistered_import_red_then_removal_green
+FAILED tests/test_api_symbol_contract.py::test_registry_negative_dangling_symbol_name_rejected
+======================== 36 failed, 12 passed in 10.22s ========================

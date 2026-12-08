@@ -1,0 +1,319 @@
+[
+ {
+  "name": "Title",
+  "type": "TITLE",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18eg",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2ATE",
+  "aligned": true
+ },
+ {
+  "name": "Assignees",
+  "type": "ASSIGNEES",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18eo",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2ATI",
+  "aligned": true
+ },
+ {
+  "name": "Status",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "142dddcd",
+    "name": "未派单"
+   },
+   {
+    "id": "51d9de34",
+    "name": "已派单"
+   },
+   {
+    "id": "1bd241a0",
+    "name": "施工中"
+   },
+   {
+    "id": "93ab7513",
+    "name": "待验收"
+   },
+   {
+    "id": "771420f5",
+    "name": "已验收"
+   },
+   {
+    "id": "a1992f80",
+    "name": "阻塞"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho18ew",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2ATQ",
+  "aligned": true
+ },
+ {
+  "name": "Labels",
+  "type": "LABELS",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18e4",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2ATY",
+  "aligned": true
+ },
+ {
+  "name": "Linked pull requests",
+  "type": "LINKED_PULL_REQUESTS",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18fE",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2ATk",
+  "aligned": true
+ },
+ {
+  "name": "Milestone",
+  "type": "MILESTONE",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18fQ",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2ATw",
+  "aligned": true
+ },
+ {
+  "name": "Repository",
+  "type": "REPOSITORY",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18fY",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AT0",
+  "aligned": true
+ },
+ {
+  "name": "Reviewers",
+  "type": "REVIEWERS",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18fw",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUE",
+  "aligned": true
+ },
+ {
+  "name": "Parent issue",
+  "type": "PARENT_ISSUE",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18f8",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUM",
+  "aligned": true
+ },
+ {
+  "name": "Sub-issues progress",
+  "type": "SUB_ISSUES_PROGRESS",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18gE",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUU",
+  "aligned": true
+ },
+ {
+  "name": "Created",
+  "type": "CREATED",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18gM",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUY",
+  "aligned": true
+ },
+ {
+  "name": "Updated",
+  "type": "UPDATED",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18gU",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUg",
+  "aligned": true
+ },
+ {
+  "name": "Closed",
+  "type": "CLOSED",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18gc",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AUo",
+  "aligned": true
+ },
+ {
+  "name": "Blocked By",
+  "type": "TEXT",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho18z4",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AVE",
+  "aligned": true
+ },
+ {
+  "name": "Source",
+  "type": "TEXT",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho182A",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AVI",
+  "aligned": true
+ },
+ {
+  "name": "Scope Guard",
+  "type": "TEXT",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho183Y",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho2AVM",
+  "aligned": true
+ },
+ {
+  "name": "Priority",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "341db596",
+    "name": "P0"
+   },
+   {
+    "id": "27cf8dc5",
+    "name": "P1"
+   },
+   {
+    "id": "1ba514c7",
+    "name": "P2"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho19IE",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2AVQ",
+  "aligned": true
+ },
+ {
+  "name": "Execution Line",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "a64b547d",
+    "name": "developer"
+   },
+   {
+    "id": "a5b1d693",
+    "name": "tester"
+   },
+   {
+    "id": "a2c45357",
+    "name": "fixer"
+   },
+   {
+    "id": "66f30790",
+    "name": "多线"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho19Oo",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2AVY",
+  "aligned": true
+ },
+ {
+  "name": "Gate",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "7d2cb414",
+    "name": "机器闸"
+   },
+   {
+    "id": "88bece0f",
+    "name": "机器闸+validator"
+   },
+   {
+    "id": "1fb3643e",
+    "name": "里程碑验收"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho19SM",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2AVc",
+  "aligned": true
+ },
+ {
+  "name": "Formal Dispatch",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "062237b6",
+    "name": "未派"
+   },
+   {
+    "id": "65230d9e",
+    "name": "已派"
+   },
+   {
+    "id": "0d620e37",
+    "name": "已收口"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho19ZQ",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2AVg",
+  "aligned": true
+ },
+ {
+  "name": "类别",
+  "type": "SINGLE_SELECT",
+  "options": [
+   {
+    "id": "6a41330e",
+    "name": "计划"
+   },
+   {
+    "id": "13b1dcd2",
+    "name": "开发"
+   },
+   {
+    "id": "76ad4678",
+    "name": "Bug"
+   },
+   {
+    "id": "4662d84f",
+    "name": "自愈"
+   },
+   {
+    "id": "f723c48f",
+    "name": "进化"
+   },
+   {
+    "id": "cbd29c9d",
+    "name": "文档"
+   }
+  ],
+  "master_field_id": "PVTSSF_lAHODy384c4BqfAxzho19eY",
+  "b32_field_id": "PVTSSF_lAHODy384c4BqfEzzho2AVo",
+  "aligned": true
+ },
+ {
+  "name": "开始日期",
+  "type": "DATE",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho5Ysg",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho5Ytc",
+  "aligned": true
+ },
+ {
+  "name": "目标日期",
+  "type": "DATE",
+  "options": null,
+  "master_field_id": "PVTF_lAHODy384c4BqfAxzho5YtA",
+  "b32_field_id": "PVTF_lAHODy384c4BqfEzzho5Yt8",
+  "aligned": true
+ },
+ {
+  "name": "Track",
+  "type": "MULTI_SELECT",
+  "options": [
+   "M-SPEC",
+   "M-DAR",
+   "M-PUB",
+   "M-PREP",
+   "M-GOV",
+   "M-TIERS",
+   "M-QG",
+   "M-MERGE",
+   "M-CAP",
+   "M-HEAL",
+   "M-FIX",
+   "M-EVO",
+   "M-RPACK",
+   "M-REL",
+   "M-OBS",
+   "M-HOOK",
+   "跨模块",
+   "流入"
+  ],
+  "master_field_id": "PVTMSF_lAHODy384c4BqfAxzho5j2g",
+  "b32_field_id": "PVTMSF_lAHODy384c4BqfEzzho5jGo",
+  "aligned": true
+ }
+]

@@ -1,0 +1,85 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=2092700082
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 16 items
+
+tests/test_tree_probe_lock_contract.py .FFFFFFFFF..F.F.                  [100%]
+
+=================================== FAILURES ===================================
+_ TestSnapshotFacesHoldTreeProbeLock.test_face_declares_tree_probe_lock[TestIdempotence-test_same_tree_reruns_identical] _
+tests/test_tree_probe_lock_contract.py:221: in test_face_declares_tree_probe_lock
+    assert "tree_probe_lock" in src, (
+E   AssertionError: TestIdempotence.test_same_tree_reruns_identical 真树口径未持树变更互斥锁 （run 45087850044 竞态面复辟）
+E   assert 'tree_probe_lock' in 'def test_same_tree_reruns_identical(self) -> None:\n    result_a = hb.build_fingerprints(REPO_ROOT, MODULES_TOML)\n    result_b = hb.build_fingerprints(REPO_ROOT, MODULES_TOML)\n    _assert_same_payload(result_a, result_b)'
+_ TestSnapshotFacesHoldTreeProbeLock.test_face_declares_tree_probe_lock[TestVerifyMode-test_verify_against_own_anchor_commit_exit_zero] _
+tests/test_tree_probe_lock_contract.py:221: in test_face_declares_tree_probe_lock
+    assert "tree_probe_lock" in src, (
+E   AssertionError: TestVerifyMode.test_verify_against_own_anchor_commit_exit_zero 真树口径未持树变更互斥锁 （run 45087850044 竞态面复辟）
+E   assert 'tree_probe_lock' in 'def test_verify_against_own_anchor_commit_exit_zero(self) -> None:\n    """落盘 seal 的防篡改检查：按汇总记录的锚 commit 重算指纹并与快照比对=0...ssert proc.returncode == 0, f\'stdout={proc.stdout}\\nstderr={proc.stderr}\'\n    assert \'verify: OK\' in proc.stdout'
+_ TestSnapshotFacesHoldTreeProbeLock.test_face_declares_tree_probe_lock[TestVerifyMode-test_verify_cli_roundtrip_tmp_snapshot_exit_zero] _
+tests/test_tree_probe_lock_contract.py:221: in test_face_declares_tree_probe_lock
+    assert "tree_probe_lock" in src, (
+E   AssertionError: TestVerifyMode.test_verify_cli_roundtrip_tmp_snapshot_exit_zero 真树口径未持树变更互斥锁 （run 45087850044 竞态面复辟）
+E   assert 'tree_probe_lock' in 'def test_verify_cli_roundtrip_tmp_snapshot_exit_zero(self, tmp_path: Path) -> None:\n    """CLI 级密闭对平：生成到 tmp → 对平 tm...   assert ver.returncode == 0, f\'stdout={ver.stdout}\\nstderr={ver.stderr}\'\n    assert \'verify: OK\' in ver.stdout'
+_ TestSnapshotFacesHoldTreeProbeLock.test_face_declares_tree_probe_lock[TestIdempotence-test_ref_mode_reruns_identical] _
+tests/test_tree_probe_lock_contract.py:221: in test_face_declares_tree_probe_lock
+    assert "tree_probe_lock" in src, (
+E   AssertionError: TestIdempotence.test_ref_mode_reruns_identical 真树口径未持树变更互斥锁 （run 45087850044 竞态面复辟）
+E   assert 'tree_probe_lock' in "def test_ref_mode_reruns_identical(self) -> None:\n    summary = _load_json(SUMMARY_PATH)\n    anchor = summary['tree...   result_b = hb.build_fingerprints(REPO_ROOT, MODULES_TOML, ref=anchor)\n    _assert_same_payload(result_a, result_b)"
+_ TestSnapshotFacesHoldTreeProbeLock.test_face_declares_tree_probe_lock[TestDeterminismAndSummary-test_live_summary_conserves_total_files] _
+tests/test_tree_probe_lock_contract.py:221: in test_face_declares_tree_probe_lock
+    assert "tree_probe_lock" in src, (
+E   AssertionError: TestDeterminismAndSummary.test_live_summary_conserves_total_files 真树口径未持树变更互斥锁 （run 45087850044 竞态面复辟）
+E   assert 'tree_probe_lock' in "def test_live_summary_conserves_total_files(self) -> None:\n    result = hb.build_fingerprints(REPO_ROOT, MODULES_TOM...OUNT\n    assert summary['total_tracked_files'] == summary['total_files_covered'] + summary['unregistered_file_count']"
+_ test_wall_suites_import_single_source_lock[tests/test_api_symbol_contract.py] _
+tests/test_tree_probe_lock_contract.py:99: in test_wall_suites_import_single_source_lock
+    assert "from tests.tree_probe_lock import" in src or (
+E   AssertionError: tests/test_api_symbol_contract.py 未显式 import 单源锁 helper
+E   assert ('from tests.tree_probe_lock import' in '"""符号级 import 面墙契约锁（第四步 B1 · VAL-SYM-001..005 / VAL-CROSS-003）。\n\napi 面双形态执法语义锁：\n\n* 模块级条目（``api_from``，如 ``infra_c...= 9\n    for row in caps["direct_connection"]:\n        assert row["from_module"] in ids and row["to_module"] in ids\n' or 'import tree_probe_lock' in '"""符号级 import 面墙契约锁（第四步 B1 · VAL-SYM-001..005 / VAL-CROSS-003）。\n\napi 面双形态执法语义锁：\n\n* 模块级条目（``api_from``，如 ``infra_c...= 9\n    for row in caps["direct_connection"]:\n        assert row["from_module"] in ids and row["to_module"] in ids\n')
+____ test_wall_suites_import_single_source_lock[tests/test_module_wall.py] _____
+tests/test_tree_probe_lock_contract.py:98: in test_wall_suites_import_single_source_lock
+    assert "tree_probe_lock" in src, f"{rel} 未消费单源锁 helper"
+E   AssertionError: tests/test_module_wall.py 未消费单源锁 helper
+E   assert 'tree_probe_lock' in '"""面墙守卫契约测试（M3 wall-guard · VAL-WALL-001..004 / VAL-CROSS-001..002）。\n\n负例四种犯规全部走 tmp 探针 tree（真树 tracked 清单复制＋git ini....stdlib_module_names) | repo_local_scripts\n    assert mods <= allowed, f"非 stdlib/仓内脚本依赖: {sorted(mods - allowed)}"\n'
+__ test_wall_suites_import_single_source_lock[tests/test_api_b3_contract.py] ___
+tests/test_tree_probe_lock_contract.py:98: in test_wall_suites_import_single_source_lock
+    assert "tree_probe_lock" in src, f"{rel} 未消费单源锁 helper"
+E   AssertionError: tests/test_api_b3_contract.py 未消费单源锁 helper
+E   assert 'tree_probe_lock' in '"""B3 兜底收窄与单源化契约锁（第四步 B3 · VAL-SYS-001..002 / VAL-SEAM-001 / VAL-GUARD-001）。\n\nB3 四面执法语义锁（判词/exit code 语义零变更——本批零新判词...       "probe base",\n            ],\n            check=True,\n            cwd=target,\n        )\n    return target\n'
+_____________ test_hardening_contract_consumes_single_source_lock ______________
+tests/test_tree_probe_lock_contract.py:111: in test_hardening_contract_consumes_single_source_lock
+    assert "from tests.tree_probe_lock import" in src, "hardening 契约件未接入单源锁"
+E   AssertionError: hardening 契约件未接入单源锁
+E   assert 'from tests.tree_probe_lock import' in '"""hardening_baseline.py 契约锁（第一阶段硬化 · VAL-SEAL-002）。\n\n16 模块指纹工具的六道锁：\n\n* 归属解析：与 modules.toml 头注同口径（目录前缀 / 精确文件 / 最...tal_tracked_files"] == (\n            summary["total_files_covered"] + summary["unregistered_file_count"]\n        )\n'
+_ test_wall_suites_import_single_source_lock[tests/test_api_collab_contract.py] _
+tests/test_tree_probe_lock_contract.py:98: in test_wall_suites_import_single_source_lock
+    assert "tree_probe_lock" in src, f"{rel} 未消费单源锁 helper"
+E   AssertionError: tests/test_api_collab_contract.py 未消费单源锁 helper
+E   assert 'tree_probe_lock' in '"""事件/制品/状态/uses 协作契约面墙契约锁（第四步 B2 · VAL-EVT/ART/STAT/USES）。\n\nschema v4 协作面（module 段新五键）＋守卫新判词执法语义锁：\n\n* events_con....stdlib_module_names) | repo_local_scripts\n    assert mods <= allowed, f"非 stdlib/仓内脚本依赖: {sorted(mods - allowed)}"\n'
+_ test_wall_suites_import_single_source_lock[tests/test_api_scrutiny_fix_contract.py] _
+tests/test_tree_probe_lock_contract.py:98: in test_wall_suites_import_single_source_lock
+    assert "tree_probe_lock" in src, f"{rel} 未消费单源锁 helper"
+E   AssertionError: tests/test_api_scrutiny_fix_contract.py 未消费单源锁 helper
+E   assert 'tree_probe_lock' in '"""scrutiny r1 修复判例锁（fix-scrutiny-r1-wall-gaps · VAL-EVT-001 复现面 / VAL-SYM-005 四面 / VAL-CROSS-003 探针面）。\n\n四组判例（全部契约先...OOT)\n    assert report.violations == [], [v.rule for v in report.violations[:5]]\n    assert report.unresolved == 0\n'
+=============================== warnings summary ===============================
+tests/test_tree_probe_lock_contract.py::test_file_lock_excludes_second_holder
+  /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=75993) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_tree_probe_lock_contract.py::TestSnapshotFacesHoldTreeProbeLock::test_face_declares_tree_probe_lock[TestIdempotence-test_same_tree_reruns_identical]
+FAILED tests/test_tree_probe_lock_contract.py::TestSnapshotFacesHoldTreeProbeLock::test_face_declares_tree_probe_lock[TestVerifyMode-test_verify_against_own_anchor_commit_exit_zero]
+FAILED tests/test_tree_probe_lock_contract.py::TestSnapshotFacesHoldTreeProbeLock::test_face_declares_tree_probe_lock[TestVerifyMode-test_verify_cli_roundtrip_tmp_snapshot_exit_zero]
+FAILED tests/test_tree_probe_lock_contract.py::TestSnapshotFacesHoldTreeProbeLock::test_face_declares_tree_probe_lock[TestIdempotence-test_ref_mode_reruns_identical]
+FAILED tests/test_tree_probe_lock_contract.py::TestSnapshotFacesHoldTreeProbeLock::test_face_declares_tree_probe_lock[TestDeterminismAndSummary-test_live_summary_conserves_total_files]
+FAILED tests/test_tree_probe_lock_contract.py::test_wall_suites_import_single_source_lock[tests/test_api_symbol_contract.py]
+FAILED tests/test_tree_probe_lock_contract.py::test_wall_suites_import_single_source_lock[tests/test_module_wall.py]
+FAILED tests/test_tree_probe_lock_contract.py::test_wall_suites_import_single_source_lock[tests/test_api_b3_contract.py]
+FAILED tests/test_tree_probe_lock_contract.py::test_hardening_contract_consumes_single_source_lock
+FAILED tests/test_tree_probe_lock_contract.py::test_wall_suites_import_single_source_lock[tests/test_api_collab_contract.py]
+FAILED tests/test_tree_probe_lock_contract.py::test_wall_suites_import_single_source_lock[tests/test_api_scrutiny_fix_contract.py]
+=================== 11 failed, 5 passed, 1 warning in 0.42s ====================

@@ -1,0 +1,65 @@
+# 82 号件——extract_linkback 整函数复活探针（tree=e19767d 集成终态 main 直跑）
+date: 2026-11-26T00:15Z
+tree: e19767d（/tmp 临时 worktree 同 commit；零入库）
+
+背景：76 号件 6 failed/1 passed 帧属 pre-integration union 树（a27362e）。
+本件在集成终态 main 上重导：fixture 函数节点整函数替换委托壳，pytest
+tests/test_extract_linkback_dedup.py -rA 实录 4 failed/3 passed exit 1
+（3 个 passed 是行为等价类测试按设计通过——复活体与钉源 copy 行为等价，
+等价锁本就应绿）；守卫 violations=0 如实记录（守卫不抓此形态）。
+
+帧一（ast.unparse 单行化注入，REVIVE-EXIT=1）：
+replaced: lines 96-125 (30 lines) -> 1-line unparsed body (1546 chars)
+INJECT-EXIT=0
+== 守卫实跑（复活体在场；预期 violations=0——registry 面未动，脚本归属不变）==
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+GUARD-EXIT=0
+== pytest tests/test_extract_linkback_dedup.py -rA ==
+REVIVE-EXIT=1
+PASSED tests/test_extract_linkback_dedup.py::TestEquivalence::test_same_input_same_output_against_pinned_pre_cutover_copy
+PASSED tests/test_extract_linkback_dedup.py::TestEquivalence::test_production_tiers_covered_by_equivalence_matrix
+PASSED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_no_tier_regex_left_in_guard_script
+PASSED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_import_face_is_registered_api_module_not_new_seam
+FAILED tests/test_extract_linkback_dedup.py::TestEquivalence::test_delegation_resolves_to_engine_single_source
+FAILED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_guard_script_is_delegation_shell
+FAILED tests/test_extract_linkback_dedup.py::TestFlatLayoutFallback::test_engine_dir_fallback_yields_same_result
+========================= 3 failed, 4 passed in 0.09s ==========================
+RESTORE-EXIT=0
+============================== 7 passed in 0.06s ==============================
+RESTORED-EXIT=0
+FINAL-TREE-DIRTY=0
+
+（帧一判读：unparse 折叠了三层 regex 字面量为单行压缩形态，结构锁
+test_no_tier_regex_left_in_guard_script 仍绿＝regex 字面量在单行形态下
+不再匹配哨的三条字面针——帧一恰证「同函数不同排版逃过字面针」，
+但委托锁/平铺 fallback/委托解析三锁仍抓；REVIVE-EXIT=1 属性不变，
+failed 面貌随排版漂移——如实并录。）
+
+帧二（raw 行切片注入——fixture 函数节原字节 58 行原样替换脚本函数行域
+96-125，与 76 号件同法；与 main 独立复导口径对齐）：
+fixture fn raw lines: 4..61 (58 lines)
+script fn lines: 96..125 (30 lines)
+inject OK (compiles)
+INJECT-EXIT=0
+== 守卫（复活体在场；violations=0 如实记录）==
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+GUARD-EXIT=0
+== pytest -rA ==
+REVIVE-EXIT=1
+FAILED tests/test_extract_linkback_dedup.py::TestEquivalence::test_delegation_resolves_to_engine_single_source
+FAILED tests/test_extract_linkback_dedup.py::TestFlatLayoutFallback::test_engine_dir_fallback_yields_same_result
+FAILED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_guard_script_is_delegation_shell
+FAILED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_no_tier_regex_left_in_guard_script
+PASSED tests/test_extract_linkback_dedup.py::TestEquivalence::test_production_tiers_covered_by_equivalence_matrix
+PASSED tests/test_extract_linkback_dedup.py::TestEquivalence::test_same_input_same_output_against_pinned_pre_cutover_copy
+PASSED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_import_face_is_registered_api_module_not_new_seam
+========================= 4 failed, 3 passed in 0.09s ==========================
+RESTORE-EXIT=0 tree-dirty=0
+============================== 7 passed in 0.07s ==============================
+RESTORED-EXIT=0
+
+结论：集成终态 main@e19767d 上，旧副本体整函数复活＝结构必红
+（4 failed＝等价委托锁 1＋结构锁 2＋平铺 fallback 1；3 passed＝行为等价
+按设计绿）；exit 1 直取帧两帧并录；守卫 full-repo 对此形态 violations=0
+（检测面在哨不在守卫，与 76 号件口径一致，如实记录）；撤桩后 7 passed
+exit 0，树零残留。

@@ -1,0 +1,37 @@
+{
+  "module": "M-OBS",
+  "paths": [
+    ".github/workflows/actions-budget-guard.yml",
+    "scripts/audit_telemetry_coverage.sh",
+    "scripts/ci_health_check.sh",
+    "scripts/repo_health_check.sh"
+  ],
+  "file_count": 4,
+  "files": [
+    {
+      "path": ".github/workflows/actions-budget-guard.yml",
+      "sha256": "1cf19f8d6c8b7f659a7ae1e566713353608949969326f188c17ecc2c124307bf"
+    },
+    {
+      "path": "scripts/audit_telemetry_coverage.sh",
+      "sha256": "ee05d6189ab214a231390eb802c2f73a13b113f4fddc7d2dfb5e758d3b677aa9"
+    },
+    {
+      "path": "scripts/ci_health_check.sh",
+      "sha256": "ff9b2e35b02dc667d51e73e671ee84ab38f47071528b6ddc75baa1d8499df355"
+    },
+    {
+      "path": "scripts/repo_health_check.sh",
+      "sha256": "ad9b5e1852c1c90d8e417e4156da4636c6aaf5d136a808c0e5fe79c34ac6c703"
+    }
+  ],
+  "sha256_of_files_payload": "b945bbeb1c79ad0ee9b9d8e44cd22e0ff611b525131e4e1e6449c833234ebd6b",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

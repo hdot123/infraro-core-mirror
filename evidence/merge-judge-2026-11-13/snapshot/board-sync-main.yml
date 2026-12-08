@@ -1,0 +1,1417 @@
+# Board Sync — 重构板 R1 状态滚动 + R2 PR 承接三件（返修单 rm-r1r2-board-sync）
+#
+# 定位（mission AGENTS.md 总约束四条）：
+#   - R1 状态滚动：issues[closed] / PR merged 事件 → 复合条件计算（该刀计划行
+#     sub-issues 全关 ∧ Linked PR 全合 → Status=待验收；工单行 closed/PR 合并
+#     → Status=已派单）→ GraphQL 回写板字段。M4 FD 溯源闸（P7-M4）：机器翻法
+#     止于待验收——Formal Dispatch=已收口 永不自动翻（#543 误翻已回滚），只由
+#     验收方翻 Status=已验收 时手动连带；已验收 属裁定格，本 workflow 永不产出。
+#   - R2② 直合腿：workflow_run[Quality Gate success] → 前门链 PR 放行门
+#     （单源=ruleset required checks，运行时投影）最新实例全绿 →
+#     gh pr merge --squash（MERGE_TOKEN 直合——P9 销账轮 #570 定谳双 token
+#     分面：MERGE_TOKEN=大哥批准新建 fine-grained PAT（Contents RW 为主）
+#     专供合并面，BOARD_TOKEN 专供板 GraphQL 滚动面；gho_ 面 runner 内
+#     直合 403 四轮+单轮实证，enable auto-merge 三 token 四轮 403——注释
+#     面详证，禁超权合并）。strict up-to-date ruleset 下 BEHIND 帧先
+#     update-branch 补链（expected_head_sha 防盲更新）后下轮重评。
+#     P8-M7 裁定口径：现两门（quality-gate+substrate-gate-suite）=审查暂停期
+#     临时形态——droid-review 只是临时关闭，不是退役；审查重开（D8）时第三门
+#     加回 ruleset 清单，本腿零代码自动跟随（扩门只走「加进 ruleset」正道，
+#     不在代码养第二套标准）。旁路红检（门表外 check）不阻合，直合时点名
+#     写进合并日志留痕（direct_merge_bypass_report）。
+#   - R2③ reviewer 请求：PR open / 门绿重评时拉工单正文解析「会签：<login>」→
+#     gh pr edit --add-reviewer（一期 fallback hdot123；作者同名会签过滤零动作
+#     ——平台拒绝对 PR 作者发起 reviewer 请求，live run 42327190240/42333934208）。
+#   - R2① infra 重跑（独立 job rerun-infra）：workflow_run[Quality Gate
+#     failure/cancelled] → 失败 job 日志按签名分类（judge reason 串/HTTP 5xx/
+#     timeout/canceled，P7-L3 锚定）；判定由 parse.should_rerun 单源
+#     （上限 2 次=P7-M3）；run 注解留痕。契约锚「成功 run 不进重审判定」
+#     双层钉死：路由面 job if 只认 failure/cancelled + 步内 WR_CONCLUSION
+#     前置闸（非失败触发零取数零解析）；刹车取数走 parse_brake_labels 守卫
+#     （API 抖动窗垃圾输出/拼接兜底不进 json 解析——三连红 Extra data 修复，
+#     run 42426600282/42426690025/42426883480）。
+#   - 人命刹车（P8-H3）：PR 持 do-not-merge（含 do-not-merge/* 通配族，
+#     大小写不敏感）→ 直合与重跑两腿均 skip（判定单源 parse.has_do_not_merge，
+#     对齐老管线 auto-merge-pipeline.yml「label wins over everything」
+#     escape hatch 口径——#314 事故根因修复语义随切换迁移到新腿）。
+#   - 兜底 tick（P7-M7，独立 job board-sync-tick）：schedule 周期 + 手动
+#     workflow_dispatch 触发——QG conclusion=cancelled 空洞（success/failure
+#     两腿都不接的第三方结论）与停滞状态（如 #543 停滞一晚）经 tick 追平：
+#     对开放前门链 PR 重评三门并入板滚动（与事件腿同判定单源）。
+#
+# 裁定格红线（NEVER VIOLATE）：「已验收」只验收方手动翻。本 workflow 的
+# GraphQL 回写只落白名单事实格值 {已派单,施工中,待验收,已派,已收口}——白名单
+# 硬编码在 scripts/board_sync_parse.py（WRITE_WHITELIST）并经
+# tests/test_board_sync_workflow.py::TestRewriteWhitelist 契约锁死；workflow 步
+# 只用 env 钉死的选项 ID（见 job env；启动步 verify_board_constants live
+# 对照失效即红腿 fail-closed——P7-L6 护栏），不存在任意值写路径；写路径
+# 逐条过 guard_master_project（母版 #31 禁触代码化）。
+#
+# 判定逻辑单源：scripts/board_sync_parse.py 纯函数（零 IO 副作用，契约测试矩阵
+# 覆盖）；workflow 步只做数据富集（GraphQL 读 / gh api 读）+ 按 Decision actions
+# 落 API 动作——与 droid-frontdoor 同款「判定/副作用分离」形态（直合门走
+# should_auto_merge 单源=P7-M2；重跑判定走 should_rerun 单源=P7-M3）。
+#
+# 权限面（最小权限，分 job）：
+#   board-sync  = issues/pull-requests 写（R2③ --add-reviewer）/checks read
+#                 （R2② 门探测——BS403-CHAR §2.1 定谳补装位：缺位=门探测
+#                 check-runs GET 403，run 42570645328 家族 16 例死点）+ actions
+#                 read；板 GraphQL 读写走 BOARD_TOKEN（DISPATCH_TOKEN
+#                 实测无 classic PAT project scope，Projects v2 GraphQL 读即 403
+#                 ——run 42318874317 实证，#559 换源）；R2② 直合
+#                 gh pr merge --squash 经 MERGE_TOKEN（P9 销账轮分面；BS403 m2 ②
+#                 升版：合并面零回退 fail-closed）；enable
+#                 auto-merge 经 GITHUB_TOKEN/DISPATCH_TOKEN/BOARD_TOKEN 三 token
+#                 双实证 403，run 42334519588/42336483246/42337594681）。
+#   rerun-infra = actions 写（gh run rerun）。
+#   board-sync-tick = actions read（只读重评）+ pull-requests write（BS403 m2 ③
+#                 独立补链腿 GITHUB_TOKEN 403 升位；主销账执行面走 MERGE_TOKEN）。
+#
+# 环境门控：vars.BOARD_SYNC_ENABLED == 'enabled' 才执行（merge-board 先例：
+# 安全默认不跑；未配置时本 workflow 不触发任何 job）。兜底 tick 同守此门。
+#
+# 测试：tests/test_board_sync_workflow.py 契约矩阵 + 接线级重放（stub gh 二进制
+# 喂步内 bash 程序原文，BOARD_SYNC_IMPORT_DIR 指向 tmp 脚本目录）。
+name: Board Sync
+
+on:
+  issues:
+    types: [closed]
+  pull_request:
+    types: [opened, closed]
+  workflow_run:
+    workflows: ["Quality Gate"]
+    types: [completed]
+  # P7-M7 兜底 tick：cancelled 空洞（两事件腿都不接的第三方 QG 结论）与
+  # 停滞状态追平。schedule 频率=估计值（30min，覆盖 #543 停滞一晚量级的
+  # 空洞闭合；无精度承诺，幂等重评）。dispatch=手动补跑口（运维直达，
+  # pr_number 可选聚焦单 PR 重评）。
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "可选：只重评该 PR（缺省=全量开放前门链 PR 重评）"
+        required: false
+        type: string
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  # 同 item 串行（issue/PR 号组；workflow_run 面按上游 run id）：
+  # GraphQL 读改写窗口竞态消除，排队不取消（幂等回写）。
+  group: board-sync-${{ github.event.issue.number || github.event.pull_request.number || github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  board-sync:
+    name: Board sync & PR pipeline
+    if: >-
+      ${{ (vars.BOARD_SYNC_ENABLED || '') == 'enabled' && (
+        github.event_name == 'issues' ||
+        github.event_name == 'pull_request' ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      ) }}
+    runs-on: [pve-linux]
+    timeout-minutes: 10
+    permissions:
+      contents: read        # 默认分支单文件拉脚本（零 checkout）
+      issues: read          # 工单正文/关联面读取（零 issue 写面）
+      pull-requests: write  # R2② gh pr merge --squash 直合（定版口径，enable auto-merge 403 不可达实证）/ R2③ --add-reviewer
+      actions: read         # run 面取数（R2① 红样本归因）
+      checks: read          # R2② 门探测 check-runs GET 权限位（actions:read 不覆盖——BS403-CHAR §2.1
+                            # 定谳：事件 job 缺此位=run 42570645328 门探测 403 死点，16 例实证家族）
+    env:
+      # ── 板常量（live 查证 2026-11-07；字段/选项 ID 改动须同步契约测试）──
+      # rm-r4 实证补记：R2②/R2③ gh pr 调用 2026-11-07 起显式 --repo——
+      # 无 checkout runner 上 gh 回落探测本地 git 上下文炸红（run 42321960544）。
+      BOARD_PROJECT_ID: PVT_kwHODy384c4BqfEz        # 重构板 #32（母版 #31 禁触）
+      STATUS_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2ATQ
+      FD_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2AVg   # Formal Dispatch
+      STATUS_UNASSIGNED: "142dddcd"   # 未派单
+      STATUS_DISPATCHED: "51d9de34"   # 已派单
+      STATUS_IN_PROGRESS: "1bd241a0"  # 施工中
+      STATUS_ACCEPTANCE: "93ab7513"   # 待验收（白名单事实格；已验收=771420f5 禁写）
+      STATUS_BLOCKED: "a1992f80"      # 阻塞（白名单外，禁写）
+      FD_DISPATCHED: "65230d9e"       # 已派
+      FD_CLOSED: "0d620e37"           # 已收口
+      # ── R2 承接参数 ──
+      # P8-M7 裁定（2026-11-07T20:44:20Z）：放行标准单源=ruleset——REQUIRED_
+      # GATES env 镜像退场，门表在直合/tick 步运行时从 ruleset API 投影
+      # （ruleset_gates_projection），加门零代码跟随。现两门=审查暂停期临时
+      # 形态（droid-review 临时关闭非退役，D8 审查重开时第三门加回 ruleset
+      # 清单零代码跟随）。
+      REVIEWER_FALLBACK: hdot123     # R2③ 一期会签落点（返修单原文）
+      RULESET_ID: "23079535"         # branch protection main（放行门单源）
+    steps:
+      # ── 供给：决策脚本（默认分支单文件拉取，零 checkout）+ 事件上下文 ──
+      - name: Fetch decision script & context
+        id: context
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # P7-L6 live 对照走板 GraphQL（Projects v2 读面）——GITHUB_TOKEN 无
+          # project scope（run 42318874317 实证），必须 BOARD_TOKEN
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          DEFAULT_REF: ${{ github.event.repository.default_branch || 'main' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
+          WR_EVENT_ID: ${{ github.event.workflow_run.id || '' }}
+          WR_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || '' }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/board-sync
+          # BS403 m2 ④立卡腿程序（事件腿失败路径同签名自动立/更新卡——复用
+          # P9 哨兵幂等模式：标签 self-heal＋body 台账标记；台账=逐帧 JSON
+          # ＋计数帧 occurrences＋7 天 ≥3 次升级 rootfix-required。消费面
+          # 纯函数单源=parse：build_autocard_issue_title/body、
+          # parse_autocard_frames、autocard_occurrences_now）。
+          cat > /tmp/board-sync/autocard_leg.sh <<'AUTOCARD_EOF'
+          set -euo pipefail
+          AC_NUM=${AUTOCARD_PR_NUMBER:-unknown}
+          AC_RUN=${AUTOCARD_RUN_ID:-unknown}
+          AC_MARK="<!-- merge-autocard:${AC_NUM} -->"
+          # 既有同签名卡幂等探测（标签面+标记面双锚）
+          AC_EXISTING=$(gh api --method GET \
+            "search/issues?q=repo%3A${REPO_FULL}+is%3Aissue+is%3Aopen+label%3Aself-heal+%22${AC_MARK}%22" \
+            --jq '.items[0].number // ""' 2>/dev/null || true)
+          AC_TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          AC_BODY=$(AC_NUM="$AC_NUM" AC_TS="$AC_TS" AC_RUN="$AC_RUN" \
+            AC_EXISTING="$AC_EXISTING" REPO_FULL="$REPO_FULL" \
+            python3 <<'ACPY'
+          import json, os, subprocess, sys
+          sys.path.insert(0, "/tmp/board-sync")
+          from board_sync_parse import (
+              autocard_occurrences_now,
+              build_autocard_issue_body,
+              build_autocard_issue_title,
+              parse_autocard_frames,
+          )
+          frames = []
+          if os.environ.get("AC_EXISTING"):
+              try:
+                  raw = subprocess.run(
+                      ["gh", "api", f"repos/{os.environ['REPO_FULL']}/issues/{os.environ['AC_EXISTING']}"],
+                      capture_output=True, text=True,
+                  )
+                  frames = parse_autocard_frames(json.loads(raw.stdout).get("body") or "")
+              except Exception:
+                  frames = []
+          frames.append({"ts": os.environ["AC_TS"], "run_id": os.environ["AC_RUN"]})
+          counts = autocard_occurrences_now(frames, os.environ["AC_TS"])
+          body = build_autocard_issue_body(
+              os.environ.get("AC_NUM"), frames, counts, counts["escalated"]
+          )
+          print(json.dumps({
+              "title": build_autocard_issue_title(os.environ.get("AC_NUM")),
+              "body": body,
+              "escalated": counts["escalated"],
+              "occurrences": counts["occurrences"],
+          }, ensure_ascii=False))
+          ACPY
+          )
+          AC_TITLE=$(jq -r '.title' <<<"$AC_BODY")
+          AC_ESCALATED=$(jq -r '.escalated' <<<"$AC_BODY")
+          if [ -n "${AC_EXISTING:-}" ]; then
+            gh api --method PATCH \
+              "repos/${REPO_FULL}/issues/${AC_EXISTING}" \
+              -F title="$AC_TITLE" \
+              -f body="$(jq -r '.body' <<<"$AC_BODY")" >/dev/null
+            echo "✓ 自动卡已更新：#${AC_EXISTING}（occurrences=$(jq -r '.occurrences' <<<"$AC_BODY")，同签名单张在飞幂等）"
+          else
+            gh label create self-heal \
+              --repo "$REPO_FULL" \
+              --description "自愈链：board-sync 直合 403 卡点单（自动立/自动销账）" \
+              --color "D93F0B" 2>/dev/null || true
+            gh api --method POST \
+              "repos/${REPO_FULL}/issues" \
+              -F title="$AC_TITLE" \
+              -f body="$(jq -r '.body' <<<"$AC_BODY")" \
+              -F 'labels[]=self-heal' -F 'labels[]=needs-human' >/dev/null
+            echo "✓ 自动卡已立起（PR #${AC_NUM} 事件腿失败帧；self-heal 哨兵标签）"
+          fi
+          if [ "$AC_ESCALATED" = "true" ]; then
+            gh label create "rootfix-required" \
+              --repo "$REPO_FULL" \
+              --description "BS403：7 天同签名 ≥3 次——强制升级根治工单" \
+              --color "B60205" 2>/dev/null || true
+            gh api --method POST \
+              "repos/${REPO_FULL}/issues/${AC_EXISTING}" \
+              -F 'labels[]=rootfix-required' >/dev/null 2>&1 || true
+            echo "✓ 升级标记已追加（rootfix-required：7 天滑窗同签名 ≥3 次）"
+          fi
+          AUTOCARD_EOF
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${DEFAULT_REF}" \
+            > /tmp/board-sync/board_sync_parse.py
+          # 供给完整性：决策脚本不可加载=链路损坏，红灯（不静默放行）
+          python3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \
+            || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }
+          export BOARD_SYNC_IMPORT_DIR=/tmp/board-sync
+          # P7-L6 护栏：钉死 ID live 对照——env 选项 ID 逐一对照 live 板字段
+          # 枚举，任一失效 → 红腿（防静默错写；板重建/字段重建即暴露）。
+          export BOARD_PROJECT_ID STATUS_FIELD_ID FD_FIELD_ID \
+            STATUS_UNASSIGNED STATUS_DISPATCHED STATUS_IN_PROGRESS \
+            STATUS_ACCEPTANCE STATUS_BLOCKED FD_DISPATCHED FD_CLOSED
+          python3 <<'PYEOF' || { echo "::error::钉死 ID live 对照失配，fail-closed 红腿"; exit 1; }
+          import json, os, subprocess, sys
+          sys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])
+          import board_sync_parse as p
+
+          cmd = ["gh", "api", "graphql", "-f", "query=query($id:ID!){node(id:$id){... on ProjectV2 {fields(first:50){nodes{... on ProjectV2SingleSelectField {name options{name id}}}}}}}", "-F", "id=" + os.environ["BOARD_PROJECT_ID"]]
+          # 板 GraphQL 读面=BOARD_TOKEN（GITHUB_TOKEN 无 project scope）
+          env_gh = {**os.environ, "GH_TOKEN": os.environ["BOARD_TOKEN"]}
+          proc = subprocess.run(cmd, capture_output=True, text=True, env=env_gh)
+          if proc.returncode != 0:
+              print(f"::error::live 板枚举失败：{proc.stderr[:300]}"); sys.exit(1)
+          data = json.loads(proc.stdout)
+          live = {}
+          for f in data["data"]["node"]["fields"]["nodes"]:
+              opts = f.get("options")
+              if opts is not None:
+                  live[f["name"]] = {o["name"]: [o["id"]] for o in opts}
+          env = os.environ
+          pinned = {
+              "Status|未派单": env["STATUS_UNASSIGNED"],
+              "Status|已派单": env["STATUS_DISPATCHED"],
+              "Status|施工中": env["STATUS_IN_PROGRESS"],
+              "Status|待验收": env["STATUS_ACCEPTANCE"],
+              "Status|阻塞": env["STATUS_BLOCKED"],
+              "Formal Dispatch|已派": env["FD_DISPATCHED"],
+              "Formal Dispatch|已收口": env["FD_CLOSED"],
+          }
+          # 字段 ID 面单独核（选项枚举不含字段自身 id）
+          field_ids = {name: ids[0] for name, opts in live.items() for ids in opts.values()}
+          mismatches = p.verify_board_constants(live, pinned)
+          # 重构板身份核：目标板必须存在且非母版（母版禁触护栏——P7-L6）
+          if env["BOARD_PROJECT_ID"] == p.MASTER_PROJECT_ID:
+              mismatches.append("BOARD_PROJECT_ID 指向母版（禁触）")
+          if mismatches:
+              for m in mismatches:
+                  print(f"::error::{m}")
+              sys.exit(1)
+          print("✓ 钉死 ID live 对照全对齐（P7-L6 护栏通过）")
+          PYEOF
+          # workflow_run 事件上下文只有上游 run 头；R2 腿 PR 号取
+          # workflow_run.pull_requests[0]（门跑在 PR head 上时的回链）。
+          # live 实证（run 42331016826）：wr-QG 的门跑挂 default-branch tip，
+          # pull_requests[] 恒空 → pr_number 空 → R2②③ 步 if 恒假静默零动作
+          # （#557/#559 merge 后未入队的同根因）。兜底=按上游 head SHA 经
+          # GraphQL 反查开放 PR（Commit.associatedPullRequests）。
+          SHA_PR_NUM=""
+          if [ -z "${PR_NUMBER:-}${WR_PR_NUMBER:-}" ] && [ -n "${WR_HEAD_SHA:-}" ]; then
+            # shellcheck disable=SC2016  # GraphQL 变量 $owner/$name/$sha 非.shell 展开
+            SHA_PR_NUM=$(gh api graphql -f query='query($owner:String!,$name:String!,$sha:GitObjectID!){repository(owner:$owner,name:$name){object(oid:$sha){... on Commit {associatedPullRequests(first:10){nodes{number state}}}}}}' \
+              -F owner="${REPO_FULL%%/*}" -F name="${REPO_FULL##*/}" -F sha="$WR_HEAD_SHA" \
+              --jq '[.data.repository.object.associatedPullRequests.nodes[] | select(.state == "OPEN")] | first | .number // ""') || true
+          fi
+          {
+            echo "event_name=${EVENT_NAME}"
+            echo "pr_number=${PR_NUMBER:-${WR_PR_NUMBER:-${SHA_PR_NUM:-}}}"
+            echo "issue_number=${ISSUE_NUMBER}"
+            echo "wr_run_id=${WR_EVENT_ID}"
+          } >> "$GITHUB_OUTPUT"
+
+      # ── R1 腿：issue/PR 事件 → 板 item 枚举 → 纯函数映射 → GraphQL 回写 ──
+      - name: R1 · Status roll-up (compound condition)
+        id: r1
+        if: steps.context.outputs.event_name == 'issues' || steps.context.outputs.event_name == 'pull_request'
+        env:
+          # 板 GraphQL 读写需 classic PAT project scope——DISPATCH_TOKEN（2026-09-16
+          # 建，实测无 project scope：run 42318874317 Resource not accessible）不可
+          # 用；BOARD_TOKEN=gh keyring 同源 token（scopes 含 project+repo，2026-11-07
+          # 由管理员注册，消费面仅本步）。
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+          BOARD_PROJECT_ID: ${{ env.BOARD_PROJECT_ID }}
+          STATUS_FIELD_ID: ${{ env.STATUS_FIELD_ID }}
+          FD_FIELD_ID: ${{ env.FD_FIELD_ID }}
+          STATUS_DISPATCHED: ${{ env.STATUS_DISPATCHED }}
+          STATUS_ACCEPTANCE: ${{ env.STATUS_ACCEPTANCE }}
+          FD_DISPATCHED: ${{ env.FD_DISPATCHED }}
+          FD_CLOSED: ${{ env.FD_CLOSED }}
+          REPO_FULL: ${{ github.repository }}
+          EVENT_NAME: ${{ steps.context.outputs.event_name }}
+          ISSUE_NUMBER: ${{ steps.context.outputs.issue_number }}
+          PR_NUMBER: ${{ steps.context.outputs.pr_number }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          set -euo pipefail
+          python3 <<'PYEOF'
+          import json, os, subprocess, sys
+          sys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])
+          from board_sync_parse import (
+              guard_master_project,
+              plan_transition,
+              propose_rewrite,
+              ticket_transition,
+          )
+
+          GH_BIN = os.environ.get("GH_BIN", "gh")
+          BOARD = os.environ["BOARD_PROJECT_ID"]
+
+          def gh_gql(query, **variables):
+              cmd = [GH_BIN, "api", "graphql", "-f", f"query={query}"]
+              for key, value in variables.items():
+                  cmd += ["-F", f"{key}={value}"]
+              proc = subprocess.run(cmd, capture_output=True, text=True)
+              if proc.returncode != 0:
+                  raise RuntimeError(f"gh api graphql failed: {proc.stderr[:400]}")
+              data = json.loads(proc.stdout)
+              if data.get("errors"):
+                  raise RuntimeError(f"graphql errors: {data['errors'][:2]}")
+              return data["data"]
+
+          OWNER, NAME = os.environ["REPO_FULL"].split("/", 1)
+
+          ISSUE_SHELL_QUERY = """
+          query($owner: String!, $name: String!, $number: Int!) {
+            repository(owner: $owner, name: $name) {
+              issue(number: $number) {
+                number closed
+                parent { number }
+                projectItems(first: 10) { nodes { id project { id } } }
+                subIssues(first: 50) { nodes { closed } }
+                timelineItems(last: 50, itemTypes: [CROSS_REFERENCED_EVENT]) {
+                  nodes { ... on CrossReferencedEvent {
+                    source { ... on PullRequest { number state merged } }
+                  } }
+                }
+              }
+            }
+          }"""
+
+          CLOSING_REFS_QUERY = """
+          query($owner: String!, $name: String!, $number: Int!) {
+            repository(owner: $owner, name: $name) {
+              pullRequest(number: $number) {
+                closingIssuesReferences(first: 20) { nodes { ... on Issue { number } } }
+                projectItems(first: 10) { nodes { id project { id } } }
+              }
+            }
+          }"""
+
+          ITEM_VALUES_QUERY = """
+          query($id: ID!) {
+            node(id: $id) {
+              ... on ProjectV2Item {
+                id
+                fieldValues(first: 30) {
+                  nodes {
+                    ... on ProjectV2ItemFieldSingleSelectValue {
+                      name field { ... on ProjectV2FieldCommon { id name } }
+                    }
+                  }
+                }
+              }
+            }
+          }"""
+
+          WRITE_MUTATION = """
+          mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+            updateProjectV2ItemFieldValue(input: {
+              projectId: $project, itemId: $item, fieldId: $field,
+              value: {singleSelectOptionId: $option}
+            }) { projectV2Item { id } }
+          }"""
+
+          def issue_shell(number):
+              data = gh_gql(ISSUE_SHELL_QUERY, owner=OWNER, name=NAME, number=int(number))
+              return data["repository"]["issue"]
+
+          def closing_refs(pr_number):
+              data = gh_gql(CLOSING_REFS_QUERY, owner=OWNER, name=NAME, number=int(pr_number))
+              pr = data["repository"]["pullRequest"]
+              refs = [n["number"] for n in (pr["closingIssuesReferences"]["nodes"] or [])]
+              pr_items = [
+                  n["id"] for n in (pr["projectItems"]["nodes"] or [])
+                  if n["project"]["id"] == BOARD
+              ]
+              return refs, pr_items
+
+          def board_item_id(issue_shell_data):
+              for node in issue_shell_data["projectItems"]["nodes"] or []:
+                  if node["project"]["id"] == BOARD:
+                      return node["id"]
+              return None
+
+          def item_field_map(item_id):
+              data = gh_gql(ITEM_VALUES_QUERY, id=item_id)
+              values = {}
+              for node in data["node"]["fieldValues"]["nodes"] or []:
+                  field = node.get("field") or {}
+                  name = field.get("name")
+                  if name:
+                      values[name] = node.get("name")
+              return values
+
+          def compound_state(shell):
+              sub_closed = all(n["closed"] for n in shell["subIssues"]["nodes"] or [])
+              prs_merged = all(
+                  n["source"].get("merged") is True
+                  for n in shell["timelineItems"]["nodes"] or []
+                  if n["source"].get("number") is not None
+              )
+              return sub_closed, prs_merged
+
+          def process_issue(number, event, merged):
+              """单 issue 面 → 纯函数映射 → 写指令（板外/无 item = 零动作）。"""
+              shell = issue_shell(number)
+              item_id = board_item_id(shell)
+              if item_id is None:
+                  return [], f"#{number}: 板上无 item（零动作）"
+              values = item_field_map(item_id)
+              category = values.get("类别")
+              base = {
+                  "item_id": item_id,
+                  "is_plan_row": category == "计划",
+                  "status": values.get("Status"),
+                  "formal_dispatch": values.get("Formal Dispatch"),
+              }
+              note = f"#{number}: 类别={category} Status={base['status']}"
+              if base["is_plan_row"]:
+                  base["sub_issues_all_closed"], base["all_prs_merged"] = compound_state(shell)
+                  note += f" 复合={base['sub_issues_all_closed']}/{base['all_prs_merged']}"
+                  return plan_transition(base, event=event, merged=merged), note
+              return ticket_transition(base, event=event, merged=merged), note
+
+          event = os.environ["EVENT_NAME"]
+          merged = os.environ.get("PR_MERGED", "false") == "true"
+          writes, notes = [], []
+
+          if event == "issues":
+              number = int(os.environ["ISSUE_NUMBER"])
+              w, note = process_issue(number, "issues.closed", merged)
+              writes += w
+              notes.append(note)
+              # 工单关闭可能补足其母计划行的复合条件（工单全关腿）→ 母行重评
+              parent = issue_shell(number)["parent"]
+              if parent is not None:
+                  w, note = process_issue(parent["number"], "issues.closed", merged)
+                  writes += w
+                  notes.append("parent " + note)
+          else:
+              pr_number = os.environ.get("PR_NUMBER", "").strip()
+              # 未合并 PR 事件（opened / closed-abandon）：R1 映射层对
+              # merged=False 恒零动作（纯函数已闸），此处免 API 查询直收场
+              if pr_number and merged:
+                  refs, pr_items = closing_refs(pr_number)
+                  for item_id in pr_items:
+                      values = item_field_map(item_id)
+                      writes += ticket_transition(
+                          {"item_id": item_id, "is_plan_row": False,
+                           "status": values.get("Status")},
+                          event="pull_request.closed", merged=merged,
+                      )
+                  for ref in refs:
+                      w, note = process_issue(ref, "pull_request.closed", merged)
+                      writes += w
+                      notes.append("closing " + note)
+
+          # 白名单闸复检（produce_rewrite 入口已闸；此处复检防步内拼装漂移）
+          writes = propose_rewrite(writes, event)
+          option_ids = {
+              ("Status", "已派单"): os.environ["STATUS_DISPATCHED"],
+              ("Status", "待验收"): os.environ["STATUS_ACCEPTANCE"],
+              ("Formal Dispatch", "已收口"): os.environ["FD_CLOSED"],
+              ("Formal Dispatch", "已派"): os.environ["FD_DISPATCHED"],
+          }
+          applied = []
+          for write in writes:
+              option_id = option_ids.get((write["field"], write["option"]))
+              if option_id is None:
+                  raise RuntimeError(f"选项 ID 未钉死：{write}（红线：禁任意值写）")
+              # P7-L6 母版禁触护栏：写入指令逐条过闸（projectId=母版即拒——
+              # 裁定格母版 #31 禁触从注释升级为代码护栏）
+              guard_master_project({**write, "project_id": BOARD})
+              gh_gql(WRITE_MUTATION, project=BOARD, item=write["item_id"],
+                     field=os.environ["STATUS_FIELD_ID" if write["field"] == "Status" else "FD_FIELD_ID"],
+                     option=option_id)
+              applied.append(write)
+              print(f"✓ 回写 {write['item_id']} {write['field']}={write['option']}")
+
+          summary = "\n".join(f"- {note}" for note in notes) or "- 无受影响行（零动作）"
+          with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as fh:
+              fh.write(f"### R1 Status roll-up\n{summary}\n\n回写 {len(applied)} 条\n")
+          print(json.dumps({"writes": applied, "notes": notes}, ensure_ascii=False))
+          PYEOF
+
+      # ── R2② 腿：门绿 → 直合（判定单源 parse：latest+should_auto_merge）──
+      - name: R2 · auto-merge enqueue (three gates green)
+        id: r2merge
+        if: steps.context.outputs.event_name == 'workflow_run' && steps.context.outputs.pr_number != ''
+        env:
+          # 凭证面分权（2026-11-09 m3 探针 #595 run 42662230926 实证勘误）：
+          # 取数/判定链（pr view/issues/rulesets/check-runs 读面）=GITHUB_TOKEN
+          # ——job permissions 已含 checks:read+issues:read（BS403-CHAR §2.1 同
+          # 一权限位，m1 根因修覆盖）；m2 原稿「GH_TOKEN=MERGE_TOKEN 优先」
+          # 被 live 403×4 证伪：fine-grained PAT（Contents/PR/Workflows RW+
+          # Metadata R，案卷 #570 面）无 Checks/Issues 读位——「Resource not
+          # accessible by personal access token」，重试对权限定值缺陷无效。
+          # 写面（update-branch/合并/tick 兜底 dispatch）=MERGE_TOKEN 显式单源
+          # 零回退（与 tick 销账腿同分权形制——13/13 实证该形制全绿）；
+          # MERGE_TOKEN 空值帧合并面仍 fail-closed 显式红（见合并调用上闸）。
+          MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+          PR_NUMBER: ${{ steps.context.outputs.pr_number }}
+          RULESET_ID: ${{ env.RULESET_ID }}
+          REPO_FULL: ${{ github.repository }}
+          # 合并凭证面（P9 销账轮 #570 定谳双 token 分面）：MERGE_TOKEN=大哥
+          # 批准新建的 fine-grained PAT（Contents RW+Pull requests RW+
+          # Workflows RW+Metadata R，08:02:37Z 批准——gho_ 面缺 Contents
+          # write 即 403 根因）专供 R2② 直合；BOARD_TOKEN 照旧供板 GraphQL
+          # 滚动腿（gho_ project scope 有效，fine-grained Projects v2 支持
+          # 面不稳不换）。
+          #
+          # BS403 m2 ②裁定：合并调用零回退（旧「MERGE_TOKEN 空值回退取
+          # BOARD_TOKEN」降级链=静默降级到已知不能合的 gho_ 票，语义按
+          # BS403-CHAR §7.2 反转）——空值帧 fail-closed 显式红＋后继 R2④
+          # 立卡腿落卡。
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: |
+          set -euo pipefail
+          # BS403 m2 ①步内重试（单源=gh_retry，parse 锚 GH_RETRY_MAX_ATTEMPTS/
+          # BACKOFF_SCHEDULE/backoff_sleep/gh_retry 供契约锁）：上限 4 次·指数
+          # 退避 2/8/32s；403（含 Resource not accessible 文案）/429/HTTP 5xx/
+          # 网络串（网络瞬态族）可重试，422/404 等参数/权限定值面立即失败——
+          # 单次瞬态 403 不杀步骤（run 42570645328 家族 16 例单发即死形态根
+          # 治面）。上限耗尽仍红=真故障退出（非静默），fail-closed 语义不变。
+          # 合入路径全部 gh 调用（取数/门探测/ruleset 投影/update-branch/合并）
+          # 一律经 gh_retry。
+          GH_RETRY_MAX_ATTEMPTS=4
+          GH_RETRY_BACKOFF_SCHEDULE="2 8 32"
+          gh_retry() {
+            local attempt=1 delay rc
+            # SC2206：字面数字串（GH_RETRY_BACKOFF_SCHEDULE 单源钉死），split 安全
+            read -ra delays <<<"$GH_RETRY_BACKOFF_SCHEDULE"
+            while true; do
+              # rc 直捕（if 壳形态会吃 $?——恒 0 会把上限耗尽帧 return 0 假绿）
+              rc=0
+              gh "$@" || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                return 0
+              fi
+              if ! printf '%s' "$(gh_retry_last_stderr)" | grep -Eq 'HTTP 403|HTTP 429|HTTP 5|Resource not accessible by integration|network error|RemoteDisconnected|ConnectionReset|timed out|couldn.t read|connection refused|SSL'; then
+                echo "gh_retry: 不可重试失败（rc=${rc}）——立即红腿" >&2
+                return "$rc"
+              fi
+              if [ "$attempt" -ge "$GH_RETRY_MAX_ATTEMPTS" ]; then
+                echo "gh_retry: 上限 ${GH_RETRY_MAX_ATTEMPTS} 次仍失败（rc=${rc}）——真故障退出" >&2
+                return "$rc"
+              fi
+              delay=${delays[$((attempt-1))]:-32}
+              echo "gh_retry: attempt ${attempt}/${GH_RETRY_MAX_ATTEMPTS} 失败（rc=${rc}）——${delay}s 后重试" >&2
+              sleep "$delay"
+              attempt=$((attempt+1))
+            done
+          }
+          # stderr 捕获面：gh 失败诊断走 stderr（stdout=数据管道禁混入）——
+          # 此壳只在 gh_retry 调用瞬间收尾诊断（最近一次 stderr 存档再判类）。
+          gh_retry_last_stderr() {
+            if [ -n "${GH_RETRY_STDERR_FILE:-}" ] && [ -f "$GH_RETRY_STDERR_FILE" ]; then
+              tail -c 2000 "$GH_RETRY_STDERR_FILE"
+            fi
+          }
+          # gh_retry 壳（诊断捕获版）：经包装函数的调用统一走 stderr 捕获——
+          # stdout 数据面原样、stderr 进 GH_RETRY_STDERR_FILE 供重试判类。
+          gh_retry_wrap() {
+            local errfile
+            errfile=$(mktemp)
+            GH_RETRY_STDERR_FILE="$errfile" gh_retry "$@" 2> >(tee "$errfile" >&2)
+            local rc=$?
+            rm -f "$errfile"
+            return "$rc"
+          }
+          # checkout 零跑步——runner 无 .git，gh pr 调用缺 --repo 会回落探测
+          # 本地 git 上下文炸红（run 42321960544 实证），五个调用点一律显式带仓。
+          # P8-H3：取数含 labels 字段（急停标签读取面）；P9 销账轮：含
+          # mergeStateStatus（BEHIND 补链判定输入面——strict up-to-date
+          # ruleset 下前置合并后后继 mss=BEHIND，无补链队列即停摆）。
+          PR_JSON=$(gh_retry_wrap pr view "$PR_NUMBER" --repo "$REPO_FULL" --json body,author,state,isDraft,headRefOid,labels,mergeStateStatus)
+          BODY=$(jq -r '.body // ""' <<<"$PR_JSON")
+          ACTOR_ASSOC=$(gh_retry_wrap api "repos/${REPO_FULL}/issues/${PR_NUMBER}" --jq '.author_association // "NONE"')
+          STATE=$(jq -r '.state' <<<"$PR_JSON")
+          IS_DRAFT=$(jq -r '.isDraft' <<<"$PR_JSON")
+          HEAD_SHA=$(jq -r '.headRefOid' <<<"$PR_JSON")
+          MERGE_STATE_STATUS=$(jq -r '.mergeStateStatus // ""' <<<"$PR_JSON")
+          PR_LABELS=$(jq -c '.labels // []' <<<"$PR_JSON")
+          # 放行门单源=ruleset API（P8-M7 裁定 2026-11-07T20:44:20Z）：门表
+          # 运行时投影（ruleset_gates_projection），旧 env 镜像+漂移红灯已退场
+          # ——ruleset 加门（如 D8 审查重开回第三门）本步零代码自动跟随。
+          RULESET_GATES_JSON=$(gh_retry_wrap api "repos/${REPO_FULL}/rulesets/${RULESET_ID}" \
+            --jq '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks // []] | first // []')
+          # 放行门探测（REST check-runs head SHA 全量拉回；判定单源=parse：
+          # latest_check_per_name 同名取最新（P7-M1——旧 jq 投影丢 id 的
+          # 失效实现已退场）+ should_auto_merge 直合门（P7-M2——
+          # 步内独立 jq 判定已退场，门面=投影后的 ruleset 单源）；skipped/
+          # pending/缺报一律非绿——零红铁律 fail-closed）
+          # BS403 根因修（BS403-CHAR §2.1）：job permissions 补 checks:read
+          # ——本 GET 在 GITHUB_TOKEN 下 403（16 例实证家族死点）；随 m2 ②
+          # 本步取数链换 MERGE_TOKEN 优先，双重面闭合。
+          GATES_JSON=$(gh_retry_wrap api "repos/${REPO_FULL}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs')
+          ENQUEUE=$(GATES_JSON="$GATES_JSON" BODY="$BODY" ACTOR_ASSOC="$ACTOR_ASSOC" STATE="$STATE" IS_DRAFT="$IS_DRAFT" RULESET_GATES_JSON="$RULESET_GATES_JSON" PR_LABELS="$PR_LABELS" \
+            python3 <<'PYEOF'
+          import json, os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import (
+              gate_states_from_latest,
+              has_do_not_merge,
+              is_frontdoor_pr,
+              latest_check_per_name,
+              ruleset_gates_projection,
+              should_auto_merge,
+          )
+          check_runs = json.loads(os.environ["GATES_JSON"])
+          labels = json.loads(os.environ.get("PR_LABELS", "[]") or "[]")
+          required = ruleset_gates_projection(json.loads(os.environ["RULESET_GATES_JSON"]))
+          if not required:
+              # 门表投影空=ruleset 供给损坏——fail-closed 不直合（不静默放行）
+              print("false")
+              raise SystemExit(0)
+          latest = latest_check_per_name(check_runs)
+          gates = gate_states_from_latest(latest, required)
+          actor = {"login": "", "author_association": os.environ["ACTOR_ASSOC"], "is_bot": False}
+          frontdoor = is_frontdoor_pr(os.environ["BODY"], actor, "")
+          merged = os.environ["STATE"] != "OPEN"
+          print("true" if (not os.environ["IS_DRAFT"] == "true" and should_auto_merge(frontdoor, gates, merged, labels=labels, required_gates=required)) else "false")
+          PYEOF
+          )
+          if [ "$ENQUEUE" != "true" ]; then
+            # P8-H3 人命刹车（escape hatch，老管线 do-not-merge 单源迁移）：
+            # 急停标签命中时输出明确的刹车日志（非泛化不直合理由），便于
+            # 运维辨识「门绿但被急停」与「门未绿」两类不动面。
+            if PR_LABELS="$PR_LABELS" python3 - <<'PYEOF' 2>/dev/null
+          import json, os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import has_do_not_merge
+          sys.exit(0 if has_do_not_merge(json.loads(os.environ.get("PR_LABELS", "[]") or "[]")) else 1)
+          PYEOF
+            then
+              echo "P8-H3 人命刹车：PR #${PR_NUMBER} 持 do-not-merge（急停标签）→ 不直合（移除标签后恢复候选）"
+            else
+              echo "非前门链 / 非 open / 三门未全绿 → 不直合（enqueue=${ENQUEUE}）"
+            fi
+            exit 0
+          fi
+          # 合并凭证=MERGE_TOKEN（P9 销账轮 #570 定谳双 token 分面），直合
+          # （无 --auto）：本仓 owner=User 命名空间——enable auto-merge
+          # （PUT /pulls/N/auto-merge）被 GITHUB_TOKEN/DISPATCH_TOKEN/
+          # BOARD_TOKEN 三 token 实证 403（live run 42334519588/42336483246/
+          # 42337594681/42338505010 四轮）；直合面（POST /pulls/N/merge）对
+          # gho_ 同源 token 本地可用（#566 先例）但 runner 内 403
+          # （run 42344116242 系——BOARD_TOKEN 细粒度授权缺 Contents write，
+          # 2026-11-08 定谳）。大哥批准新建 fine-grained PAT 灌 MERGE_TOKEN
+          # （08:02:37Z 批准）：Contents RW+Pull requests RW+Workflows RW+
+          # Metadata R。旧「secret 未灌值时显式降级旧票（403 必红不静默）」
+          # 回退设计已退场（BS403 m2 ②裁定：降级目标=已知不能合的票，语义
+          # 破产——合并面凭证空值帧改 fail-closed 显式红＋自动卡）。
+          # strict up-to-date ruleset（live 实测 strict_required_status_checks
+          # _policy=true）补链分支：前置 squash 合并后本 PR mss=BEHIND——
+          # 三门绿判照样不达 CLEAN，PUT update-branch（expected_head_sha
+          # 防盲更新）回填后 exit 0，下轮事件/tick 自然重评（#543 停滞追平
+          # 同口径）；403/422 红腿 fail-closed 留痕不静默。
+          # BS403 m2 ②裁定（BS403-CHAR §7.2 反转）：合并面凭证=MERGE_TOKEN
+          # 单源零回退——旧「MERGE_TOKEN 空值时降级取 BOARD_TOKEN」回退形态
+          # =静默降级到已知不能合的 gho_ 票（语义破产）；空值帧 fail-closed
+          # 显式红＋触发自动卡（④立卡腿），禁静默回退。
+          if [ -z "${MERGE_TOKEN:-}" ]; then
+            # BS403 m2 ②裁定（BS403-CHAR §7.2 反转）：合并面凭证空值帧 fail-closed
+            # 显式红（旧空值回退到 BOARD_TOKEN 的降级设计禁回潮）——单发 403
+            # 家族消亡后，此分支只可能因 secret 配置面错误触发，随后继 R2④
+            # 立卡腿同帧落卡（④幂等面）。
+            echo "::error::MERGE_TOKEN unavailable — refusing to fall back to merge-incapable token（BS403 m2 ② fail-closed：合并面凭证空值帧显式红，旧回退链禁回潮）"
+            exit 1
+          fi
+          if [ "$MERGE_STATE_STATUS" = "BEHIND" ]; then
+            # 执行面凭证（m3 勘误分权）：update-branch/tick 兜底 dispatch=
+            # MERGE_TOKEN 显式单源（PAT Contents RW 面覆盖；GH_TOKEN 已还原
+            # 为只读 GITHUB_TOKEN，写调用不前缀即 403——write 位 GITHUB_TOKEN 无）
+            GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap api --method PUT \
+              "repos/${REPO_FULL}/pulls/${PR_NUMBER}/update-branch" \
+              -F expected_head_sha="$HEAD_SHA"
+            echo "✓ update-branch 补链 PR #${PR_NUMBER}（BEHIND→回填 main tip；下轮重评）"
+            # BS403 m2 ③兜底必达：补链腿自 dispatch tick（平台 schedule
+            # 静默丢弃帧的补偿——补链回填若无重评事件跟随，tick 对队首
+            # 三门全绿帧接力重评/销账；非阻断面，dispatch 失败留痕不红）。
+            GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap api --method POST \
+              "repos/${REPO_FULL}/actions/workflows/board-sync.yml/dispatches" \
+              -F ref=main -F "inputs[pr_number]=$PR_NUMBER" >/dev/null \
+              || echo "tick 兜底 dispatch 未达（留痕不阻断）——下轮事件/tick 接力"
+            exit 0
+          fi
+          # P8-M7 裁定③：旁路红（门表外 check）不阻合，但直合时把当时旁路
+          # 红检点名写进合并日志留痕（direct_merge_bypass_report 单源）。
+          BYPASS_REPORT=$(GATES_JSON="$GATES_JSON" RULESET_GATES_JSON="$RULESET_GATES_JSON" python3 <<'PYEOF'
+          import json, os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import direct_merge_bypass_report, ruleset_gates_projection
+          required = ruleset_gates_projection(json.loads(os.environ["RULESET_GATES_JSON"]))
+          print(direct_merge_bypass_report(json.loads(os.environ["GATES_JSON"]), required))
+          PYEOF
+          )
+          echo "${BYPASS_REPORT}"
+          # BS403 m2 ①：合并调用经 gh_retry（单次瞬态 403 不杀步骤）；m2 ②：
+          # 凭证=MERGE_TOKEN 单源（上闸已 fail-closed，此处零回退——旧回退字面
+          # 禁回潮，契约锁 TestTokenDualTokenSplit 升级面）。
+          GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap pr merge "$PR_NUMBER" --repo "$REPO_FULL" --squash
+          echo "✓ squash 合并 PR #${PR_NUMBER}（ruleset 放行门绿 + 前门链 + MERGE_TOKEN；${BYPASS_REPORT}）"
+          # BS403 m2 ③兜底必达（平台 schedule 静默丢弃补偿）：合并后队列
+          # 仍有 BEHIND/CLEAN 帧，若 schedule tick 长期缺席，后继 PR 停滞
+          # 无人接力——合并腿自 dispatch tick（聚焦该 PR 重评；非阻断面）。
+          # 执行面凭证（m3 勘误分权）=MERGE_TOKEN 显式单源（dispatch 写位）。
+          GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap api --method POST \
+            "repos/${REPO_FULL}/actions/workflows/board-sync.yml/dispatches" \
+            -F ref=main -F "inputs[pr_number]=$PR_NUMBER" >/dev/null \
+            || echo "tick 兜底 dispatch 未达（留痕不阻断）——下轮事件/tick 接力"
+
+      # ── R2④ BS403 立卡腿：直合步红 → 同签名自动立/更新卡（幂等＋计数升级）──
+      # 复用 P9 哨兵幂等模式（board-sync 自愈腿先例）：标签 self-heal＋body
+      # 台账标记（merge-failure-frames 逐帧 JSON）幂等——同签名单张在飞；
+      # 台账计数帧 occurrences（7 天滑窗）≥3 → 追加 rootfix-required 升级
+      # 标记（④强制升级根治面）。消费面纯函数单源=parse（契约锁四件④）。
+      # BS403 m2 ③兜底必达联动：失败帧同时 dispatch tick——红腿事件（门检/
+      # 重试已消化瞬态；真故障帧 tick 重新入队接力，绿 PR 停滞必被重新入队）。
+      # 幂等注记：本文档内嵌脚本由 context 步预落盘（autocard_leg.sh），本步
+      # 只消费——run 重入同名覆盖写，无状态残留。
+      - name: R2 · autocard merge failure (BS403 ④ idempotent ticket + escalation)
+        if: >-
+          failure() && steps.r2merge.outcome == 'failure' && steps.context.outputs.event_name == 'workflow_run' && steps.context.outputs.pr_number != ''
+        env:
+          # 立卡写面（issues REST）凭证=BOARD_TOKEN（统一立单身份——P9 立单
+          # 同源），gh CLI 消费 GH_TOKEN 单键；读面 MergeToken 无 issues 面。
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          AUTOCARD_PR_NUMBER: ${{ steps.context.outputs.pr_number }}
+          AUTOCARD_RUN_ID: ${{ github.run_id }}
+        run: |
+          # 失败帧 dispatch tick 兜底（红腿事件→重新入队接力；留痕不阻断立卡）
+          gh api --method POST \
+            "repos/${REPO_FULL}/actions/workflows/board-sync.yml/dispatches" \
+            -F ref=main -F "inputs[pr_number]=$AUTOCARD_PR_NUMBER" >/dev/null \
+            || echo "tick 兜底 dispatch 未达（留痕不阻断）"
+          bash /tmp/board-sync/autocard_leg.sh
+
+      # ── R2③ 腿：PR open / 门绿重评 → 会签解析 → reviewer 请求 ────────
+      - name: R2 · reviewer request from ticket co-sign
+        if: >-
+          (steps.context.outputs.event_name == 'pull_request' && github.event.action == 'opened') ||
+          (steps.context.outputs.event_name == 'workflow_run' && steps.context.outputs.pr_number != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+          PR_NUMBER: ${{ steps.context.outputs.pr_number }}
+          REVIEWER_FALLBACK: ${{ env.REVIEWER_FALLBACK }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PR_META=$(gh pr view "$PR_NUMBER" --repo "$REPO_FULL" --json body,author)
+          BODY=$(jq -r '.body // ""' <<<"$PR_META")
+          AUTHOR_LOGIN=$(jq -r '.author.login // ""' <<<"$PR_META")
+          REVIEWERS=$(python3 - "$BODY" <<'PYEOF'
+          import json, os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import parse_reviewers
+          print(json.dumps(list(parse_reviewers(sys.argv[1]))))
+          PYEOF
+          )
+          if [ "$REVIEWERS" = "[]" ]; then
+            echo "工单正文无会签标记 → 不派 reviewer"
+            exit 0
+          fi
+          # 幂等：已有同名 reviewer 请求则跳过（--argjson 差集 = 待请求名单；
+          # reviewRequests 无请求时 gh 返回 null，// [] 兜底）
+          EXISTING=$(gh pr view "$PR_NUMBER" --repo "$REPO_FULL" --json reviewRequests \
+            --jq '.reviewRequests // [] | map(.login)')
+          # 平台约束：reviewer 请求不可指向 PR 作者（单协作仓实证：唯一
+          # collaborator=作者本人，请求必 422 红腿）——作者同名会签过滤零动作，
+          # 日志留痕不粉饰；非作者会签照常请求。
+          PENDING=$(jq -n --argjson e "$EXISTING" --argjson w "$REVIEWERS" --arg a "$AUTHOR_LOGIN" \
+            '$w - $e | map(select(. != $a))')
+          # 空判须 jq 'length'——裸 | length 是 shell 命令名查找（恒 command not
+          # found，守卫永不生效，live run 42327190240 实证炸痕）
+          if [ "$(echo "$PENDING" | jq 'length')" = "0" ]; then
+            echo "会签名单经幂等/作者过滤后为空（已在=${EXISTING} 作者=${AUTHOR_LOGIN}）→ 零动作"
+            exit 0
+          fi
+          gh pr edit "$PR_NUMBER" --repo "$REPO_FULL" --add-reviewer "$(echo "$PENDING" | jq -r 'join(",")')"
+          echo "✓ reviewer 请求已落：$(echo "$PENDING" | jq -r 'join(",")')"
+
+  # ── R2① infra 重跑（独立 job：最小权限 actions:write）────────────────
+  rerun-infra:
+    name: R2 · infra failure rerun
+    if: >-
+      ${{ (vars.BOARD_SYNC_ENABLED || '') == 'enabled' && (
+        github.event_name == 'workflow_run' && (
+        github.event.workflow_run.conclusion == 'failure' ||
+        github.event.workflow_run.conclusion == 'cancelled'
+      )) }}
+    runs-on: [pve-linux]
+    timeout-minutes: 5
+    permissions:
+      contents: read       # 默认分支单文件拉脚本（零 checkout）
+      checks: write        # run 注解落痕（check-runs POST board-sync-rerun-tracker）
+      actions: write       # gh run rerun + run 面（注解失败只降级留痕）
+    env:
+      RERUN_MAX: "2"       # 单源=parse.RERUN_MAX（P7-M3 次数统一最多 2 次）
+      # infra 签名集（单源=parse.INFRA_SIGNATURES 导出面，P7-L3 对齐 judge
+      # reason 串形态+词边界锚定；此 env 只做留痕/展示，判定消费 parse 同表
+      # ——契约测试锁两侧一致）。判定型失败（断言红/边界红）不在签名表 =
+      # 不重跑。
+      INFRA_SIGNATURES: "api_error:check-runs network error:,pr_resolve_error:check-runs network error:,check-runs HTTP 5,pulls HTTP 5,HTTP Error 5"
+    steps:
+      - name: Classify failure & rerun if infra
+        id: rerun
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          WR_RUN_ID: ${{ github.event.workflow_run.id }}
+          BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+          WR_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          # 契约锚「成功 run 不进重审判定」步内面：路由面（job if）只认
+          # failure/cancelled，此处兜第二层——非失败触发（理论不可能到达，
+          # 防触发面漂移/手动误触）零取数零解析直接收场。
+          case "${WR_CONCLUSION}" in
+            failure|cancelled) ;;
+            *) echo "成功 run 不进重审判定（conclusion=${WR_CONCLUSION}），零动作收场"; exit 0 ;;
+          esac
+          # 供给：决策脚本（默认分支单文件拉取，零 checkout——独立 runner 面
+          # 与 board-sync job 不共享 /tmp）
+          mkdir -p /tmp/board-sync
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${GITHUB_REF_NAME:-main}" \
+            > /tmp/board-sync/board_sync_parse.py
+          python3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \
+            || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }
+          # P7-M3 勘误：计数读面=native attempt（同一 --json 调用面顺带取，
+          # gh run view 缺 attempt 字段则 fail-closed 空——计数退回 0 只少
+          # 不多，rerun_count_from_attempt 单源转换 attempt-1）
+          WR_ATTEMPT=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --json headSha,attempt \
+            --jq '[.headSha, (.attempt // "")] | @tsv' 2>/dev/null || printf '\t')
+          HEAD_SHA=$(printf '%s' "$WR_ATTEMPT" | cut -f1)
+          ATTEMPT=$(printf '%s' "$WR_ATTEMPT" | cut -f2)
+          # P8-H3 人命刹车读取面：急停标签下的 QG 失败不重跑（两腿均 skip——
+          # 直合腿刹车不合并、重跑腿刹车不再供绿）。上游 run 头→开放 PR 反查
+          # 与 R2② 同源（associatedPullRequests，取 OPEN 第一笔），labels 缺
+          # （非 PR 面/已关）→ 刹车不参与判定，原判定语义不变。
+          # 取数面守卫（P8-WR-LEG-NOISE 三连红同根因修复，随 P7-M4 PR 落 main；
+          # 批4 移交面同源 run 42426600282/42426690025/42426883480）：
+          # 半途失败已吐部分输出再非零退出时，「垃圾输出+[]」拼进同一变量，
+          # 消费面裸 json.loads 抛 Extra data 整步红（live run 42444538737/
+          # 42444509525/42444445371 实证 main 旧形）。守卫单源=
+          # parse.parse_brake_labels（合法 JSON 数组原样；空/空白/null/非
+          # JSON/拼接垃圾兜底 []——兜底=「刹车不参与判定」，既有口径同向），
+          # 判定仍 has_do_not_merge 单源。
+          # shellcheck disable=SC2016  # GraphQL 变量 $owner/$name/$sha 非.shell 展开
+          BRAKE_LABELS=$(gh api graphql \
+            -f query='query($owner:String!,$name:String!,$sha:GitObjectID!){repository(owner:$owner,name:$name){object(oid:$sha){... on Commit {associatedPullRequests(first:10){nodes{number state labels(first:20){nodes{name}}}}}}}}' \
+            -F owner="${REPO_FULL%%/*}" -F name="${REPO_FULL##*/}" -F sha="$HEAD_SHA" \
+            --jq '[.data.repository.object.associatedPullRequests.nodes[] | select(.state == "OPEN")][0].labels.nodes // []' 2>/dev/null || true)
+          BRAKE_JSON=$(BRAKE_LABELS="$BRAKE_LABELS" python3 - <<'PYEOF'
+          import os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import has_do_not_merge, parse_brake_labels
+          print("true" if has_do_not_merge(parse_brake_labels(os.environ.get("BRAKE_LABELS"))) else "false")
+          PYEOF
+          )
+          if [ "$BRAKE_JSON" = "GAP" ]; then
+            echo "::warning::P8-H3 刹车取数面残次（非 JSON）→ 急停判定本轮缺席，按原判定继续（缺口留痕，不放大为急停）"
+            BRAKE_JSON="false"
+          fi
+          if [ "$BRAKE_JSON" = "true" ]; then
+            echo "P8-H3 人命刹车：PR 持 do-not-merge（急停标签）→ 不重跑（直合/重跑两腿均 skip，escape hatch）"
+            exit 0
+          fi
+          FAILED_JOBS=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --json jobs \
+            --jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")]')
+          if [ "$(echo "$FAILED_JOBS" | jq 'length')" = "0" ]; then
+            echo "无 failure job（可能已被并发重跑或已恢复），零动作收场"
+            exit 0
+          fi
+          # 单次全量日志面（--log 带 job 前缀，覆盖全部失败 job；tail 只取尾部
+          # 噪音面）。签名判定单源=parse.infra_signatures_hit（P7-L3：judge
+          # reason 串形态前缀 + timeout/canceled 词边界锚定；步内独立签名扫描
+          # 已退场——P7-M3 收敛 parse 单源）。
+          LOG=$(gh run view "$WR_RUN_ID" --repo "$REPO_FULL" --log 2>/dev/null | tail -400 || true)
+          DECISION=$(LOG="$LOG" WR_RUN_ID="$WR_RUN_ID" WR_CONCLUSION="$WR_CONCLUSION" ATTEMPT="$ATTEMPT" \
+            python3 <<'PYEOF'
+          import json, os, sys
+          sys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])
+          from board_sync_parse import infra_signatures_hit, rerun_count_from_attempt, should_rerun
+          log = os.environ.get("LOG", "")
+          hits = infra_signatures_hit(log)
+          # cancelled 收尾（无失败日志签名）属 runner/infra 面——QG cancelled
+          # 空洞腿（P7-M7 同根因：原 failure-only 条件留下无人补跑的空洞）
+          cancelled_run = os.environ.get("WR_CONCLUSION") == "cancelled"
+          is_infra = bool(hits) or cancelled_run
+          # 计数面=native run attempt（P7-M3 勘误：tracker 注解 summary 永不
+          # 进 run 日志，旧日志 grep 读面恒 0→上限失守；读面单源=
+          # rerun_count_from_attempt（attempt-1，空/垃圾 fail-closed 归 0
+          # 只少不多），与写面 attempt=<rerun_count+1> round-trip 闭合；
+          # should_rerun 单源判定（infra ∧ rerun_count < RERUN_MAX，P7-M3：
+          # 进程级集合死代码已退场）
+          rerun_count = rerun_count_from_attempt(os.environ.get("ATTEMPT"))
+          verdict = should_rerun(rerun_count, is_infra, run_id=os.environ["WR_RUN_ID"], key="infra")
+          print(json.dumps({"hits": hits, "rerun_count": rerun_count, "verdict": verdict}))
+          PYEOF
+          )
+          echo "decision=${DECISION}"
+          HITS=$(jq -c '.hits' <<<"$DECISION")
+          VERDICT=$(jq -r '.verdict' <<<"$DECISION")
+          # tracker 注解留痕（返修单「存 run 注解」口径——写面 summary 恒
+          # attempt=<rerun_count+1>；注解失败不阻断主流程。P7-M3 勘误：
+          # 计数判定面=native attempt 读面，注解只留痕不承载计数）
+          gh api "repos/${REPO_FULL}/check-runs" --method POST \
+            -f name="board-sync-rerun-tracker" -f status=completed -f conclusion=neutral \
+            -F head_sha="$HEAD_SHA" \
+            -f "output[title]=R2① infra 重跑追踪" \
+            -f "output[summary]=attempt=$(( $(jq -r '.rerun_count' <<<"$DECISION") + 1 )) hits=${HITS}" \
+            >/dev/null 2>&1 || true
+          if [ "$VERDICT" != "true" ]; then
+            echo "判定型失败或已达上限（verdict=${VERDICT} hits=${HITS}）→ 不重跑"
+            exit 0
+          fi
+          gh run rerun "$WR_RUN_ID" --repo "$REPO_FULL" --failed
+          echo "✓ infra 重跑已触发（decision=${DECISION}）"
+
+  # ── P7-M7 兜底 tick（schedule/dispatch：cancelled 空洞+停滞追平）──────
+  board-sync-tick:
+    name: P7 · fallback tick (cancelled hole & stagnation catch-up)
+    if: >-
+      ${{ (vars.BOARD_SYNC_ENABLED || '') == 'enabled' && (
+        github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      ) }}
+    runs-on: [pve-linux]
+    timeout-minutes: 10
+    permissions:
+      contents: read        # 默认分支单文件拉脚本（零 checkout）
+      pull-requests: write  # 开放前门链 PR 枚举（重评面只读）+ BS403 m2③ GITHUB_TOKEN 独立腿 update-branch 补链（403 实证升级 write——主销账腿经 MERGE_TOKEN）
+      actions: read         # run 面取数（红样本归因分事件面）
+      checks: read          # 门探测 check-runs GET 的 token 权限位（actions:read 不覆盖——
+                            # run 42499348987 实证缺位即全门 null 假绿，自愈检测零命中）
+      issues: write         # P9 自愈腿：直合 403 卡点单开/更/关（哨兵标签 self-heal）
+    steps:
+      - name: Fallback tick — open-PR gate re-judge & stagnation catch-up
+        id: tick
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          # 独立 job 不共享 board-sync job env——ruleset ID 钉死字面（地址常量，
+          # 同板 ID 形制；放行门【清单】单源仍=ruleset API 运行时投影，P8-M7）
+          RULESET_ID: "23079535"
+          PR_NUMBER: ${{ inputs.pr_number || '' }}
+        run: |
+          set -euo pipefail
+          # 供给：决策脚本（同 rerun job 形态——默认分支单文件拉取）
+          mkdir -p /tmp/board-sync
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${GITHUB_REF_NAME:-main}" \
+            > /tmp/board-sync/board_sync_parse.py
+          python3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \
+            || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }
+          export BOARD_SYNC_IMPORT_DIR=/tmp/board-sync
+          # 放行门单源=ruleset API（P8-M7 裁定）：tick 重评面与直合腿同投影
+          # （旧 env 镜像第二份退场——ruleset 加门 tick 面零代码跟随）
+          RULESET_GATES_JSON=$(gh api "repos/${REPO_FULL}/rulesets/${RULESET_ID}" \
+            --jq '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks // []] | first // []')
+          # 停滞追平面：全量开放 PR 重评放行门（QG cancelled 空洞场景=PR 放行
+          # 门缺最新成功实例——tick 补评产出停滞清单；直合动作仍由 QG 事件腿落
+          # （权限面：tick 只读，防双腿并发直合竞态）。dispatch 手动带
+          # pr_number 时只评该 PR（运维直达补跑口）。
+          OPEN_PRS=$(gh pr list --repo "$REPO_FULL" --state open --limit 50 \
+            --json number,headRefOid --jq '[.[] | {number: (.number | tostring), sha: .headRefOid}]')
+          TICK_RESULT=$(OPEN_PRS="$OPEN_PRS" PR_NUMBER="$PR_NUMBER" RULESET_GATES_JSON="$RULESET_GATES_JSON" REPO_FULL="$REPO_FULL" \
+            python3 <<'PYEOF'
+          import json, os, subprocess, sys
+          sys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])
+          from board_sync_parse import (
+              gate_states_from_latest,
+              latest_check_per_name,
+              ruleset_gates_projection,
+          )
+          required = ruleset_gates_projection(json.loads(os.environ["RULESET_GATES_JSON"]))
+          prs = json.loads(os.environ["OPEN_PRS"])
+          target = os.environ.get("PR_NUMBER", "").strip()
+          if target:
+              prs = [p for p in prs if p["number"] == target]
+          stale = []
+          for pr in prs:
+              proc = subprocess.run(
+                  ["gh", "api", f"repos/{os.environ['REPO_FULL']}/commits/{pr['sha']}/check-runs?per_page=100",
+                   "--jq", ".check_runs"],
+                  capture_output=True, text=True,
+              )
+              try:
+                  runs = json.loads(proc.stdout) if proc.returncode == 0 else []
+              except json.JSONDecodeError:
+                  runs = []
+              latest = latest_check_per_name(runs)
+              gates = gate_states_from_latest(latest, required)
+              # 停滞=required 门缺最新成功实例（cancelled 空洞/门丢失/在飞超时）
+              if any(gates.get(g) != "success" for g in required):
+                  stale.append({"pr": pr["number"], "gates": gates})
+          print(json.dumps({"scanned": len(prs), "stale": stale}))
+          PYEOF
+          )
+          echo "tick_result=${TICK_RESULT}"
+          STALE_COUNT=$(jq '.stale | length' <<<"$TICK_RESULT")
+          {
+            echo "### P7-M7 fallback tick"
+            echo "scanned=$(jq '.scanned' <<<"$TICK_RESULT") stale=${STALE_COUNT}"
+            echo "- 停滞清单（门非绿 PR）：直合由下一轮 QG 事件腿补跑（本腿只读重评）"
+            jq -r '.stale[] | "  - PR #\(.pr): \(.gates | tostring)"' <<<"$TICK_RESULT" || true
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+          echo "✓ tick 收场（scanned=$(jq '.scanned' <<<"$TICK_RESULT") stale=${STALE_COUNT}）——cancelled 空洞经下轮事件腿/schedule 追平"
+
+      # ── P9 自愈腿：「绿 PR 久不合」检测 → 403 卡点单开/更（VAL-P9-HEAL）──
+      # 三要素=直合候选 ∧ 直合门全绿 ∧ mergeStateStatus CLEAN（时距/阈值在
+      # 案）；同 PR 反复 403 红 run 归并单信号（防单据风暴），立单=每轮至多
+      # 一张（哨兵标签 self-heal 幂等）。**零合并动作**：链闭合前涉事 PR 保
+      # 持 OPEN 作活体证据（VAL-P9-LIVE——零 squash 零补权零改状态），合并
+      # 只由 R2② 事件腿承担（补权批准后自然重试即销账实证）。
+      # 直合候选单源=is_frontdoor_pr（PR body task_id= 键；分支名 fallback
+      # 只在 body 判否时收窄补判——首班活体 #574/#575/#577 双面在案）。
+      # 红样本归因（403 现场证据，零日志解析）：PULL_REQUEST 触发的主腿红
+      # run 经 run.pull_requests[] 结构化关联（wr 触发恒空，live 实证），
+      # 按关联 PR 号配对；workflow_run 触发红按 head SHA 同窗 CLOSE_PR 关联
+      # （补权后每事件直合尝试的失败现场）。
+      - name: P9 self-heal — stale-green detection & 403 blocker ticket
+        id: selfheal
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          # P9 销账轮队守凭证面：MERGE_TOKEN 仅在此步内联 `gh pr merge` 直调
+          # 消费（队列排空销账执行腿——board-sync 主 workflow 的 R2② 永不
+          # 认得本轮新增的 secrets.MERGE_TOKEN，旧 main 版直合腿 403 形态
+          # 不变）；BOARD_TOKEN 照旧供立单写面。
+          MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          SELFHEAL_STALE_SECONDS: ${{ vars.SELFHEAL_STALE_SECONDS || '3600' }}
+          # 独立步 env 不继承 job env 求值上下文（live run 42508862843 空值
+          # 404 立案）——ruleset ID 钉死字面（同 tick 步形制；放行门【清单】
+          # 单源仍=ruleset API 运行时投影，P8-M7）
+          RULESET_ID: "23079535"
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/board-sync
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${GITHUB_REF_NAME:-main}" \
+            > /tmp/board-sync/board_sync_parse.py
+          python3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \
+            || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }
+          export BOARD_SYNC_IMPORT_DIR=/tmp/board-sync
+          # 门表单源=ruleset（P8-M7 裁定——REQUIRED_GATES 常量已退场，运行时
+          # 投影喂入；与 R2②/tick 同源同语义，ruleset 加门零代码跟随）
+          RULESET_GATES_JSON=$(gh api "repos/${REPO_FULL}/rulesets/${RULESET_ID}" \
+            --jq '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks // []] | first // []')
+          # 取数面（全只读）：开放 PR 帧（三要素素材）+ 近窗直合红 run 样本
+          # （分事件面取：PULL_REQUEST 主腿带 pull_requests[] 结构化关联，
+          # workflow_run 腿（风暴主体）按触发时窗配对）。
+          OPEN_PRS=$(gh pr list --repo "$REPO_FULL" --state open --limit 50 \
+            --json number,headRefOid,headRefName,mergeStateStatus,updatedAt,body)
+          RED_PR_EVENT=$(gh api "repos/${REPO_FULL}/actions/workflows/board-sync.yml/runs?status=failure&event=pull_request&per_page=30" \
+            --jq '[.workflow_runs[] | {id, created_at, head_sha, prs: [.pull_requests[].number]}]')
+          RED_WR_EVENT=$(gh api "repos/${REPO_FULL}/actions/workflows/board-sync.yml/runs?status=failure&event=workflow_run&per_page=30" \
+            --jq '[.workflow_runs[] | {id, created_at, head_sha}]')
+          SELFHEAL_JSON=$(OPEN_PRS="$OPEN_PRS" RED_PR_EVENT="$RED_PR_EVENT" RED_WR_EVENT="$RED_WR_EVENT" REPO_FULL="$REPO_FULL" \
+            SELFHEAL_STALE_SECONDS="$SELFHEAL_STALE_SECONDS" RULESET_GATES_JSON="$RULESET_GATES_JSON" \
+            python3 <<'PYEOF'
+          import json, os, subprocess, sys
+          from datetime import datetime, timedelta, timezone
+          sys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])
+          from board_sync_parse import (
+              SELFHEAL_STALE_THRESHOLD_SECONDS,
+              build_selfheal_issue_body,
+              build_selfheal_issue_title,
+              dedupe_stale_pr_signals,
+              detect_stale_green_prs,
+              gate_states_from_latest,
+              latest_check_per_name,
+              ruleset_gates_projection,
+              selfheal_issue_marker,
+          )
+          prs = json.loads(os.environ.get("OPEN_PRS") or "[]")
+          red_pr = json.loads(os.environ.get("RED_PR_EVENT") or "[]")
+          red_wr = json.loads(os.environ.get("RED_WR_EVENT") or "[]")
+          now = datetime.now(timezone.utc)
+          now_iso = now.isoformat().replace("+00:00", "Z")
+          threshold = int(os.environ.get("SELFHEAL_STALE_SECONDS") or SELFHEAL_STALE_THRESHOLD_SECONDS)
+          required = ruleset_gates_projection(json.loads(os.environ["RULESET_GATES_JSON"]))
+
+          def _parse_t(raw):
+              try:
+                  return datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+              except (ValueError, TypeError, AttributeError):
+                  return None
+
+          candidates, sha_by_pr, triggers = [], {}, {}
+          for pr in prs:
+              proc = subprocess.run(
+                  ["gh", "api", f"repos/{os.environ['REPO_FULL']}/commits/{pr['headRefOid']}/check-runs?per_page=100",
+                   "--jq", ".check_runs"],
+                  capture_output=True, text=True,
+              )
+              try:
+                  runs = json.loads(proc.stdout) if proc.returncode == 0 else []
+              except json.JSONDecodeError:
+                  runs = []
+              gates = gate_states_from_latest(latest_check_per_name(runs), required)
+              candidates.append({
+                  "number": pr["number"],
+                  "body": pr.get("body") or "",
+                  "head_ref_name": pr.get("headRefName") or "",
+                  "mergeStateStatus": pr.get("mergeStateStatus"),
+                  "gates": gates,
+                  "updated_at": pr.get("updatedAt"),
+                  "now": now_iso,
+              })
+              sha_by_pr[pr["headRefOid"]] = pr["number"]
+              # 触发时窗素材：该 PR 头上全部 check 完成+在跑启动时刻（完成
+              # /在跑均是 wr 链触发源——直合尝试随每次完成/启动 event 发出；
+              # completed_at 空的在跑实例取 started_at 兜底）
+              triggers[pr["number"]] = sorted(
+                  filter(
+                      None,
+                      (
+                          _parse_t(r.get("completed_at")) or _parse_t(r.get("started_at"))
+                          for r in runs
+                      ),
+                  )
+              )
+          hits = [h for h in detect_stale_green_prs(candidates) if h.get("green_age_seconds", 0) >= threshold]
+          hit_ids = {h["pr"] for h in hits}
+          # 红样本归因（零日志解析，live 实证三路）：
+          # ① PR 腿红 run → pull_requests[] 结构化关联（GitHub 原生面）；
+          # ② wr 腿红 run head_sha=某命中 PR 头 → SHA 关联；
+          # ③ wr 腿红 run head_sha=main tip（wr 链常态，风暴实证）→ 时窗配对：
+          #    命中 PR 头 check 完成（或在跑启动）后 0..6.5 分钟内的红 run
+          #    归该 PR（直合尝试随完成/启动 event 发出；首班活体滞后中位数
+          #    6s/最大 402s/护栏 90s 内 11/12 全含——6.5 分钟窗降噪限漂移，
+          #    证据引用仅取归属 run id，不确定不写单）。
+          WINDOW = timedelta(minutes=6, seconds=30)
+          run_ids: dict[int, list[int]] = {}
+          for run in red_pr + red_wr:
+              rid = run.get("id")
+              red_t = _parse_t(run.get("created_at"))
+              if rid is None or red_t is None:
+                  continue
+              if run.get("prs"):
+                  attributed = [p for p in run["prs"] if p in hit_ids]
+              elif run.get("head_sha") in sha_by_pr:
+                  attributed = [sha_by_pr[run["head_sha"]]] if sha_by_pr[run["head_sha"]] in hit_ids else []
+              else:
+                  best, best_lag = None, None
+                  for pr_num, times in triggers.items():
+                      if pr_num not in hit_ids:
+                          continue
+                      for t in times:
+                          if t <= red_t <= t + WINDOW:
+                              lag = (red_t - t).total_seconds()
+                              if best_lag is None or lag < best_lag:
+                                  best, best_lag = pr_num, lag
+                  attributed = [best] if best else []
+              for p in attributed:
+                  run_ids.setdefault(p, []).append(rid)
+          signals = []
+          for h in hits:
+              # 聚合入参=样本面（dedupe 单源语义）：命中本体=bloom 进位（无
+              # run_id → 只入信号不计红轮）；红 run 逐条入（run_id → 计入
+              # run_count/取最新为 last_run_id）。取数窗口只盖近 30 轮红，
+              # 最老卡点（如 574 昨日首红）样本可能出窗——无红样本的信号仍
+              # 立单（bloom 面），红轮次以窗口内证据如实计（不虚标 0 轮直合）。
+              signals.append({"pr": h["pr"], "green_age_seconds": h.get("green_age_seconds", 0)})
+              for rid in run_ids.get(h["pr"], []):
+                  signals.append({"pr": h["pr"], "run_id": rid, "green_age_seconds": h.get("green_age_seconds", 0)})
+          merged = dedupe_stale_pr_signals(signals)
+          print(json.dumps({"hits": hits, "signals": merged, "now": now_iso}, ensure_ascii=False))
+          if not merged:
+              sys.exit(0)
+          body = build_selfheal_issue_body(merged)
+          title = build_selfheal_issue_title(merged)
+          marker = selfheal_issue_marker([s["pr"] for s in merged])
+          with open("/tmp/selfheal-ticket.json", "w", encoding="utf-8") as fh:
+              json.dump({"title": title, "body": body, "marker": marker}, fh, ensure_ascii=False)
+          PYEOF
+          )
+          echo "selfheal_result=${SELFHEAL_JSON}" | head -c 2000
+          # 立单面（issues: write；零 PR 状态变更红线归检测面）：哨兵标签单
+          # 存在且标记集与现信号一致 → 静默；不一致 → update body（证据刷新）；
+          # 无单 → 创建+打哨兵标签。无信号帧（ticket 文件不落）跳过立单但
+          # 不阻断销账腿（BEHIND 帧检测器不命中——销账不能等下一轮信号）。
+          EXISTING_NUM=""
+          if [ -f /tmp/selfheal-ticket.json ]; then
+            EXISTING=$(gh issue list --repo "$REPO_FULL" --label self-heal --state open \
+              --json number,body --jq '[.[] | {number, body} | .ids = ((.body | capture("<!-- selfheal-prs:(?<ids>[0-9,]*) ?-->") // {}).ids // "")]')
+            WANT_IDS=$(jq -r '.marker' /tmp/selfheal-ticket.json | sed -E 's/<!-- selfheal-prs:([0-9,]*) ?-->/\1/')
+            EXISTING_NUM=$(jq -r '.[0].number // ""' <<<"$EXISTING")
+            if [ -z "$EXISTING_NUM" ]; then
+              gh label create self-heal --repo "$REPO_FULL" \
+                --description "自愈链：board-sync 直合 403 卡点单（自动立/自动销账）" \
+                --color "D93F0B" 2>/dev/null || true
+              gh issue create --repo "$REPO_FULL" \
+                --title "$(jq -r '.title' /tmp/selfheal-ticket.json)" \
+                --body-file <(jq -r '.body' /tmp/selfheal-ticket.json) \
+                --label "self-heal,needs-human"
+              echo "✓ 自愈链立单：直合 403 卡点单已开（补权规格呈大哥一键批准）——涉事 PR 保持 OPEN（活体证据）"
+            else
+              EXISTING_IDS=$(jq -r '.[0].ids // ""' <<<"$EXISTING")
+              if [ "$EXISTING_IDS" != "$WANT_IDS" ]; then
+                gh issue edit "$EXISTING_NUM" --repo "$REPO_FULL" \
+                  --body-file <(jq -r '.body' /tmp/selfheal-ticket.json)
+                echo "✓ 自愈链单已刷新（信号集变化：${EXISTING_IDS:-∅} → ${WANT_IDS}）——零新建（防单据风暴）"
+              else
+                echo "✓ 自愈链单已在场且信号集一致（${WANT_IDS}）——幂等零动作"
+              fi
+            fi
+          else
+            echo "✓ 自愈检测收场：无 403 卡点信号（立单零动作——销账腿照常接力）"
+          fi
+          # P9 销账轮队守（features.json ⑦：按序合并，防插队）——销账执行
+          # 腿=对「OPEN 最小号队首」执行一次销账动作（每轮至多一张——下一轮
+          # tick/dispatch 接力；零 --admin）。live 首跑实证（run 42499348987）
+          # 两缺陷归此面修：①strict up-to-date ruleset 下前置合并后余队
+          # mss=BEHIND，检测器（CLEAN 要件）永不命中——旧「全清帧守卫」形态
+          # 队列停在第二张，故改队首直取；②BEHIND 帧先 EXEC-0 探针分叉：PUT
+          # update-branch（expected_head_sha 防盲更新）认证过=CONTENT-WRITE-OK
+          # （回填触发下轮门重评）；403=MERGE-BLOCK（合并凭证面 Contents
+          # write 位被拒）——fail-closed 红腿呈报停下，不硬闯。CLEAN 帧直合
+          # （销账判据：✓ 行+state=MERGED+mergeCommit 落章）。
+          # BS403 m2 ③门检（BS403-CHAR §5.2 探针 #592 实证：红门 PR 险被无
+          # 门检销账——queue-guard 对队首补「三门全绿」前置检查，判定单源=
+          # parse.queue_guard_gates_verdict）：逐放行门 success 才执行补链/
+          # 直合；红门/在跑/缺报帧 GATES_NOT_GREEN 零动作（红门 PR 不入销账
+          # 队列）。BEHIND 补链帧同样过门检（补链只服务绿门排队 PR）。
+          # BS403 m2 ③兜底必达：门检通过帧执行后自 dispatch tick（平台
+          # schedule 静默丢弃的补偿接力——下一张队首不依赖平台准时投递）。
+          # BS403 m2 ①重试面：销账腿 gh 调用经 gh_retry（同 R2② 单源语义）。
+          # 凭证面（BS403 m2 ②）：队列读面 MERGE_TOKEN 优先 GITHUB_TOKEN 兜底；
+          # 补链/合并执行面=MERGE_TOKEN 单源零回退（空值帧零动作留痕——与
+          # R2② fail-closed 同语义）。
+          SELFHEAL_MERGE_NOTE=$(QUEUE_HEAD="$(gh pr list --repo "$REPO_FULL" --state open --limit 50 --json number,headRefOid,mergeStateStatus --jq 'sort_by(.number) | .[0] | "\(.number) \(.headRefOid) \(.mergeStateStatus)"')" \
+            MERGE_TOKEN="$MERGE_TOKEN" REPO_FULL="$REPO_FULL" EXISTING_NUM="$EXISTING_NUM" \
+            RULESET_GATES_JSON="$RULESET_GATES_JSON" \
+            bash -s -- <<'BASHEOF'
+          set -euo pipefail
+          GH_RETRY_MAX_ATTEMPTS=4
+          GH_RETRY_BACKOFF_SCHEDULE="2 8 32"
+          gh_retry() {
+            local attempt=1 delay rc
+            # SC2206：字面数字串（GH_RETRY_BACKOFF_SCHEDULE 单源钉死），split 安全
+            read -ra delays <<<"$GH_RETRY_BACKOFF_SCHEDULE"
+            while true; do
+              # rc 直捕（if 壳形态会吃 $?——恒 0 会把上限耗尽帧 return 0 假绿）
+              rc=0
+              gh "$@" || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                return 0
+              fi
+              if ! printf '%s' "$(gh_retry_last_stderr)" | grep -Eq 'HTTP 403|HTTP 429|HTTP 5|Resource not accessible by integration|network error|RemoteDisconnected|ConnectionReset|timed out|couldn.t read|connection refused|SSL'; then
+                echo "gh_retry: 不可重试失败（rc=${rc}）——立即红腿" >&2
+                return "$rc"
+              fi
+              if [ "$attempt" -ge "$GH_RETRY_MAX_ATTEMPTS" ]; then
+                echo "gh_retry: 上限 ${GH_RETRY_MAX_ATTEMPTS} 次仍失败（rc=${rc}）——真故障退出" >&2
+                return "$rc"
+              fi
+              delay=${delays[$((attempt-1))]:-32}
+              echo "gh_retry: attempt ${attempt}/${GH_RETRY_MAX_ATTEMPTS} 失败（rc=${rc}）——${delay}s 后重试" >&2
+              sleep "$delay"
+              attempt=$((attempt+1))
+            done
+          }
+          gh_retry_last_stderr() {
+            if [ -n "${GH_RETRY_STDERR_FILE:-}" ] && [ -f "$GH_RETRY_STDERR_FILE" ]; then
+              tail -c 2000 "$GH_RETRY_STDERR_FILE"
+            fi
+          }
+          gh_retry_wrap() {
+            local errfile
+            errfile=$(mktemp)
+            GH_RETRY_STDERR_FILE="$errfile" gh_retry "$@" 2> >(tee "$errfile" >&2)
+            local rc=$?
+            rm -f "$errfile"
+            return "$rc"
+          }
+          if [ -z "${QUEUE_HEAD:-}" ]; then
+            echo "queue-guard: 队列已空——零动作（全清后置：检测器下一轮零信号幂等收场）"
+            exit 0
+          fi
+          HEAD_NUM=$(echo "$QUEUE_HEAD" | awk '{print $1}')
+          HEAD_SHA=$(echo "$QUEUE_HEAD" | awk '{print $2}')
+          HEAD_MSS=$(echo "$QUEUE_HEAD" | awk '{print $3}')
+          # BS403 m2 ③门检（判定单源=parse.queue_guard_gates_verdict）：逐放行
+          # 门 success 才放行销账——红门/在跑/缺报帧零动作留痕（GATES_NOT_GREEN
+          # 不硬闯；探针 #592 红门险被合入实证缺陷的根治面）。
+          HEAD_GATES_JSON=$(gh_retry_wrap api "repos/${REPO_FULL}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs')
+          HEAD_VERDICT=$(HEAD_GATES_JSON="$HEAD_GATES_JSON" RULESET_GATES_JSON="$RULESET_GATES_JSON" \
+            python3 <<'PYEOF'
+          import json, os, sys
+          sys.path.insert(0, os.environ.get("BOARD_SYNC_IMPORT_DIR", "/tmp"))
+          from board_sync_parse import (
+              gate_states_from_latest,
+              latest_check_per_name,
+              queue_guard_gates_verdict,
+              ruleset_gates_projection,
+          )
+          required = ruleset_gates_projection(json.loads(os.environ["RULESET_GATES_JSON"]))
+          gates = gate_states_from_latest(
+              latest_check_per_name(json.loads(os.environ["HEAD_GATES_JSON"])), required
+          )
+          print(queue_guard_gates_verdict(gates, required))
+          PYEOF
+          )
+          if [ "$HEAD_VERDICT" != "THREE_GATES_GREEN" ]; then
+            echo "queue-guard: 队首 PR #${HEAD_NUM} 门检非绿（${HEAD_VERDICT}）——零动作（红门 PR 不入销账队列；BS403-CHAR §5.2 门检契约）"
+            exit 0
+          fi
+          if [ -z "${MERGE_TOKEN:-}" ]; then
+            echo "queue-guard: MERGE_TOKEN 缺席——零动作（BS403 m2 ② fail-closed：补链/合并执行面凭证空值帧不硬闯，留痕待下轮）"
+            exit 0
+          fi
+          # EXEC-0 探针分叉（BEHIND 帧——补链先行，下轮重评后接力）
+          if [ "$HEAD_MSS" = "BEHIND" ]; then
+            if GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap api --method PUT "repos/${REPO_FULL}/pulls/${HEAD_NUM}/update-branch" \
+              -F expected_head_sha="$HEAD_SHA"; then
+              echo "queue-guard: EXEC-0 判=CONTENT-WRITE-OK（PR #${HEAD_NUM} BEHIND→update-branch 认证过——回填触发下轮门重评，再接力）"
+              # BS403 m2 ③兜底必达：补链后自 dispatch tick（平台 schedule
+              # 静默丢弃补偿——回填重评不依赖下轮平台投递）。
+              gh_retry_wrap api --method POST \
+                "repos/${REPO_FULL}/actions/workflows/board-sync.yml/dispatches" \
+                -F ref=main -F "inputs[pr_number]=$HEAD_NUM" >/dev/null \
+                || echo "queue-guard: tick 兜底 dispatch 未达（留痕不阻断）"
+            else
+              echo "::error::queue-guard: EXEC-0 判=MERGE-BLOCK（update-branch 被拒——MERGE_TOKEN 权限面未达 Contents write 位；停下呈报回 #570 票面，不硬闯）"
+              exit 1
+            fi
+            exit 0
+          fi
+          # CLEAN 帧直合（销账判据面；BS403 m2 ①经 gh_retry——单次瞬态 403
+          # 不杀销账；m2 ②凭证=MERGE_TOKEN 单源零回退）
+          GH_TOKEN="$MERGE_TOKEN" gh_retry_wrap pr merge "$HEAD_NUM" --repo "$REPO_FULL" --squash && echo "queue-guard: ✓ squash 合并 PR #${HEAD_NUM}（销账腿·MERGE_TOKEN）"
+          # BS403 m2 ③兜底必达：合并后自 dispatch tick（下一张队首接力——
+          # 平台 schedule 缺席帧闭合；非阻断面）。
+          gh_retry_wrap api --method POST \
+            "repos/${REPO_FULL}/actions/workflows/board-sync.yml/dispatches" \
+            -F ref=main >/dev/null \
+            || echo "queue-guard: tick 兜底 dispatch 未达（留痕不阻断）"
+          # 全清收尾：合并后队列空且原卡点单在场 → 注记销账并关单（信号消失
+          # 路径——立单体销账判据「信号消失自动注记销账关单」的执行面）。
+          NEXT_HEAD=$(gh pr list --repo "$REPO_FULL" --state open --limit 50 --json number --jq 'sort_by(.number) | .[0].number // ""')
+          if [ -n "${EXISTING_NUM:-}" ] && [ -z "$NEXT_HEAD" ]; then
+            gh issue comment "$EXISTING_NUM" --repo "$REPO_FULL" \
+              --body "✓ 自愈链销账：队列已全清（末张 PR #${HEAD_NUM} squash 合并·MERGE_TOKEN，live 合并成功实证）——403 信号消失，本单自动注记销账关闭（检测器下一轮零信号幂等面）。"
+            gh issue close "$EXISTING_NUM" --repo "$REPO_FULL"
+            echo "queue-guard: ✓ 自愈单 #${EXISTING_NUM} 销账注记+关单（信号消失路径）"
+          fi
+          BASHEOF
+          ) || SELFHEAL_MERGE_NOTE="queue-guard: 合并尝试红腿留痕（exit $?）"
+          echo "${SELFHEAL_MERGE_NOTE}"
+          echo "活体保全声明：检测面零 PR 状态变更，涉事 PR 保持 OPEN 作 403 故障现场（VAL-P9-LIVE）；合并动作唯销账腿=队首最小号+MERGE_TOKEN 在位帧。"

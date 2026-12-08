@@ -1,0 +1,2 @@
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+VERIFY EXIT: 0

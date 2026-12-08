@@ -1,0 +1,4 @@
+[1;32mAll checks passed![0m
+EXIT: 0
+334 files already formatted
+FORMAT EXIT: 0

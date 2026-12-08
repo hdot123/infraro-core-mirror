@@ -1,0 +1,63 @@
+{
+  "module": "M-SPEC",
+  "paths": [
+    "docs/specs/",
+    "tests/test_core_delivery_import_contract.py",
+    "tests/test_modules_toml_contract.py",
+    "scripts/check_module_wall.py",
+    "scripts/hardening_baseline.py",
+    "scripts/module_resolution.py",
+    "docs/architecture.md"
+  ],
+  "file_count": 9,
+  "files": [
+    {
+      "path": "docs/architecture.md",
+      "sha256": "0bfff4825d2bb7dabe2b1c8c71964b21b415d984fad26d1721369935f1c90c81"
+    },
+    {
+      "path": "docs/specs/key-registry.toml",
+      "sha256": "197fabcaea908d3ff6befa8859c7c25c7fa3a1d69b7ceef1ea4449097f8fba21"
+    },
+    {
+      "path": "docs/specs/module-capabilities.toml",
+      "sha256": "9a90a76f6a22b826c52bd57b8806c80ac24e29f71dd6ab59b67238bea4a35208"
+    },
+    {
+      "path": "docs/specs/modules.toml",
+      "sha256": "641fbe5458af4d9ff81cd37f33f36fec068cffb3e4c01a11c3a6fff3c733b6e4"
+    },
+    {
+      "path": "scripts/check_module_wall.py",
+      "sha256": "a12ed639b53221f20bb39f36a08cece1d2276bab69e50d71a0f6def3aca41fec"
+    },
+    {
+      "path": "scripts/hardening_baseline.py",
+      "sha256": "a26dab69d731be1020f43d99c2ff2705effc5fc5872577fb4d55544e0621890d"
+    },
+    {
+      "path": "scripts/module_resolution.py",
+      "sha256": "dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e"
+    },
+    {
+      "path": "tests/test_core_delivery_import_contract.py",
+      "sha256": "70129a2158f56e025f943b4ddd4b10cd55e75124ff209ac5983fbb865aea842c"
+    },
+    {
+      "path": "tests/test_modules_toml_contract.py",
+      "sha256": "95fc60f2d49c7fcd57257abb80590bf4734484fe9f6150d7cda478f6b221f8d4"
+    }
+  ],
+  "sha256_of_files_payload": "512de80a9f9689b826e338532f4dc820a02e2125b31ae7b201c6d989b879d0dd",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 2,
+    "test_modules": [],
+    "helpers": [
+      "test_core_delivery_import_contract.py",
+      "test_modules_toml_contract.py"
+    ],
+    "fixtures": []
+  }
+}

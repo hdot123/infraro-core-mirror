@@ -1,0 +1,111 @@
+{
+  "Response": {
+    "Qualifier": "$LATEST",
+    "Description": "helloworld 空白模板函数",
+    "Timeout": 300,
+    "InitTimeout": 65,
+    "MemorySize": 256,
+    "Runtime": "Nodejs18.15",
+    "VpcConfig": {
+      "VpcId": "",
+      "SubnetId": ""
+    },
+    "Environment": {
+      "Variables": [
+        {
+          "Key": "COS_BUCKET",
+          "Value": "webhook-events-1253677650"
+        },
+        {
+          "Key": "COS_REGION",
+          "Value": "ap-tokyo"
+        },
+        {
+          "Key": "WINDOW_HOURS",
+          "Value": "24"
+        }
+      ]
+    },
+    "Handler": "index.main_handler",
+    "UseGpu": "FALSE",
+    "Role": "SCF_TopologyRole",
+    "CodeSize": 0,
+    "FunctionVersion": "$LATEST",
+    "FunctionName": "webhook-topology",
+    "Namespace": "default",
+    "InstallDependency": "FALSE",
+    "Status": "Active",
+    "AvailableStatus": "Available",
+    "StatusDesc": "",
+    "FunctionId": "lam-n8eeumsu",
+    "L5Enable": "FALSE",
+    "DnsCache": "FALSE",
+    "EipConfig": {
+      "EipFixed": "FALSE",
+      "Eips": []
+    },
+    "ModTime": "2026-10-24 20:13:38",
+    "AddTime": "2026-10-24 20:08:52",
+    "Layers": [],
+    "DeadLetterConfig": {
+      "Type": "",
+      "Name": "",
+      "FilterType": ""
+    },
+    "OnsEnable": "FALSE",
+    "NodeType": "CPU",
+    "NodeSpec": "",
+    "SFType": null,
+    "PublicNetConfig": {
+      "PublicNetStatus": "ENABLE",
+      "EipConfig": {
+        "EipStatus": "DISABLE",
+        "EipAddress": []
+      }
+    },
+    "DeployMode": "code",
+    "ProtocolType": "",
+    "ApmConfig": null,
+    "OverClockConfig": {
+      "TimeOut": 0
+    },
+    "DiskSize": 512,
+    "CpuSize": 0.2,
+    "Triggers": [],
+    "ResourceId": "scf-jp-n8eeumsu",
+    "ClsLogsetId": "e1d44398-889a-4582-ab70-603413fe7f5d",
+    "ClsTopicId": "8a8a2715-837d-44b9-844e-f7f952a38f0d",
+    "LogFormat": "default",
+    "CodeInfo": "",
+    "CodeResult": "success",
+    "CodeError": "",
+    "ErrNo": 0,
+    "Tags": [],
+    "AccessInfo": {
+      "Host": "",
+      "Vip": ""
+    },
+    "Type": "Event",
+    "CfsConfig": {
+      "CfsInsList": []
+    },
+    "CosFsConfig": {
+      "CosFsInsList": []
+    },
+    "GooseFsConfigs": [],
+    "StatusReasons": [],
+    "AsyncRunEnable": "FALSE",
+    "TraceEnable": "FALSE",
+    "LogType": "stream",
+    "IgnoreSysLog": false,
+    "ProtocolParams": null,
+    "ImageConfig": null,
+    "InstanceConcurrencyConfig": null,
+    "IntranetConfig": {
+      "IpFixed": "DISABLE"
+    },
+    "Plugins": [],
+    "ClusterName": "ap-tokyo-cube-1",
+    "RequestId": "639dc700-2eea-40b3-83d6-9b7e6068b79e"
+  }
+}

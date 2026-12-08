@@ -1,0 +1,542 @@
+[
+    {
+        "id": "linear-to-droid",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh",
+        "command-working-directory": "/Users/busiji",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "action"
+            },
+            {
+                "source": "payload",
+                "name": "type"
+            },
+            {
+                "source": "payload",
+                "name": "data.identifier"
+            },
+            {
+                "source": "payload",
+                "name": "data.id"
+            },
+            {
+                "source": "payload",
+                "name": "data.team.key"
+            },
+            {
+                "source": "payload",
+                "name": "data.title"
+            },
+            {
+                "source": "payload",
+                "name": "data.description"
+            }
+        ],
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "action",
+                "envname": "LINEAR_ACTION"
+            },
+            {
+                "source": "payload",
+                "name": "type",
+                "envname": "LINEAR_TYPE"
+            },
+            {
+                "source": "payload",
+                "name": "data.identifier",
+                "envname": "LINEAR_ISSUE_REF"
+            },
+            {
+                "source": "payload",
+                "name": "data.id",
+                "envname": "LINEAR_ISSUE_UUID"
+            },
+            {
+                "source": "payload",
+                "name": "data.team.key",
+                "envname": "LINEAR_TEAM_KEY"
+            },
+            {
+                "source": "payload",
+                "name": "data.title",
+                "envname": "LINEAR_TITLE"
+            },
+            {
+                "source": "payload",
+                "name": "data.description",
+                "envname": "LINEAR_DESCRIPTION"
+            },
+            {
+                "source": "payload",
+                "name": "data.sessionId",
+                "envname": "RESUME_SESSION_ID"
+            },
+            {
+                "source": "header",
+                "name": "X-Linear-Signature",
+                "envname": "LINEAR_SIGNATURE"
+            },
+            {
+                "source": "header",
+                "name": "X-Webhook-Token",
+                "envname": "WEBHOOK_TOKEN"
+            },
+            {
+                "source": "header",
+                "name": "X-ECHO-DROID",
+                "envname": "ECHO_DROID"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "JAF9OUFEOVe9iPRl8ET-QTkjVS27O6RN5BipJou51Rc",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-Webhook-Token"
+                        }
+                    }
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"issueRef\":\"{{ getenv \"LINEAR_ISSUE_REF\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "wiki-refresh",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/wiki-refresh.sh",
+        "command-working-directory": "/Users/[USER]/memory",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "project.git_http_url"
+            },
+            {
+                "source": "payload",
+                "name": "repository.full_name"
+            },
+            {
+                "source": "payload",
+                "name": "ref"
+            },
+            {
+                "source": "payload",
+                "name": "after"
+            }
+        ],
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "ref",
+                "envname": "GIT_BRANCH"
+            },
+            {
+                "source": "payload",
+                "name": "after",
+                "envname": "GIT_COMMIT_SHA"
+            },
+            {
+                "source": "header",
+                "name": "X-Gitlab-Token",
+                "envname": "GITLAB_TOKEN_VERIFY"
+            },
+            {
+                "source": "header",
+                "name": "X-GitHub-Event",
+                "envname": "GITHUB_EVENT"
+            },
+            {
+                "source": "payload",
+                "name": "repository.full_name",
+                "envname": "GITHUB_REPO_FULLNAME"
+            },
+            {
+                "source": "header",
+                "name": "X-Wiki-Token",
+                "envname": "WIKI_TOKEN_VERIFY"
+            }
+        ],
+        "trigger-rule": {
+            "or": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "WikiRefresh2026",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-Gitlab-Token"
+                        }
+                    }
+                },
+                {
+                    "and": [
+                        {
+                            "match": {
+                                "type": "value",
+                                "value": "push",
+                                "parameter": {
+                                    "source": "header",
+                                    "name": "X-GitHub-Event"
+                                }
+                            }
+                        },
+                        {
+                            "match": {
+                                "type": "value",
+                                "value": "c52e6c3904e692b7829672d0931f64b7cb31a6533f4801af",
+                                "parameter": {
+                                    "source": "header",
+                                    "name": "X-Wiki-Token"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"branch\":\"{{ getenv \\\"GIT_BRANCH\\\" }}\",\"commit\":\"{{ getenv \\\"GIT_COMMIT_SHA\\\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "ci-failed",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/ci-failed.sh",
+        "command-working-directory": "/Users/[USER]/memory",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "pipeline_id"
+            },
+            {
+                "source": "payload",
+                "name": "project"
+            },
+            {
+                "source": "payload",
+                "name": "branch"
+            },
+            {
+                "source": "payload",
+                "name": "sha"
+            },
+            {
+                "source": "payload",
+                "name": "commit_message"
+            }
+        ],
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "pipeline_id",
+                "envname": "CI_PIPELINE_ID"
+            },
+            {
+                "source": "payload",
+                "name": "project",
+                "envname": "CI_PROJECT"
+            },
+            {
+                "source": "payload",
+                "name": "branch",
+                "envname": "CI_BRANCH"
+            },
+            {
+                "source": "payload",
+                "name": "sha",
+                "envname": "CI_SHA"
+            },
+            {
+                "source": "payload",
+                "name": "commit_message",
+                "envname": "CI_COMMIT_MESSAGE"
+            },
+            {
+                "source": "header",
+                "name": "X-CI-Secret",
+                "envname": "CI_SECRET"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "CIFailed2026",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-CI-Secret"
+                        }
+                    }
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"pipeline_id\":\"{{ getenv \\\"CI_PIPELINE_ID\\\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "factory-errors",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/factory-errors.sh",
+        "command-working-directory": "/Users/busiji",
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "count",
+                "envname": "FACTORY_ERROR_COUNT"
+            },
+            {
+                "source": "payload",
+                "name": "errors",
+                "envname": "FACTORY_ERRORS"
+            },
+            {
+                "source": "header",
+                "name": "X-Error-Token",
+                "envname": "ERROR_TOKEN"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "FactoryError2026",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-Error-Token"
+                        }
+                    }
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"error_count\":\"{{ getenv \\\"FACTORY_ERROR_COUNT\\\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "posthog-error",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/trigger-error-droid.sh",
+        "command-working-directory": "/Users/[USER]/memory",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "error_type"
+            },
+            {
+                "source": "payload",
+                "name": "method"
+            },
+            {
+                "source": "payload",
+                "name": "failed_event"
+            },
+            {
+                "source": "payload",
+                "name": "count"
+            },
+            {
+                "source": "payload",
+                "name": "last_seen"
+            }
+        ],
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "error_type",
+                "envname": "POSTHOG_ERROR_TYPE"
+            },
+            {
+                "source": "payload",
+                "name": "method",
+                "envname": "POSTHOG_METHOD"
+            },
+            {
+                "source": "payload",
+                "name": "failed_event",
+                "envname": "POSTHOG_FAILED_EVENT"
+            },
+            {
+                "source": "payload",
+                "name": "count",
+                "envname": "POSTHOG_ERROR_COUNT"
+            },
+            {
+                "source": "payload",
+                "name": "last_seen",
+                "envname": "POSTHOG_LAST_SEEN"
+            },
+            {
+                "source": "payload",
+                "name": "trigger_type",
+                "envname": "POSTHOG_TRIGGER_TYPE"
+            },
+            {
+                "source": "header",
+                "name": "X-Posthog-Token",
+                "envname": "POSTHOG_TOKEN"
+            },
+            {
+                "source": "header",
+                "name": "X-ECHO-DROID",
+                "envname": "ECHO_DROID"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "4a2c58325a7e81dd895ed69a4a7759b7891b954170712385",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-Posthog-Token"
+                        }
+                    }
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"error_type\":\"{{ getenv \\\"POSTHOG_ERROR_TYPE\\\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "ci-complete",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/trigger-ci-droid.sh",
+        "command-working-directory": "/Users/[USER]/memory",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "pr_number"
+            },
+            {
+                "source": "payload",
+                "name": "branch"
+            },
+            {
+                "source": "payload",
+                "name": "sha"
+            },
+            {
+                "source": "payload",
+                "name": "status"
+            },
+            {
+                "source": "payload",
+                "name": "repo"
+            }
+        ],
+        "pass-environment-to-command": [
+            {
+                "source": "payload",
+                "name": "pr_number",
+                "envname": "CI_PR_NUMBER"
+            },
+            {
+                "source": "payload",
+                "name": "branch",
+                "envname": "CI_BRANCH"
+            },
+            {
+                "source": "payload",
+                "name": "sha",
+                "envname": "CI_SHA"
+            },
+            {
+                "source": "payload",
+                "name": "status",
+                "envname": "CI_STATUS"
+            },
+            {
+                "source": "payload",
+                "name": "repo",
+                "envname": "CI_REPO"
+            },
+            {
+                "source": "header",
+                "name": "X-ECHO-DROID",
+                "envname": "ECHO_DROID"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "CIComplete2026",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-CI-Token"
+                        }
+                    }
+                }
+            ]
+        },
+        "response-message": "{\"status\":\"accepted\",\"pr_number\":\"{{ getenv \\\"CI_PR_NUMBER\\\" }}\"}",
+        "response-headers": [
+            {
+                "name": "Content-Type",
+                "value": "application/json"
+            }
+        ]
+    },
+    {
+        "id": "release-broadcast",
+        "execute-command": "/Users/[USER]/.factory/webhook/scripts/trigger-release.sh",
+        "command-working-directory": "/Users/[USER]/.factory/webhook/scripts",
+        "response-message": "release broadcast accepted",
+        "pass-arguments-to-command": [
+            {
+                "source": "payload",
+                "name": "tag"
+            },
+            {
+                "source": "payload",
+                "name": "release_url"
+            },
+            {
+                "source": "payload",
+                "name": "repo"
+            }
+        ],
+        "trigger-rule": {
+            "and": [
+                {
+                    "match": {
+                        "type": "value",
+                        "value": "dabada7d85a9069e224de8f544cbec501c073b1ddc1e6c3a43711aa37dc3e4f4",
+                        "parameter": {
+                            "source": "header",
+                            "name": "X-Release-Token"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+]

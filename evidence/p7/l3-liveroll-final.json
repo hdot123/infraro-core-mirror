@@ -1,0 +1,16 @@
+{
+  "urlopen_refused_face": {
+    "line": "QG_RESULT={\"outcome\":\"NOT_READY\",\"reason\":\"api_error:check-runs HTTP 404: {\r\n  \"message\": \"Not Found\",\r\n  \"documentation_url\": \"https://docs.github.com/rest\",\r\n  \"status\": \"404\"\r\n}\"}",
+    "hits": [],
+    "is_infra": false
+  },
+  "http_401_live": {
+    "is_infra": false
+  },
+  "http_422_live": {
+    "is_infra": false
+  },
+  "http_502_face": {
+    "is_infra": true
+  }
+}

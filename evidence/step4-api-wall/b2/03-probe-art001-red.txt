@@ -1,0 +1,3 @@
+exit=1
+RED unregistered-artifact-pattern: .github/workflows/qa.yml: artifact name/pattern 'wall-probe-unregistered-artifact' not registered in artifacts of M-TIERS; artifact naming is a cross-module contract (producer upload name ↔ consumer download pattern) — register the pattern with op/path/consumers first
+RED

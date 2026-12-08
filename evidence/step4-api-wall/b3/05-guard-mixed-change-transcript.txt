@@ -1,0 +1,32 @@
+# VAL-GUARD-001 混合变更守卫三态 CLI transcript（真树 --changes 口径）
+
+## 态1：无声明混合变更 → 红
+```
+$ printf "M\tdocs/specs/modules.toml\nM\tsrc/infra_core/autofix_demo.py\n" > /tmp/b3-changes-nodecl.txt
+$ python3 scripts/check_module_wall.py --changes /tmp/b3-changes-nodecl.txt
+mode=changes root=/Users/[USER]/infraro-core files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/modules.toml: changeset mixes registry/guard faces (docs/specs/modules.toml) with functional faces (src/infra_core/autofix_demo.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+mixed-no-decl exit=1
+```
+
+## 态2：带声明混合变更 → 过且留痕（NOTE 声明行）
+```
+$ printf "# wall-registry-change: true\nM\tdocs/specs/modules.toml\nM\tsrc/infra_core/autofix_demo.py\n" > /tmp/b3-changes-decl.txt
+$ python3 scripts/check_module_wall.py --changes /tmp/b3-changes-decl.txt
+mode=changes root=/Users/[USER]/infraro-core files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+mixed-decl exit=0
+```
+## 态3：纯功能面变更 → 不受影响（零判词）
+```
+$ printf "M\tsrc/infra_core/autofix_demo.py\n" > /tmp/b3-changes-pure.txt
+$ python3 scripts/check_module_wall.py --changes /tmp/b3-changes-pure.txt
+mode=changes root=/Users/[USER]/infraro-core files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=0
+clean
+pure exit=0
+```
+登记面同款（纯登记变更零判词）：pytest 判例 test_pure_registry_change_unaffected（tmp 探针树）；check_fix_has_test 计登记面判例 test_check_fix_has_test_in_registry_faces。声明机器判定＝变更集文件内注释行（不看标题/标签，与 check_fix_has_test 同模式）。
+
+> **F4 对抗复核更正（2026-11-23）**：本件三态＝守卫 `--changes` CLI 能力演示；该判词族（mixed-registry-change＋rename 改界）**未接线 CI 自动执法**（guards job 恒跑 `--full-repo`，见 .github/workflows/ci.yml Module wall guard 步）——CI 场景下声明载体（changeset 文件注释行在 PR 流水线的可写面）属 feature 级设计项，待 orchestrator 裁定接线方案或维持 CLI 能力口径收档（F4 adversarial 03 号件 F3 处置）。

@@ -1,0 +1,28 @@
+# ut r2 修复批 mission 套复跑（2026-11-24，ut-r2 修复批终态树全窗口重跑；套件判定面=scripts/tests 行为契约，evidence 文本件后继润色不在判定面）
+# command: python3 -m pytest <services.yaml commands.test_mission 十一件> -q
+# 2026-11-23T16:48:21Z
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=2433274624
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 334 items
+
+tests/test_api_adv_r1_contract.py ........................               [  7%]
+tests/test_module_capabilities_contract.py ............................. [ 15%]
+............                                                             [ 19%]
+tests/test_tree_probe_lock_contract.py ................                  [ 24%]
+tests/test_module_wall_ci_wiring.py .......                              [ 26%]
+tests/test_api_collab_contract.py ...................................... [ 37%]
+.....................                                                    [ 44%]
+tests/test_hardening_baseline_contract.py ............................   [ 52%]
+tests/test_module_wall.py ...........................................    [ 65%]
+tests/test_modules_toml_contract.py ...........................          [ 73%]
+tests/test_api_scrutiny_fix_contract.py ..................               [ 78%]
+tests/test_api_b3_contract.py .......................                    [ 85%]
+tests/test_api_symbol_contract.py ...................................... [ 97%]
+..........                                                               [100%]
+
+======================= 334 passed in 139.23s (0:02:19) ========================
+exit=0

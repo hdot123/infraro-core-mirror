@@ -1,0 +1,42 @@
+# ut r4mech · 失败探针红→修→绿 transcript（_impact_event_carrier 消费方真监听载体）
+# date: 2026-11-24T01:53:58Z · tree@red: 09c3950 (guard 未改) · tree@green: 本批 head
+
+## ① 失败探针（契约先行）：guard 修前树 09c3950 上实跑＝RED
+
+$ python3 -m pytest tests/test_api_scrutiny_fix_contract.py::test_impact_event_carrier_is_real_consumer_side_listener -q
+collected 1 item
+
+=================================== FAILURES ===================================
+___________ test_impact_event_carrier_is_real_consumer_side_listener ___________
+tests/test_api_scrutiny_fix_contract.py:342: in test_impact_event_carrier_is_real_consumer_side_listener
+    assert cap["path"] != ".github/workflows/droid-task.yml", (
+E   AssertionError: 载体不得是生产侧 dispatcher 文件: {'kind': 'event', 'name': 'Droid Task Executor', 'path': '.github/workflows/droid-task.yml', 'face': 'events_consumed (workflow_run/repository_dispatch producer)'}
+E   assert '.github/workflows/droid-task.yml' != '.github/workflows/droid-task.yml'
+=========================== short test summary info ============================
+FAILED tests/test_api_scrutiny_fix_contract.py::test_impact_event_carrier_is_real_consumer_side_listener
+============================== 1 failed in 0.91s ==============================
+
+## ② 守卫 CLI 复现（同树 09c3950，--impact M-CAP event 边）
+$ python3 scripts/check_module_wall.py --impact M-CAP
+{"mode": "impact", "target": "M-CAP", "consumers": [{"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Droid Task Executor", "path": ".github/workflows/droid-task.yml", ...}]}]}  ← path＝droid-task.yml＝生产侧 dispatcher（缺陷本体）
+
+$ python3 scripts/check_module_wall.py --impact M-TIERS
+{"consumers": [M-DAR event CI path=.github/workflows/ci.yml, M-HEAL CI ci.yml, M-MERGE Runner Image Pin Sentinel ci.yml, M-PUB CI ci.yml, M-QG QA ci.yml]}  ← 五 producer 载体恒 ci.yml（首条在册 workflow 启发式）
+
+## ③ 修后（本批）：GREEN
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=3587890531
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 1 item
+
+tests/test_api_scrutiny_fix_contract.py .                                [100%]
+
+============================== 1 passed in 13.37s ==============================
+$ python3 scripts/check_module_wall.py --impact M-CAP
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-CAP", "consumers": [{"module": "M-EVO", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/inflight_cap.py", "face": "module-level api"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Droid Task Executor", "path": ".github/workflows/exception-catcher.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+
+$ python3 scripts/check_module_wall.py --impact M-TIERS
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-TIERS", "consumers": [{"module": "M-DAR", "capabilities": [{"kind": "event", "name": "CI", "path": "", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-HEAL", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/droid-review-watchdog.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "QA", "path": ".github/workflows/auto-merge.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "Runner Image Pin Sentinel", "path": ".github/workflows/exception-catcher.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-PUB", "capabilities": [{"kind": "event", "name": "CI", "path": "", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}, {"module": "M-QG", "capabilities": [{"kind": "event", "name": "CI", "path": ".github/workflows/quality-gate.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}, {"kind": "event", "name": "QA", "path": ".github/workflows/quality-gate.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}

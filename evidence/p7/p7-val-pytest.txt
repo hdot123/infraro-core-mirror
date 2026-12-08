@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=1593927973
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 177 items
+
+tests/test_frontdoor_parse.py .......................................... [ 23%]
+..................                                                       [ 33%]
+tests/test_board_sync_workflow.py ...................................... [ 55%]
+........................................................................ [ 96%]
+.......                                                                  [100%]
+
+============================= 177 passed in 8.00s ==============================

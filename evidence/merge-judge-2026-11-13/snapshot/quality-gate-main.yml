@@ -1,0 +1,243 @@
+# Quality Gate — single-shot aggregate check (governance mission M1, VAL-CORE-002)
+#
+# Cutover (FINAL-PLAN §1.2 / §2 QG): CI/QA completed 双触发 + 单次判定。
+# 删除 200×30s 轮询；未齐 = exit 1 + 结构化 NOT_READY（禁 skipped / 假 success）。
+#
+# 过渡双持（#451 鸡生蛋）：
+#   workflow_run 永远读 default-branch YAML；cutover 进 main 前 main 仍是旧 QG，
+#   仅 workflow_run → 本 PR 上 quality-gate 结构 MISSING（ruleset 永 BLOCKED）。
+#   故双持 pull_request（必要 types）——pull_request 用 PR-head YAML，保证本 PR
+#   产出同名 check（可为 NOT_READY/failure，禁 skip 假绿）。合入后 workflow_run
+#   路径生效；pull_request 可作同 SHA 早触发，二者均单次判定、无长轮询。
+#
+# Aggregation surface (one API snapshot of check-runs on head SHA):
+#   - ci-ok
+#   - substrate-gate-suite
+#   - qa-ok          (pull_request upstream only — QA has no push trigger)
+#   - droid-review is NOT in this surface (独立 required；下游听本 workflow success)
+#
+# Three exits (scripts/quality_gate_judge.py → QG_RESULT=...):
+#   NOT_READY — peer missing/in-flight → exit 1（ruleset 非绿；可重试，≠质量红）
+#   FAILURE   — peer completed red     → exit 1
+#   SUCCESS   — all expected green     → exit 0 → 触发 ③ Droid（workflow_run）
+#
+# workflow_run 语境下 Actions 原生 check 挂 default-branch tip；本 job 另用
+# Checks API POST 同名 `quality-gate` 到 upstream head SHA（ruleset /
+# auto-merge REST 读者认 head；勿 PATCH Actions 自建实例 → 403）。
+# pull_request 语境下原生 job check 已挂 PR head，跳过 API 写、由 job 出口承载。
+# 禁止回落 head_branch=main 作 concurrency 键。
+name: Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  workflow_run:
+    workflows:
+      - CI
+      - QA
+    types:
+      - completed
+
+permissions:
+  contents: read
+  checks: write   # 把 quality-gate 结论贴到 PR/push head SHA
+  pull-requests: read  # commits/{sha}/pulls 稳定解析 PR 号
+
+concurrency:
+  # 组键必须含 PR 号；解析失败时用 run_id 独桶（禁回落 head_branch/main，防跨 PR 互砍）。
+  group: quality-gate-pr-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || format('run-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  # S10 自动解锁：wr-QG success → 复查同 PR tip 的 NOT_READY 语义失败并 rerun。
+  # 选靶判别/护栏/attempt 上限单源在 scripts/quality_gate_unlock_rerun.sh；
+  # pull_request 早拍腿零改动（fail-closed 原样）；真 FAILURE 永不自动 rerun。
+  # needs 编排在 judge 腿之后：rerun attempt 会重新入同 PR concurrency 组
+  # （cancel-in-progress），先让 judge 腿跑完可避免把自己所在 wr run 互砍；
+  # 残余竞窗自愈——attempt 自身完成会再发 wr 事件驱动 kick 链。
+  unlock-rerun:
+    name: unlock-rerun
+    needs: [quality-gate]
+    # 触发语义：本 workflow 的 wr 触发面只有 [CI,QA]，github.event.workflow_run.*
+    # 永远描述该上游 —— 引用 `name == 'Quality Gate'` 或上游 conclusion 都是对
+    # 听不到的事件判空（前者永假，曾致本 job 死路）。
+    # judge 腿成功由 needs:[quality-gate] 编码；if 只保留语境子句。
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    # 2026-10-26 hosted 退役：薄 kick 腿亦回迁 pve（薄腿亦计 hosted 墙钟分钟）。
+    runs-on: [pve-linux]
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Rerun NOT_READY quality-gate failure for this PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UNLOCK_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          UNLOCK_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          MAX_QG_RERUN_ATTEMPTS: ${{ vars.MAX_QG_RERUN_ATTEMPTS || '3' }}
+        run: |
+          set -euo pipefail
+          bash scripts/quality_gate_unlock_rerun.sh
+
+  quality-gate:
+    name: quality-gate
+    # pull_request：同仓 head 真跑（fork 拒）。
+    # workflow_run：只消费同仓 CI/QA；schedule/dispatch 的 QA 夜间腿不进 PR 聚合面；
+    # 上游 cancelled 不判（由后继 completed 再敲门）。
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion != 'cancelled' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'pull_request' ||
+        github.event.workflow_run.event == 'push'))
+    # 单次 API 判定（无长等）；2026-10-26 hosted 退役后仍不排 hosted——
+    # 判定面回迁 pve（薄腿亦计 hosted 墙钟分钟），pve 留真干活语义随退役裁定作废。
+    runs-on: [pve-linux]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        # pull_request：merge ref（judge 面不执行工作树脚本——P8-M6 main 同源
+        # 供给；checkout 保留为步内工具面）。
+        # workflow_run：default-branch tip（合入后脚本；cutover 前此路径仍跑 main 旧 YAML）。
+
+      - name: Resolve PR + head SHA and single-shot judge
+        id: judge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          UPSTREAM_EVENT: ${{ github.event_name == 'pull_request' && 'pull_request' || github.event.workflow_run.event }}
+          PR_NUMBER_HINT: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          TRIGGER_WORKFLOW: ${{ github.event_name == 'pull_request' && 'pull_request' || github.event.workflow_run.name }}
+          TRIGGER_CONCLUSION: ${{ github.event_name == 'pull_request' && 'n/a' || github.event.workflow_run.conclusion }}
+          TRIGGER_RUN_ID: ${{ github.event_name == 'pull_request' && github.run_id || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+
+          echo "Quality-gate single-shot for head=$HEAD_SHA upstream_event=$UPSTREAM_EVENT event_name=$EVENT_NAME"
+          echo "Triggered by $TRIGGER_WORKFLOW conclusion=$TRIGGER_CONCLUSION run=$TRIGGER_RUN_ID"
+
+          # P8-M6（judge 反自判）：pull_request 语境 checkout 的是 merge ref
+          # （含本 PR 的 judge 脚本改动）——直接跑工作树 judge 等于让被审 PR
+          # 自判（改 judge 即假绿窗口，该 check 还会进 board-sync 直合依据）。
+          # 修法=PR 语境强制 main 同源供给（contents API 单文件拉取，与
+          # board-sync「默认分支单文件拉脚本」同款防篡改形态）；workflow_run
+          # 语境 checkout 已是 default-branch tip，工作树即 main 同源，跳过
+          # 拉取零行为差。供给损坏红腿 fail-closed（不静默回落工作树——
+          # 回落即重建自判面）。
+          JUDGE_PY="/tmp/quality_gate_judge_main.py"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # ref 面=仓库默认分支（事件负载），禁 GITHUB_REF_NAME——pull_request
+            # 语境它是 merge ref（573/merge，活体 run 42408650241 404 实证），
+            # 恰是本步要避开的被审面。端点全限定（repos/$REPOSITORY/...）。
+            gh api -H "Accept: application/vnd.github.raw" \
+              "repos/${REPOSITORY}/contents/scripts/quality_gate_judge.py?ref=${DEFAULT_BRANCH}" \
+              > "$JUDGE_PY" || { echo "::error::judge 脚本 main 拉取失败，fail-closed"; exit 1; }
+            python3 -c "import ast; ast.parse(open(\"$JUDGE_PY\", encoding=\"utf-8\").read())" \
+              || { echo "::error::judge 脚本供给损坏（语法面），fail-closed"; exit 1; }
+            echo "judge 供给=main 同源（P8-M6 反自判，PR 语境防工作树自判）"
+          else
+            cp scripts/quality_gate_judge.py "$JUDGE_PY"
+            echo "judge 供给=工作树（workflow_run 语境 checkout=default-branch tip，天然 main 同源）"
+          fi
+
+          # 禁回落 main：concurrency 已用 PR|run_id；此处再强制 PR 面必须解析到数字号。
+          set +e
+          JUDGE_OUT=$(python3 "$JUDGE_PY" \
+            --repository "$REPOSITORY" \
+            --head-sha "$HEAD_SHA" \
+            --upstream-event "$UPSTREAM_EVENT" \
+            --pr-number-hint "${PR_NUMBER_HINT:-}" \
+            --resolve-pr \
+            --token "$GH_TOKEN" 2>&1)
+          JUDGE_RC=$?
+          set -e
+          echo "$JUDGE_OUT"
+
+          RESULT_LINE=$(echo "$JUDGE_OUT" | grep -E '^QG_RESULT=' | tail -n1 || true)
+          if [ -z "$RESULT_LINE" ]; then
+            RESULT_LINE='QG_RESULT={"outcome":"FAILURE","reason":"missing_qg_result_line"}'
+            JUDGE_RC=1
+          fi
+          RESULT_JSON="${RESULT_LINE#QG_RESULT=}"
+          OUTCOME=$(printf '%s' "$RESULT_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("outcome","FAILURE"))')
+          PR_NUMBER=$(printf '%s' "$RESULT_JSON" | python3 -c 'import json,sys; v=json.load(sys.stdin).get("pr_number"); print(v if v is not None else "")')
+
+          {
+            echo "outcome=$OUTCOME"
+            echo "pr_number=$PR_NUMBER"
+            echo "head_sha=$HEAD_SHA"
+            echo "result_json=$RESULT_JSON"
+          } >> "$GITHUB_OUTPUT"
+
+          # 把 quality-gate 结论贴到 upstream head（ruleset / REST 三门读者）。
+          # NOT_READY 与 FAILURE 均为 conclusion=failure（禁 skipped）；文案区分。
+          # pull_request：原生 job check 已挂 PR head。Actions 自建 check-run 不可再
+          # 经 REST PATCH（2025-02 弃用 → HTTP 403）；跳过 API 写，由 job 出口承载。
+          # workflow_run：原生 check 挂 default-branch tip，须 POST 同名到 upstream head
+          # （勿 PATCH 既有 Actions 实例；同名多实例由读者取最新 id）。
+          case "$OUTCOME" in
+            SUCCESS) CHECK_CONCLUSION=success; TITLE="quality-gate SUCCESS" ;;
+            NOT_READY) CHECK_CONCLUSION=failure; TITLE="quality-gate NOT_READY" ;;
+            *) CHECK_CONCLUSION=failure; TITLE="quality-gate FAILURE" ;;
+          esac
+          SUMMARY=$(printf '%s' "$RESULT_JSON" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin),indent=2))')
+          DETAILS_URL="https://github.com/${REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "pull_request: native quality-gate job check on head; skip Checks API write (${OUTCOME})"
+          else
+            PAYLOAD=$(jq -n \
+              --arg name "quality-gate" \
+              --arg sha "$HEAD_SHA" \
+              --arg conclusion "$CHECK_CONCLUSION" \
+              --arg url "$DETAILS_URL" \
+              --arg title "$TITLE" \
+              --arg summary "$SUMMARY" \
+              '{
+                name: $name,
+                head_sha: $sha,
+                status: "completed",
+                conclusion: $conclusion,
+                details_url: $url,
+                output: {title: $title, summary: $summary}
+              }')
+            echo "$PAYLOAD" | gh api --method POST \
+              "repos/${REPOSITORY}/check-runs" --input -
+            echo "Created quality-gate (${CHECK_CONCLUSION}, ${OUTCOME}) on ${HEAD_SHA}"
+          fi
+
+          # 结构化落盘，供哨兵 / 人工识别 NOT_READY ≠ 质量红。
+          {
+            echo "$RESULT_LINE"
+            echo "### quality-gate ${OUTCOME}"
+            echo '```json'
+            echo "$SUMMARY"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$JUDGE_RC"

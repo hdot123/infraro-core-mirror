@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=1474564770
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 310 items
+
+tests/test_module_wall_ci_wiring.py .......                              [  2%]
+tests/test_api_symbol_contract.py ...................................... [ 14%]
+..........                                                               [ 17%]
+tests/test_module_wall.py ...........................................    [ 31%]
+tests/test_tree_probe_lock_contract.py ................                  [ 36%]
+tests/test_api_collab_contract.py ...................................... [ 49%]
+.....................                                                    [ 55%]
+tests/test_api_scrutiny_fix_contract.py ..................               [ 61%]
+tests/test_module_capabilities_contract.py ............................. [ 70%]
+............                                                             [ 74%]
+tests/test_modules_toml_contract.py ...........................          [ 83%]
+tests/test_hardening_baseline_contract.py ............................   [ 92%]
+tests/test_api_b3_contract.py .......................                    [100%]
+
+======================== 310 passed in 81.94s (0:01:21) ========================

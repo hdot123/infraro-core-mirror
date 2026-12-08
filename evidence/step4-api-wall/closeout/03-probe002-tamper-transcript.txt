@@ -1,0 +1,94 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+rootdir: /private/tmp/f5-probes-wt2
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+collected 7 items
+
+tests/test_module_wall_ci_wiring.py F......                              [100%]
+
+=================================== FAILURES ===================================
+___________________ test_wall_guard_step_wired_exactly_once ____________________
+tests/test_module_wall_ci_wiring.py:75: in test_wall_guard_step_wired_exactly_once
+    assert run == WALL_GUARD_INVOCATION, f"调用形态漂移：{run!r}"
+E   AssertionError: 调用形态漂移：'python scripts/check_module_wall.py --full-repo || true'
+E   assert 'python scrip...-repo || true' == 'python scrip...y --full-repo'
+E     
+E     Skipping 36 identical leading characters in diff, use -v to show
+E     - --full-repo
+E     + --full-repo || true
+=========================== short test summary info ============================
+FAILED tests/test_module_wall_ci_wiring.py::test_wall_guard_step_wired_exactly_once
+========================= 1 failed, 6 passed in 0.13s ==========================
+
+# ===== tamper form: step if: always() =====
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+rootdir: /private/tmp/f5-probes-wt2
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+collected 7 items
+
+tests/test_module_wall_ci_wiring.py .F.....                              [100%]
+
+=================================== FAILURES ===================================
+______________________ test_wall_guard_step_unconditional ______________________
+tests/test_module_wall_ci_wiring.py:86: in test_wall_guard_step_unconditional
+    assert "if" not in step, "面墙守卫步不得携带 step 级条件门（skip 软出口）"
+E   AssertionError: 面墙守卫步不得携带 step 级条件门（skip 软出口）
+E   assert 'if' not in {'if': 'always()', 'name': 'Module wall guard', 'run': 'python scripts/check_module_wall.py --full-repo'}
+=========================== short test summary info ============================
+FAILED tests/test_module_wall_ci_wiring.py::test_wall_guard_step_unconditional
+========================= 1 failed, 6 passed in 0.10s ==========================
+
+# ===== tamper form: continue-on-error: true =====
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+rootdir: /private/tmp/f5-probes-wt2
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+collected 7 items
+
+tests/test_module_wall_ci_wiring.py .F..F..                              [100%]
+
+=================================== FAILURES ===================================
+______________________ test_wall_guard_step_unconditional ______________________
+tests/test_module_wall_ci_wiring.py:87: in test_wall_guard_step_unconditional
+    assert not step.get("continue-on-error"), "面墙守卫步不得 continue-on-error"
+E   AssertionError: 面墙守卫步不得 continue-on-error
+E   assert not True
+E    +  where True = <built-in method get of dict object at 0x10932bcc0>('continue-on-error')
+E    +    where <built-in method get of dict object at 0x10932bcc0> = {'continue-on-error': True, 'name': 'Module wall guard', 'run': 'python scripts/check_module_wall.py --full-repo'}.get
+____________________ test_guards_job_free_of_error_masking _____________________
+tests/test_module_wall_ci_wiring.py:113: in test_guards_job_free_of_error_masking
+    assert not step.get("continue-on-error"), (
+E   AssertionError: 守卫位 step「Module wall guard」不得 continue-on-error
+E   assert not True
+E    +  where True = <built-in method get of dict object at 0x10932bcc0>('continue-on-error')
+E    +    where <built-in method get of dict object at 0x10932bcc0> = {'continue-on-error': True, 'name': 'Module wall guard', 'run': 'python scripts/check_module_wall.py --full-repo'}.get
+=========================== short test summary info ============================
+FAILED tests/test_module_wall_ci_wiring.py::test_wall_guard_step_unconditional
+FAILED tests/test_module_wall_ci_wiring.py::test_guards_job_free_of_error_masking
+========================= 2 failed, 5 passed in 0.10s ==========================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+rootdir: /private/tmp/f5-tamper/wt-red
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+collected 7 items
+
+tests/test_module_wall_ci_wiring.py .......                              [100%]
+
+============================== 7 passed in 0.12s ===============================
+
+# ===== 收口前逃逸实证（scrutiny r1 补录：F5 收口 commit 落地前的 ‖| true 形态逃逸，2026-11-23 worktree 复跑）=====
+# F5 取证时点 test_module_wall_ci_wiring.py 仍是子串断言（8147cea:75 `assert WALL_GUARD_INVOCATION in run`），
+# 三篡改形态当时并不红——恰等收口是 F5 批本身（8147cea..ab8ea5a）。上表 4 帧红证均为收口后重放。
+# 以下为在 8147cea worktree 注入 ‖| true 篡改的实跑 transcript（git worktree add --detach /tmp/scrutiny-r1-wt 8147cea；
+# sed 注入 `run: python scripts/check_module_wall.py --full-repo || true`，ci.yml:429）——
+# 7 判例全绿 exit 0＝守卫软化逃逸全部既有判例，与 F5 契约面论证（子串断言对掩蔽后缀假绿）一致：
+# tests/test_module_wall_ci_wiring.py .......                              [100%]
+#
+# ============================== 7 passed in 0.19s ===============================
+# （红证出现于本文件上半部三形态——恰等断言落地后同款篡改即红；上下对照即 VAL-PROBE-002
+#   「exit code 改动→契约测试红」的完整红绿闭环。）

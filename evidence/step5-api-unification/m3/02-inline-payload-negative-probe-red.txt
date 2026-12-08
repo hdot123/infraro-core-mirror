@@ -1,0 +1,7 @@
+# 负向探针（VAL-M3-001 红腿，2026-11-25）：droid-task 同形态载荷注入 ci.yml（M-QG 管辖）
+# import 未登记符号 totally_unregistered_payload_sym → 守卫必红
+# 命令: python3 scripts/check_module_wall.py --full-repo（真树 ci.yml 临时注入探针载荷后）
+exit=1
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=1
+RED unregistered-inline-payload-symbol: .github/workflows/ci.yml: inline python -c payload imports totally_unregistered_payload_sym from infra_core.engine.inflight_cap resolving to src/infra_core/engine/inflight_cap.py owned by M-CAP; workflow payload symbol clauses must be symbol-level registered — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload imports)
+RED

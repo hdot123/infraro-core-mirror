@@ -1,0 +1,72 @@
+=== governance 双向 dry-run transcript（step5 M2 · VAL-M2-002 行为不退化证明）===
+日期: 2026-11-25 00:32:49
+载体 A = src/infra_core/governance.py（python -m infra_core.governance）
+载体 B = actions/governance-check/governance_check.py（直接执行）
+
+--- ① 非 owner 改受保护路径 → 双载体须 exit 1
+  [A src 侧]
+    受保护路径变更：.evolution/config.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.evolution/**
+    exit=1
+  [B action 侧]
+    受保护路径变更：.evolution/config.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.evolution/**
+    exit=1
+
+--- ② 非 owner 改普通文件 → 双载体须 exit 0
+  [A src 侧]
+    ✓ 未触碰受保护路径，放行
+    exit=0
+  [B action 侧]
+    ✓ 未触碰受保护路径，放行
+    exit=0
+
+--- ③ owner 改受保护路径 → 双载体须 exit 0
+  [A src 侧]
+    受保护路径变更：.evolution/config.yml
+    ✓ owner（hdot123）修改受保护路径，放行
+    exit=0
+  [B action 侧]
+    受保护路径变更：.evolution/config.yml
+    ✓ owner（hdot123）修改受保护路径，放行
+    exit=0
+
+--- ④ 空 author fail-closed → 双载体须 exit 1
+  [A src 侧]
+    受保护路径变更：.evolution/config.yml
+    ❌ PR 作者身份未知（fail-closed 拒绝）
+    exit=1
+  [B action 侧]
+    受保护路径变更：.evolution/config.yml
+    ❌ PR 作者身份未知（fail-closed 拒绝）
+    exit=1
+
+--- ⑤ 目录条目本身（.evolution）非 owner → 双载体须 exit 1
+  [A src 侧]
+    受保护路径变更：.evolution
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.evolution/**
+    exit=1
+  [B action 侧]
+    受保护路径变更：.evolution
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.evolution/**
+    exit=1
+
+--- ⑥ 混合变更（普通+受保护）非 owner → 双载体须 exit 1
+  [A src 侧]
+    受保护路径变更：.github/workflows/ci.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.github/workflows/**
+    exit=1
+  [B action 侧]
+    受保护路径变更：.github/workflows/ci.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.github/workflows/**
+    exit=1
+
+=== stdin 面（--files-from -）===
+  [A src 侧]
+    受保护路径变更：.github/workflows/ci.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.github/workflows/**
+    exit=1
+  [B action 侧]
+    受保护路径变更：.github/workflows/ci.yml
+    ❌ 非 owner（someone-else）修改受保护路径，只有 hdot123 可以修改：.github/workflows/**
+    exit=1

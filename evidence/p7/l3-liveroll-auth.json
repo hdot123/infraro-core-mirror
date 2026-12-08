@@ -1,0 +1,15 @@
+{
+  "live_real_auth_fake_sha": {
+    "rc": 1,
+    "qg_line": "QG_RESULT={\"outcome\":\"NOT_READY\",\"reason\":\"api_error:check-runs HTTP 422: {\\\"message\\\":\\\"No commit found for SHA: deadbeefcafebabe000000000000000000000001\\\",\\\"documentation_url\\\":\\\"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference\\\",\\\"status\\\":\\\"422\\\"}\",\"expected\":[\"ci-ok\"",
+    "hits": [],
+    "is_infra": false,
+    "verdict": false
+  },
+  "urerror_face": {
+    "reason_line": "QG_RESULT={\"outcome\":\"NOT_READY\",\"reason\":\"api_error:check-runs HTTP 422: {\"message\":\"No commit found for SHA: deadbeefcafebabe000000000000000000000001\",\"documentation_url\":\"https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference\",\"status\":\"422\"}\"}",
+    "hits": [],
+    "is_infra": false,
+    "verdict": false
+  }
+}

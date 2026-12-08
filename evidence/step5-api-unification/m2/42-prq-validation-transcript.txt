@@ -1,0 +1,76 @@
+prq 退役验证记录（VAL-M2-004 收尾批，2026-11-25）
+分支 step5-m2-prq-retirement @ 堆叠链 504974b
+
+================================================================
+§1 负向探针（退役哨真牙验证，红探针留痕）
+================================================================
+
+探针 A（本体复活）：重建 .github/workflows/pr-queue-controller.yml（空 stub）
+  → tests/test_prq_retirement.py：1 failed（test_workflow_file_absent）其余 9 绿
+  → 恢复删除后 10 passed。红探针 rc=1。
+探针 B（非注释活引用）：临时挂 zz-prq-probe.yml（run: gh workflow run
+  pr-queue-controller.yml）
+  → TestFourNeedleZeroLiveReference：FAILED（['zz-prq-probe.yml:
+  pr-queue-controller.yml']）红探针 rc=1；移除探针件后全绿。
+探针 C（注释行豁免边界）：zz-prq-probe.yml 仅注释行点名 prq 文件名
+  → 域一非注释口径放行，但 yml 载体双牙（TestFourNeedleZeroLiveReference
+  末段全文本扫描）捕获：1 failed rc=1——「先删哨再挂引用」漂白路径不可静默通过。
+探针 D（哨自牙确认）：探针 B/C 复跑均以 rc=1 退出（set +e 捕获，
+  非 tail 管道伪 0）。
+
+================================================================
+§2 正向验证（门禁集＋守卫＋对照表＋lint＋哨族）
+================================================================
+
+（2026-11-25 实测帧，均显式捕获退出码）
+
+1. 里程碑门禁集（services.yaml test 九文件）：
+   pytest ... -x -q --no-cov → 295 passed（99.97s）rc=0
+   （首跑 1 failed＝test_api_b3_contract::test_sysdocs_count_reconciliation
+   模块件数 217→215 未对平——退役双件属 module 计数面，公式补 −2 项后绿）
+
+2. 触及族（分批）：
+   - key-registry＋naming vars＋p8 文件锁＋merge_board＋auto_merge_workflow
+     ＋droid_absence＋gate＋branch_cleanup×2＋dag 合批 → 392 passed 后
+     2 failed（key-registry 消费面对账：triage 注释块 +3 行/watchdog 注释 +1 行
+     位移 secrets 引用锚 10 处）→ key-registry.toml 锚随批前移
+     （pipeline 878/944/983/1032→881/947/986/1035；watchdog 682→683 与
+     GITHUB_TOKEN 六锚 +1）→ 15 passed rc=0
+   - 哨族＋collab＋modules＋capabilities＋b3＋key-registry 合批 → 254 passed rc=0
+   - watchdog 契约＋naming TestRepoVariablesExistence → 37 passed rc=0
+   - 缺席哨＋gate＋cleanup×2＋dag → 148 passed rc=0
+   - 硬化基线契约 → 28 passed rc=0（活锚 --ref 504974b 重算后）
+
+3. 守卫：
+   - --full-repo → files=1092 resolved(module=215 syszone=877)
+     unresolved=0 violations=0 clean
+   - --changes（变更集文件带 # wall-registry-change: true 声明行）→
+     violations=0 ＋NOTE 声明留痕（mixed-registry-change 绿腿）
+   - --impact M-MERGE → consumers=[]（零登记消费方，退役后口径不变）
+   - --impact M-QG → consumers=[M-MERGE(auto-merge), M-PUB(droid-review)]
+     （pr-queue-controller 唤醒消费方已随退役摘除）
+
+4. 对照表：gen-crosswalk-table.py render → verify OK（byte-diff 闭环）→
+   selftest PASS（六族 CAUGHT＋clean 对照）；
+   11 号件 M-MERGE/M-QG 行随 TOML 收缩，prose 备注段记本批。
+
+5. lint/format：ruff check . → All checks passed（evidence/ 豁免；
+   gen-crosswalk-table.py 单文件 E501 33 处系 HEAD 既有形态，本批零新增）；
+   触及 7 个 py 文件 format --check 全绿（本批 3 件 format 补齐）。
+
+6. 硬化指纹活锚：step3-modularization/baseline-fingerprints 随批前移
+   （--ref HEAD=504974b 重算；M-MERGE file_count 25→23；先例
+   fb29868 governance 裁定批同操作）；
+   evidence/hardening-phase1-2026-11-20/ 历史两锚按「原样永不覆盖」纪律
+   零触碰（误写后已 git checkout 还原，字级核验零 diff）。
+
+7. 残留引用终扫（非注释行活引用口径，全域）：
+   rg 'pr_queue_controller|pr-queue-controller' 排除 evidence/、tests/、
+   登记叙述面 → 唯一残面＝watchdog/pipeline/auto_merge_triage 注释行
+   （历史注记口径合法）＋merge_board.sh:2 头注（退役批注）。
+   活引用零残留。
+
+================================================================
+结论：VAL-M2-004 达成——零活体核验留痕（40 号件）＋登记/代码/文档
+三方一致（退役侧）＋triad 关单零事项＋退役哨四族＋负探针 4 发全红。
+================================================================

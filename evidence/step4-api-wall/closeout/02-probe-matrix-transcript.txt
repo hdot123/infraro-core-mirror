@@ -1,0 +1,114 @@
+
+# ===== 标注头（scrutiny r1 补记，正文 transcript 原样保留）=====
+# 文件内两条首试校准腿已作废（探针形状校准失误，正确腿在本文件后段）：
+# [SUPERSEDED] 「A1-red unregistered artifact upload name -> exit=0」（前段，exit=0 误标 red）：
+#   首试注入 @v4 标签形 uses，artifact uses 正则只认 SHA-pinned ref，零捕获→恒绿。
+#   正确腿＝后段「A1-red unregistered artifact upload name (SHA-pinned form) -> exit=1」。
+#   @v4 形态另经对抗 r2 裁定：SHA-pinning 契约 tests/test_uses_sha_pinning_contract.py 执法，非本件缺口。
+# [SUPERSEDED] 「P6-green same-owner rename -> exit=1」（前段，标 green 实际红）：
+#   首试目标落 M-CAP 前缀外（unresolved 归属），boundary-crossing-rename 红属守卫正确执法。
+#   正确腿＝后段「P6-green same-prefix-owner rename -> exit=0」（目标落前缀属主树内，clean）。
+# 00-index 探针映射表指向的均为正确腿。
+
+================ P1 私有实现直连 ================
+
+##### P1-red unregistered symbol -> exit=1
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=1
+RED non-whitelisted-direct-import: scripts/check_boundary.py: from infra_core.engine.extract_anchor import _f5_probe_private_symbol resolves to src/infra_core/engine/extract_anchor.py owned by M-HOOK; consumer M-GOV; symbol(s) _f5_probe_private_symbol not on M-HOOK public API face — registered symbols on this face: ['extract_linkback_anchor', 'fetch_comments']; no whitelist seam M-GOV->M-HOOK
+RED
+
+##### P1-green registered symbol extract_linkback_anchor -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+================ P2 未登记接口（模块级整面控制判例）================
+
+##### P2-green module-level import (entry-face whole-surface) -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+================ P3 共享状态绕行 ================
+
+##### P3-red unregistered cross-module state read -> exit=1
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=1
+RED unregistered-state-read: scripts/check_boundary.py: reads another module's state tree '.evolution/config.yml' owned by M-EVO not registered in state_reads of M-GOV; register the read (path + semantics) on the consuming module face first: print(Path('.evolution/config.yml').read_text(encoding='utf-8'))
+RED
+
+##### P3-green restored baseline -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+================ E1 事件契约（P2 面之一）================
+
+##### E1-red unregistered workflow_run producer -> exit=1
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=1
+RED unregistered-event-consumption: .github/workflows/ci.yml: workflow_run listens to producer 'F5 Ghost Producer' not registered in events_consumed of M-TIERS; workflow_run events are granted by the default-branch workflow list — register the producer in events_consumed.producers first (or file a wildcard exception with five elements); unregistered consumption is red
+RED
+
+================ A1 制品契约（P2 面之一）================
+
+##### A1-red unregistered artifact upload name -> exit=0
+[SUPERSEDED-leg 首试校准失误：@v4 标签形零捕获，恒绿非证据；正确 SHA-pinned 腿见后段 A1-red (SHA-pinned form) exit=1。正文原样保留——F5 真实记录。]
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+================ U1 本地 uses（P2 面之一）================
+
+##### U1-red unregistered local uses -> exit=1
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=1
+RED unregistered-local-uses: .github/workflows/ci.yml: local uses './actions/f5-probe-unregistered-action/' resolves to unregistered directory 'actions/f5-probe-unregistered-action/'; local composite/workflow consumes must be on the target owner's entry face or listed in local_uses of M-TIERS (remote uses owner/repo@ref are out of repo wall scope by design)
+RED
+
+================ P6 移文件改归属 ================
+
+##### P6-red rename across owners -> exit=1
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=0 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED boundary-crossing-rename: src/infra_core/engine/check_boundary_probe_moved.py: rename moves ownership module:M-GOV -> unresolved:unresolved (scripts/check_boundary.py -> src/infra_core/engine/check_boundary_probe_moved.py)
+RED
+
+##### P6-green same-owner rename -> exit=1
+[SUPERSEDED-leg 首试目标落 owner 前缀外（M-CAP→unresolved），boundary-crossing-rename 红属守卫正确执法，非 green 证据；正确腿见后段 P6-green same-prefix-owner rename exit=0。正文原样保留——F5 真实记录。]
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=0 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED boundary-crossing-rename: src/infra_core/engine/inflight_cap_probe_moved.py: rename moves ownership module:M-CAP -> unresolved:unresolved (src/infra_core/engine/inflight_cap.py -> src/infra_core/engine/inflight_cap_probe_moved.py)
+RED
+
+================ P4 动态调用绕行（归类面）================
+
+##### P4 dynamic forms -> zero static verdicts, classified in probe_classification -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+##### P4-green restored baseline -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+##### A1-red unregistered artifact upload name (SHA-pinned form) -> exit=1
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=1
+RED unregistered-artifact-pattern: .github/workflows/qa.yml: artifact name/pattern 'f5-probe-unregistered-artifact' not registered in artifacts of M-TIERS; artifact naming is a cross-module contract (producer upload name ↔ consumer download pattern) — register the pattern with op/path/consumers first
+RED
+
+##### A1-green restored baseline -> exit=0
+mode=full-repo root=/private/tmp/f5-probes files=998 refs_scanned=447 resolved(module=216 syszone=782 unresolved=0) violations=0
+clean
+
+##### P6-green same-prefix-owner rename -> exit=0
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=0 resolved(module=0 syszone=0 unresolved=0) violations=0
+clean
+
+##### P5-state1 mixed no declaration (RED expected) -> exit=1
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/modules.toml: changeset mixes registry/guard faces (docs/specs/modules.toml) with functional faces (src/infra_core/autofix_demo.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+
+##### P5-state2 mixed with declaration (GREEN + NOTE expected) -> exit=0
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+
+##### P5-state3 pure functional (GREEN expected) -> exit=0
+mode=changes root=/private/tmp/f5-probes files=1 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=0
+clean
+
+##### P5-state4 pure registry (GREEN expected) -> exit=0
+mode=changes root=/private/tmp/f5-probes files=0 refs_scanned=0 resolved(module=0 syszone=0 unresolved=0) violations=0
+clean

@@ -1,0 +1,10 @@
+== probe: unregistered new file, RED phase ==
+mode=full-repo root=/Users/[USER]/infraro-core files=870 refs_scanned=440 resolved(module=179 syszone=690 unresolved=1) violations=1
+RED unregistered-new-file: scripts/step3_b1_probe_tmp.py: file resolves to no module path or system zone
+RED
+red-exit=1
+
+== probe removed, GREEN phase ==
+mode=full-repo root=/Users/[USER]/infraro-core files=869 refs_scanned=439 resolved(module=179 syszone=690 unresolved=0) violations=0
+clean
+green-exit=0

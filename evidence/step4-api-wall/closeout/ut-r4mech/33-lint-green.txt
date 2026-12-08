@@ -1,0 +1,26 @@
+# ut r4mech · ruff＋mypy 双绿 transcript（触及面，mission lint 口径）
+# date: 2026-11-24T02:14:40Z · tree: 本批分支 step4-ut-crosswalk-mech 工作树
+# 口径说明：ruff 排除面随 pyproject [tool.ruff] exclude（evidence/** 不在 ruff 扫描集——
+# 生成器 gen-crosswalk-table.py 系证据目录内工具，其 E501 长行（散文表格行模板）
+# 不属 mission lint 门禁面；守卫/测试触及面全绿为门禁口径。
+
+$ ruff check scripts/
+All checks passed!
+exit=0
+
+$ ruff check scripts/ docs/
+All checks passed!
+exit=0
+
+$ ruff format --check scripts/ tests/ evidence/step4-api-wall/closeout/gen-crosswalk-table.py
+239 files already formatted
+exit=0
+
+$ ruff check scripts/check_module_wall.py tests/test_api_scrutiny_fix_contract.py（守卫/测试触及面）
+All checks passed!
+exit=0
+
+$ python3 -m mypy scripts/check_module_wall.py
+pyproject.toml: note: unused section(s): module = ['anchor_gate', 'evolution_adapters', 'evolution_heartbeat', 'evolution_scanner', 'evolution_self_audit', 'evolution_utils', 'extract_anchor', 'guard_cli', 'inflight_cap', 'infra_core.engine.*', 'infra_core.engine.droid_review.*']
+Success: no issues found in 1 source file
+exit=0

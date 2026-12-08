@@ -1,0 +1,75 @@
+{
+  "module": "M-EVO",
+  "paths": [
+    "src/infra_core/engine/__init__.py",
+    "src/infra_core/engine/evolution_scanner.py",
+    "src/infra_core/engine/evolution_heartbeat.py",
+    "src/infra_core/engine/evolution_self_audit.py",
+    "src/infra_core/engine/evolution_utils.py",
+    "src/infra_core/engine/evolution_adapters.py",
+    "src/infra_core/engine/version_sync.py",
+    ".evolution/",
+    ".github/workflows/evolution-heartbeat.yml",
+    ".github/workflows/evolution-scan.yml"
+  ],
+  "file_count": 12,
+  "files": [
+    {
+      "path": ".evolution/config.yml",
+      "sha256": "83d669eb150d0ef6903f628eca9d4c4b9a01d18d7a874a754784c981af3a67e1"
+    },
+    {
+      "path": ".evolution/mirrors.toml",
+      "sha256": "0f0034fdc108d1b09ff44fbeee50d7d32c9bf24553a54bcc600b70299a4cbb36"
+    },
+    {
+      "path": ".evolution/suppress.json",
+      "sha256": "02d3ebe772e12eda0263e2f88274410b897500bbf31cf2fa68099debf43cdf0e"
+    },
+    {
+      "path": ".github/workflows/evolution-heartbeat.yml",
+      "sha256": "5f17ab40a9bafa59b5095fdb8c19dd0078de151c40d13ac6d6982dcca440fc7a"
+    },
+    {
+      "path": ".github/workflows/evolution-scan.yml",
+      "sha256": "fb91ace6474de1b189dd7e4a20332c4b77cdce0b56be5132362ab404459e70cb"
+    },
+    {
+      "path": "src/infra_core/engine/__init__.py",
+      "sha256": "42df63370ed9f7a77f9ff63b17c6dec4bfbcc08a46490574d43158f3cd77486a"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_adapters.py",
+      "sha256": "31f96245a60017ca8108e89c57254f66eacfb8e7e10820e67e49f9263edf8f0a"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_heartbeat.py",
+      "sha256": "7423fe4648dc2e339f0b168540025b20b6f8fdb0c7f05f027717f81810abbd86"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_scanner.py",
+      "sha256": "57cc636d977d3af36014c602122baf51381ef66fe5ad6cded04ea3f568011997"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_self_audit.py",
+      "sha256": "9c2b1b4f8fa82e434405639fa3c0a45588bad6fe21ae3269e44e653f836b4034"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_utils.py",
+      "sha256": "e4bf8cd03097b69972e960d40604a0d8aeb00a713aca5f834769aff1ec909795"
+    },
+    {
+      "path": "src/infra_core/engine/version_sync.py",
+      "sha256": "ee83caa98b2a417b0716181fb4a8c5927951ee6669349f1590e3689cef45c686"
+    }
+  ],
+  "sha256_of_files_payload": "dc29dd903c4b5a8be871b490b90e8732ce20088752d8cb5d0246533540a797f2",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

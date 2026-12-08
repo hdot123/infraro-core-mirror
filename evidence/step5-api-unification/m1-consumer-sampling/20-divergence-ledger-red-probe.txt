@@ -1,0 +1,11 @@
+# 台账缺失负向探针（VAL-M1-005 证据口径：台账在树为断言承载）
+# 状态：契约测试已写入而 30-divergence-ledger.md 未落树的窗口期实跑
+# 命令：pytest tests/test_module_capabilities_contract.py -q -k consumer_sampling
+# 预期：台账/transcript 断言红（is_file False）
+
+实际输出：
+FAILED tests/test_module_capabilities_contract.py::test_v5_consumer_sampling_rows_present_with_date
+FAILED tests/test_module_capabilities_contract.py::test_v5_consumer_sampling_ledger_transcript_on_tree
+E   AssertionError: 不一致台账不在树: /Users/[USER]/infraro-core/evidence/step5-api-unification/m1-consumer-sampling/30-divergence-ledger.md
+E   assert False
+ 2 failed, 2 passed（落树后转全绿，见 40 号件）

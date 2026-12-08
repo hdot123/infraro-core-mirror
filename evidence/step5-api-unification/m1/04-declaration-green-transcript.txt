@@ -1,0 +1,4 @@
+mode=changes root=/Users/[USER]/infraro-core files=0 refs_scanned=0 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+GREEN EXIT: 0

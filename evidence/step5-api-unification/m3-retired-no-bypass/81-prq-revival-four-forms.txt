@@ -1,0 +1,64 @@
+# 81 号件——prq 复活四形探针（tree=e19767d 集成终态 main 直跑）
+date: 2026-11-26T00:10Z
+tree: e19767d（main HEAD 本尊；探针在 /tmp 临时 worktree 同 commit 上执行，零入库）
+
+背景：scrutiny 轮2 blocking——70-80 号件证据属 pre-integration union 树
+（a27362e@a938fce），缺集成终态（main@e19767d）在树证据。本件为四形重导帧；
+72 号件（union 树直调 127＋单形复活注入）与本件互补，不互替。
+
+四形全部走「注入 → git add（让守卫看见 tracked 面）→ 守卫＋哨双牙实跑 → 撤桩 → 复验绿」。
+
+== 形 a：yml 复活（.github/workflows/pr-queue-controller.yml，schedule 腿＋非注释 run 行）==
+a-GUARD-EXIT=1
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1144 refs_scanned=451 resolved(module=216 syszone=927 unresolved=1) violations=1
+RED unregistered-new-file: .github/workflows/pr-queue-controller.yml: file resolves to no module path or system zone
+a-SENTINEL-EXIT=1
+FAILED tests/test_prq_retirement.py::TestPrqControllerRetired::test_workflow_file_absent
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain1_workflow_tree_zero_live_reference
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain2_tracked_repo_zero_live_reference
+========================= 3 failed, 7 passed in 0.23s ==========================
+a-restored-status: 0
+
+== 形 b：sh 复活（scripts/pr_queue_controller.sh）==
+b-GUARD-EXIT=1
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1144 refs_scanned=451 resolved(module=216 syszone=927 unresolved=1) violations=1
+RED unregistered-new-file: scripts/pr_queue_controller.sh: file resolves to no module path or system zone
+b-SENTINEL-EXIT=1
+FAILED tests/test_prq_retirement.py::TestPrqControllerRetired::test_controller_script_absent
+========================= 1 failed, 9 passed in 0.21s ==========================
+b-restored-status: 0
+
+== 形 c：test 本体复活（tests/test_pr_queue_controller.py）==
+c-GUARD-EXIT=0
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1144 refs_scanned=451 resolved(module=216 syszone=928 unresolved=0) violations=0
+c-SENTINEL-EXIT=0
+============================== 10 passed in 0.18s ==============================
+c-restored-status: 0
+
+判读（如实）：形 c 双探针均绿——tests/ 属 SYS-TESTS 豁免区（守卫引用扫描豁免，
+只执法归属解析，且 tests/ 前缀在登记面内不触发 unregistered-new-file）；
+prq 退役哨域二扫描排除 tests/ 前缀（EXCLUDED_PREFIXES，守卫自体语义）。
+test 本体复活不在现役双探针检测面内，属既有检测口径而非本件新发现缺口；
+其复活后果（死测试面回归）由 CI 全量分组承担，此处如实留痕不虚称拦截。
+
+== 形 d：第三方工作流非注释 tick 引用（.github/workflows/pr-queue-stub/probe.yml）==
+d-GUARD-EXIT=1
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1144 refs_scanned=451 resolved(module=216 syszone=927 unresolved=1) violations=1
+RED unregistered-new-file: .github/workflows/pr-queue-stub/probe.yml: file resolves to no module path or system zone
+d-SENTINEL-EXIT=1
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain2_tracked_repo_zero_live_reference
+========================= 1 failed, 9 passed in 0.19s ==========================
+d-restored-status: 0
+
+（形 d 哨域一不红：域一 glob 为 WORKFLOW_DIR.glob("*.yml") 不递归子目录，
+域二 tracked 扫描抓到——双域互补成立。）
+
+== 终态复验（四形全撤桩后）==
+mode=full-repo root=/private/tmp/m3b1-r2-wt files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+FINAL-GUARD-EXIT=0
+============================== 10 passed in 0.17s ==============================
+FINAL-SENTINEL-EXIT=0
+FINAL-TREE-DIRTY=0
+
+结论：集成终态 main@e19767d 上 prq 复活四形中三形（a/b/d）在守卫＋哨双层
+结构性必红，撤桩后全绿零残留；形 c 如实记录为检测面既有口径（非本件新缺口）。

@@ -1,0 +1,29 @@
+{
+  "Response": {
+    "TotalCount": 1,
+    "Functions": [
+      {
+        "Namespace": "default",
+        "FunctionName": "webhook-receiver",
+        "FunctionId": "lam-bojfqtcc",
+        "Description": "helloworld 空白模板函数",
+        "Tags": [],
+        "Runtime": "Nodejs18.15",
+        "Type": "Event",
+        "ProtocolType": "",
+        "DeployMode": "code",
+        "AsyncRunEnable": "FALSE",
+        "TraceEnable": "FALSE",
+        "ReservedConcurrencyMem": null,
+        "TotalProvisionedConcurrencyMem": 0,
+        "Status": "Active",
+        "StatusDesc": "",
+        "StatusReasons": [],
+        "AddTime": "2026-10-23 16:10:49",
+        "ModTime": "2026-10-24 10:12:57",
+        "Versions": []
+      }
+    ],
+    "RequestId": "c814e745-c42f-46fa-9307-e37f92e70f60"
+  }
+}

@@ -1,0 +1,5 @@
+# 活体污染标记行（#826 死锁帧 attempt log /tmp/826a1.zip → 1_quality-gate.txt）
+# 全部候选行＝bash -x 对 yml 脚本文本的回显（ANSI 色码 + 源码原文），无判官真值行
+'2026-11-22T14:04:12.9352459Z \x1b[36;1mRESULT_LINE=$(echo "$JUDGE_OUT" | grep -E \'^QG_RESULT=\' | tail -n1 || true)\x1b[0m'
+'2026-11-22T14:04:12.9354678Z \x1b[36;1m  RESULT_LINE=\'QG_RESULT={"outcome":"FAILURE","reason":"missing_qg_result_line"}\'\x1b[0m'
+'2026-11-22T14:04:12.9356610Z \x1b[36;1mRESULT_JSON="${RESULT_LINE#QG_RESULT=}"\x1b[0m'

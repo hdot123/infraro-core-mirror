@@ -1,0 +1,2 @@
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-CAP", "consumers": [{"module": "M-EVO", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/inflight_cap.py", "face": "module-level api"}]}, {"module": "M-MERGE", "capabilities": [{"kind": "event", "name": "Droid Task Executor", "path": ".github/workflows/exception-catcher.yml", "face": "events_consumed (workflow_run/repository_dispatch producer)"}]}]}
+EXIT: 0

@@ -1,0 +1,22 @@
+{
+  "module": "M-FIX",
+  "paths": [
+    "src/infra_core/autofix_demo.py"
+  ],
+  "file_count": 1,
+  "files": [
+    {
+      "path": "src/infra_core/autofix_demo.py",
+      "sha256": "57130f220aa2dec19d91cc46ad61f0da3f336f879d8b3b0d08b585ced09d5d07"
+    }
+  ],
+  "sha256_of_files_payload": "abeac5a483cd719ab059bd33ae55c12d22092a7b71b78980359daadb82d13cb4",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

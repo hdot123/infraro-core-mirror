@@ -1,0 +1,4 @@
+mode=changes root=/Users/[USER]/infraro-core files=3 refs_scanned=3 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/module-capabilities.toml, scripts/check_module_wall.py: changeset mixes registry/guard faces (docs/specs/module-capabilities.toml, scripts/check_module_wall.py) with functional faces (.evidence/mirrors.toml, .github/workflows/droid-review.yml, tests/test_module_capabilities_contract.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+RED EXIT: 1

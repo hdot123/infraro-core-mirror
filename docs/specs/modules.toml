@@ -1,0 +1,493 @@
+# infraro-core 模块映射（M-SPEC T2，刀0.5 主交付 FD-15）
+# wall-registry-change: true（本变更集：UT-R1 修复批 2026-11-25——governance_face 锚刷新/调用面补登记等登记面推进，见 module-capabilities.toml 同名声明；M3 docs-pin-sync 批 2026-11-25——零 paths 增删，仅登记面锚行随消费面文档同步推进，见 capabilities 同名声明 M3 段；M3 宿主清理批 2026-11-25——M-TIERS probe_notes 增量：T3-04 计数口径 3→0 对平，见 module-capabilities.toml 同名声明；step6 轨迹注补记 2026-11-28——计数口径 0→1 重登记（2026-11-26 U-1 闸1 裁定兼做）随 capabilities 同名声明，登记键条目零变更）
+#
+# owner=M-SPEC；物理落点 docs/ 整树归 M-GOV 管辖（PR 须 M-GOV 会签）。
+# 契约锁：tests/test_modules_toml_contract.py（pytest.mark.business_policy）。
+# schema 键一次定死：1b（M-PUB 披露台账 owning_module/cleanup_knife）直接消费本文件，
+# 改键名或增删键须同批改契约测试与 1b 消费侧，禁止二改 schema。
+#
+# 路径匹配口径：paths 条目以 "/" 结尾为目录前缀，否则为精确文件；同一路径命中多条时
+# 取最长前缀（例：engine/droid_review/publish_findings.py → M-PUB，覆盖 droid_review/ → M-DAR）。
+# 第三步模块化收口：批1 改判 scripts 执行件 8＋文档/模板/工作流 7 件入模块；批2 改判同族
+# 耦合团 9 件（board-sync/selfheal/exception-catcher→M-MERGE、frontdoor 对＋developer 任务卡
+# →M-CAP、check_zero_red→M-QG）并删除 SYS-GITHUB-OPS/SYS-SCRIPTS 两系统区；批3 cli.py 门面
+# →M-EVO、SYS-SRC 收缩为包身份区。第四步 B3：SYS-DOCS 26 件逐件归属（D7 兑现，逐件
+# 消费锚画像见 evidence/step4-api-wall/b3/01-assignment-record.md）——docs/ 在册件全部
+# 改判入模块，SYS-DOCS 收缩为纯语义通配区（新增 docs/ 散文落区兜底，归属随施工逐件
+# 升格）。至此 16 模块 paths＋5 系统区＋SYS-DOCS 通配覆盖全仓 100%，无未登记面。
+
+schema_version = 1
+
+[meta]
+owner = "M-SPEC"
+publisher = "M-GOV"
+path_match = "longest-prefix"
+
+# 1b 消费映射键：台账条目键 → 本文件取值来源（一次定死）。
+[consumer_keys]
+owning_module = "module.id"
+cleanup_knife = "module.cleanup_knife"
+
+# ---------------------------------------------------------------------------
+# 16 模块（id 集合与契约测试硬编码常量逐一相等；owner ∈ 16 模块 id）
+# knives = 排程表刀位（总纲刀序排程表 M3.1 合拢口径）；cleanup_knife = 该模块最后一个施工刀位
+# ---------------------------------------------------------------------------
+
+[[module]]
+id = "M-SPEC"
+owner = "M-SPEC"
+knives = ["刀0", "刀0.5"]
+cleanup_knife = "刀0.5"
+paths = [
+    "docs/specs/",
+    "tests/test_core_delivery_import_contract.py",
+    "tests/test_modules_toml_contract.py",
+    "scripts/check_module_wall.py",
+    "scripts/hardening_baseline.py",
+    # B3 单源化：共享归属解析器（stdlib-only；守卫/指纹工具两消费面＋契约对平测试）
+    "scripts/module_resolution.py",
+    # B3 SYS-DOCS 逐件归属：架构权威文档（归属解析真源消费方；schema/锚表随迁）
+    "docs/architecture.md",
+]
+
+[[module]]
+id = "M-DAR"
+owner = "M-DAR"
+knives = ["刀1", "刀4"]
+cleanup_knife = "刀4"
+paths = [
+    "src/infra_core/engine/droid_review/",
+    ".github/workflows/droid-review-lead.yml",
+    ".github/review/",
+    # B3 SYS-DOCS 逐件归属：审查成文规范缺口对账文档（§9 靶子路径全指 M-DAR 面）
+    "docs/guides/droid-review-norms-gap.md",
+]
+
+[[module]]
+id = "M-PUB"
+owner = "M-PUB"
+knives = ["刀1", "刀5"]
+cleanup_knife = "刀5"
+paths = [
+    "src/infra_core/engine/droid_review/publish_findings.py",
+    "actions/droid-review-aggregate/",
+    "scripts/droid_review/",
+    ".github/workflows/droid-review.yml",
+    "scripts/kick_after_qg_empty_envelope.sh",
+    "scripts/check_droid_review_provenance.sh",
+]
+
+[[module]]
+id = "M-PREP"
+owner = "M-PREP"
+knives = ["刀3"]
+cleanup_knife = "刀3"
+paths = [
+    "src/infra_core/engine/droid_review/prepare_lead.sh",
+    "src/infra_core/engine/droid_review/pack_lead_diff.py",
+]
+
+[[module]]
+id = "M-GOV"
+owner = "M-GOV"
+knives = ["刀0.5", "刀2"]
+cleanup_knife = "刀2"
+paths = [
+    "src/infra_core/governance.py",
+    "src/infra_core/guard.py",
+    "GOVERNANCE.md",
+    "scripts/check_boundary.py",
+    "scripts/check_doc_classification.py",
+    "scripts/check_fix_has_test.py",
+    "scripts/check_pr_ref_consistency.py",
+    "scripts/guard_cli.py",
+    "actions/governance-check/",
+    ".github/workflows/evolution-governance.yml",
+    ".github/workflows/engine-consumer-audit.yml",
+    "docs/governance/",
+    "scripts/key_revoker.sh",
+    "library/closeout-rules.md",
+    "library/count-locks-discipline.md",
+    ".github/CODEOWNERS",
+    ".github/workflows/setup-labels.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    # B3 SYS-DOCS 逐件归属：治理/裁定/预案/退役工序文档族（owner 判定与裁定留痕面）
+    "docs/architecture/hotfix-equivalence-verdict.md",
+    "docs/4a-channel-design.md",
+    "docs/emergency-channel.md",
+    "docs/rollback-plan.md",
+    "docs/readiness-exercise.md",
+    "docs/guides/cutover-autopsy-protocol.md",
+    "docs/roadmap/phase4-legacy-decisions.md",
+    "docs/onboarding/templates/evolution-governance.thin-caller.yml",
+]
+
+[[module]]
+id = "M-TIERS"
+owner = "M-TIERS"
+knives = ["刀2"]
+cleanup_knife = "刀2"
+paths = [
+    "runner-tools.toml",
+    ".github/actionlint.yaml",
+    ".github/dependabot.yml",
+    ".github/actions/setup-venv/",
+    ".github/actions/setup-byom-go-github/",
+    ".github/actions/ensure-jq/",
+    ".github/workflows/ci.yml",
+    ".github/workflows/qa.yml",
+    "scripts/livetruth_probes.py",
+    "scripts/cli_smoke_test.sh",
+    ".github/workflows/runner-image-pin-sentinel.yml",
+    # B3 SYS-DOCS 逐件归属：CI 执行层消费文档（livetruth T1-14 承重锚＋runner 路由判据
+    # ＋模板 actionlint label 单源）
+    "docs/guides/fullstack-test-plan.md",
+    "docs/infrastructure/ci-runner-queue-criteria.md",
+    "docs/onboarding/templates/actionlint.yaml",
+]
+
+[[module]]
+id = "M-QG"
+owner = "M-QG"
+knives = ["刀2"]
+cleanup_knife = "刀2"
+paths = [
+    "substrate/gates/",
+    "substrate/gate0-exemptions.md",
+    ".github/workflows/quality-gate.yml",
+    ".github/workflows/gate2-cross-repo-inspection.yml",
+    "scripts/quality_gate_judge.py",
+    "scripts/quality_gate_unlock_rerun.sh",
+    "scripts/check_cheap_gates_green.sh",
+    "scripts/check_doc_lane.py",
+    "scripts/bootstrap-substrate.sh",
+    "test_shell_guards.sh",
+    "scripts/check_zero_red.sh",
+    # B3 SYS-DOCS 逐件归属：PR 管线根治最终方案（AGENTS.md 挂入口的唯一方案真源；QG 消费面）
+    "docs/guides/pr-pipeline-cutover-FINAL-PLAN.md",
+]
+
+[[module]]
+id = "M-MERGE"
+owner = "M-MERGE"
+knives = ["刀6"]
+cleanup_knife = "刀6"
+paths = [
+    ".github/workflows/auto-merge.yml",
+    ".github/workflows/auto-merge-pipeline.yml",
+    "actions/auto-merge/",
+    "src/infra_core/shell/auto_merge_triage.sh",
+    ".github/workflows/merge-board.yml",
+    "scripts/merge_board.sh",
+    # pr_queue_controller 双件（yml＋sh）2026-11-25 退役销账（step5 M2
+    # VAL-M2-004 裁定，零活体核验在案）：本体拆除，退役哨
+    # tests/test_prq_retirement.py 锁零复活；triad 关单步零事项（替换链
+    # #526/#527 均 MERGED）。
+    ".github/workflows/branch-cleanup.yml",
+    "actions/branch-cleanup/",
+    "src/infra_core/shell/branch_cleanup.sh",
+    "src/infra_core/shell/branch_cleanup_issue.sh",
+    "src/infra_core/shell/branch_cleanup_retired.txt",
+    ".github/workflows/board-sync.yml",
+    "scripts/board_sync_parse.py",
+    ".github/workflows/selfheal-bootstrap.yml",
+    ".github/workflows/exception-catcher.yml",
+    "scripts/exception_catcher.py",
+    # B3 SYS-DOCS 逐件归属：合并管线运维契约文档（异常承接普查＋label 契约＋escape hatch）
+    "docs/guides/exception-point-inventory.md",
+    "docs/infrastructure/labels.md",
+    "docs/guides/escape-hatch-do-not-merge.md",
+    "docs/onboarding/templates/branch-cleanup.thin-caller.yml",
+    # 第十阶段 D-38b 施工工具登记——裁定内容：四件工具入 M-MERGE paths；
+    # 裁定日期 2026-12-08（大哥 AskUser 亲批，停点2 根因1 裁定①；PR #969 随批登记）
+    "scripts/baton-recovery/compare_ext.py",
+    "scripts/baton-recovery/compare_files.py",
+    "scripts/baton-recovery/gen_model_literals.py",
+    "scripts/baton-recovery/reconstruct_snapshot.py",
+]
+
+[[module]]
+id = "M-CAP"
+owner = "M-CAP"
+knives = ["刀6"]
+cleanup_knife = "刀6"
+paths = [
+    "src/infra_core/engine/inflight_cap.py",
+    ".github/workflows/droid-task.yml",
+    "docs/guides/evolution-inflight-pr-cap.md",
+    "scripts/assert_factory_credits_zero.py",
+    ".github/workflows/droid-frontdoor.yml",
+    "scripts/frontdoor_parse.py",
+    ".github/task/droids/developer.md",
+]
+
+[[module]]
+id = "M-HEAL"
+owner = "M-HEAL"
+knives = ["刀7"]
+cleanup_knife = "刀7"
+paths = [
+    ".github/workflows/droid-review-watchdog.yml",
+    ".github/workflows/droid-review-watchdog-handlers.yml",
+    "scripts/droid_absence_sentinel.sh",
+    # B3 SYS-DOCS 逐件归属：审查链运维契约文档（cancel-on-pr-closed 规格书＝watchdog 职责 5
+    # 的规格真源；PRT 安全面审计＝watchdog/审查 workflow 的安全基线记录）
+    "docs/guides/cancel-on-pr-closed.md",
+    "docs/security/prt-surface-audit.md",
+]
+
+[[module]]
+id = "M-FIX"
+owner = "M-FIX"
+knives = ["刀7"]
+cleanup_knife = "刀7"
+paths = [
+    "src/infra_core/autofix_demo.py",
+]
+
+[[module]]
+id = "M-EVO"
+owner = "M-EVO"
+knives = ["刀8"]
+cleanup_knife = "刀8"
+paths = [
+    "src/infra_core/engine/__init__.py",
+    "src/infra_core/engine/evolution_scanner.py",
+    "src/infra_core/engine/evolution_heartbeat.py",
+    "src/infra_core/engine/evolution_self_audit.py",
+    "src/infra_core/engine/evolution_utils.py",
+    "src/infra_core/engine/evolution_adapters.py",
+    "src/infra_core/engine/version_sync.py",
+    ".evolution/",
+    ".github/workflows/evolution-heartbeat.yml",
+    ".github/workflows/evolution-scan.yml",
+    "src/infra_core/cli.py",
+    # B3 SYS-DOCS 逐件归属：演进引擎消费/路线图文档族（接入指南＝engine onboarding 权威面
+    # ＋模板 pin 双件＝reusable 消费模板；路线图两件＝engine 面演进登记）
+    "docs/onboarding/consumer-onboarding.md",
+    "docs/onboarding/templates/evolution-scan.thin-caller.yml",
+    "docs/onboarding/templates/evolution-heartbeat.thin-caller.yml",
+    "docs/roadmap/bundled-copy-dedup-backlog.md",
+    "docs/roadmap/central-scheduling.md",
+]
+
+[[module]]
+id = "M-RPACK"
+owner = "M-RPACK"
+knives = ["刀8"]
+cleanup_knife = "刀8"
+paths = [
+    "src/infra_core/packs/",
+    # B3 SYS-DOCS 逐件归属：memory 规则包 CLI 参考（infra-* 命令/entry point 契约文档面）
+    "docs/guides/cli-reference.md",
+]
+
+[[module]]
+id = "M-REL"
+owner = "M-REL"
+knives = ["刀9"]
+cleanup_knife = "刀9"
+paths = [
+    ".github/workflows/release-please.yml",
+    # 大哥 2026-12-08 裁定按职责分归＋第十阶段 D-04 承接面（wiki 刷新交付面）
+    ".github/workflows/wiki-refresh.yml",
+    "release-please-config.json",
+    ".release-please-manifest.json",
+    ".github/workflows/publish-pypi.yml",
+    "CHANGELOG.md",
+]
+
+[[module]]
+id = "M-OBS"
+owner = "M-OBS"
+knives = ["刀9"]
+cleanup_knife = "刀9"
+paths = [
+    ".github/workflows/actions-budget-guard.yml",
+    # 大哥 2026-12-08 裁定按职责分归＋第十阶段 D-07 承接面（CI 完成注入观测面）
+    ".github/workflows/ci-complete-notify.yml",
+    # 大哥 2026-12-08 裁定按职责分归＋第十阶段 D-03 承接面（网关巡查观测面）
+    ".github/workflows/gateway-patrol.yml",
+    "scripts/audit_telemetry_coverage.sh",
+    "scripts/ci_health_check.sh",
+    # 大哥 2026-12-08 裁定按职责分归＋第十阶段 D-03 承接面（巡查探测/评估脚本）
+    "scripts/gateway-patrol/",
+    "scripts/repo_health_check.sh",
+    ".github/actions/report-workdir-size/",
+]
+
+[[module]]
+id = "M-HOOK"
+owner = "M-HOOK"
+knives = ["刀9"]
+cleanup_knife = "刀9"
+paths = [
+    "webhook-scripts/",
+    "src/infra_core/engine/anchor_gate.py",
+    "src/infra_core/engine/extract_anchor.py",
+]
+
+# ---------------------------------------------------------------------------
+# baseline_inventory：核心红线清单 + 寄居件登记（engine/ 顶层口径，不递归）
+# engine/ 顶层每个 *.py 与子包必须恰登记于 core 或 hosted 之一，未登记即红（FD-21 盲区封堵）。
+# ---------------------------------------------------------------------------
+
+[baseline_inventory]
+engine_dir = "src/infra_core/engine/"
+
+# Core 8 文件基线：红线测试 CORE_MODULE_FILES 7 文件 + inflight_cap.py
+# （归类裁定=Core，依据 evolution_scanner.py:51 `from inflight_cap import`）。
+[[baseline_inventory.core]]
+name = "__init__.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "evolution_scanner.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "evolution_heartbeat.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "evolution_self_audit.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "evolution_utils.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "evolution_adapters.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "version_sync.py"
+owning_module = "M-EVO"
+
+[[baseline_inventory.core]]
+name = "inflight_cap.py"
+owning_module = "M-CAP"
+
+# 寄居件（物理在 engine/、逻辑归 Delivery，docs/architecture.md:26）；droid_review/ 子包整体登记。
+[[baseline_inventory.hosted]]
+name = "droid_review/"
+layer = "Delivery"
+owning_module = "M-DAR"
+
+[[baseline_inventory.hosted]]
+name = "anchor_gate.py"
+layer = "Delivery"
+owning_module = "M-HOOK"
+
+[[baseline_inventory.hosted]]
+name = "extract_anchor.py"
+layer = "Delivery"
+owning_module = "M-HOOK"
+
+# ---------------------------------------------------------------------------
+# 锚存在性 lint：M-SPEC 方案所引 file:line 锚（rg -n 口径）。
+# 校验 = 路径存在 + 行号在文件范围内 + 该行包含 contains 子串；锚漂移即红，改锚须同批改本表。
+# ---------------------------------------------------------------------------
+
+[[anchor]]
+path = "docs/architecture.md"
+line = 24
+contains = "**Delivery**"
+
+[[anchor]]
+path = "docs/architecture.md"
+line = 26
+contains = "**寄居件标注"
+
+[[anchor]]
+path = "docs/architecture.md"
+line = 28
+contains = "严禁 Core 反向依赖 Delivery"
+
+[[anchor]]
+path = "docs/architecture.md"
+line = 175
+contains = "trigger-release.sh"
+
+[[anchor]]
+path = "docs/architecture.md"
+line = 183
+contains = "webhook-scripts/trigger-release.sh"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 30
+contains = "pytestmark = pytest.mark.business_policy"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 37
+contains = "CORE_MODULE_FILES"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 125
+contains = "class TestRealTreeCompliance"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 136
+contains = "glob(\"evolution_*.py\")"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 157
+contains = "class TestCheckerTeeth"
+
+[[anchor]]
+path = "tests/test_core_delivery_import_contract.py"
+line = 181
+contains = "class TestCheckerBoundaries"
+
+[[anchor]]
+path = ".github/workflows/ci.yml"
+line = 93
+contains = "pytest -q -n 8"
+
+[[anchor]]
+path = ".github/workflows/ci.yml"
+line = 371
+contains = "-m business_policy"
+
+[[anchor]]
+path = ".github/workflows/qa.yml"
+line = 121
+contains = "Run full pytest with coverage"
+
+[[anchor]]
+path = ".github/workflows/qa.yml"
+line = 266
+contains = "full-regression:"
+
+[[anchor]]
+path = ".github/workflows/qa.yml"
+line = 304
+contains = "pytest -q -n 8"
+
+[[anchor]]
+path = "scripts/check_doc_classification.py"
+line = 31
+contains = "\"specs\": \"docs/specs/\""
+
+[[anchor]]
+path = "webhook-scripts/MANIFEST.sh"
+line = 31
+contains = "trigger-release.sh"
+
+[[anchor]]
+path = "tests/test_mac_members_wiring.py"
+line = 63
+contains = "\"trigger-release.sh\""
+
+[[anchor]]
+path = "src/infra_core/engine/evolution_scanner.py"
+line = 53
+contains = "from inflight_cap import"

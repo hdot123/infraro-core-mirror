@@ -1,0 +1,61 @@
+{
+  "module": "M-OBS",
+  "paths": [
+    ".github/workflows/actions-budget-guard.yml",
+    ".github/workflows/ci-complete-notify.yml",
+    ".github/workflows/gateway-patrol.yml",
+    "scripts/audit_telemetry_coverage.sh",
+    "scripts/ci_health_check.sh",
+    "scripts/gateway-patrol/",
+    "scripts/repo_health_check.sh",
+    ".github/actions/report-workdir-size/"
+  ],
+  "file_count": 9,
+  "files": [
+    {
+      "path": ".github/actions/report-workdir-size/action.yml",
+      "sha256": "078403c4f838580d38c8a8f43b7dd1b17f47ca55ac38b0df40fd9ca1e8a28c7d"
+    },
+    {
+      "path": ".github/workflows/actions-budget-guard.yml",
+      "sha256": "a6919e395e08466825d02cb53971f8ef736dcef3bc8199eebcf862b5eeb84b17"
+    },
+    {
+      "path": ".github/workflows/ci-complete-notify.yml",
+      "sha256": "2a1ec76086e9e560cea667410c823e6ccd5f042879541dc118ae42e5e7912eb0"
+    },
+    {
+      "path": ".github/workflows/gateway-patrol.yml",
+      "sha256": "4bcab231dbeeb0641347692acf8aa08afd08d1f4476601a826a17067a7a5c79c"
+    },
+    {
+      "path": "scripts/audit_telemetry_coverage.sh",
+      "sha256": "ee05d6189ab214a231390eb802c2f73a13b113f4fddc7d2dfb5e758d3b677aa9"
+    },
+    {
+      "path": "scripts/ci_health_check.sh",
+      "sha256": "a57f493d4919df22592d649891d1f254ca7a46b4411c067fbf3af4874ada6a50"
+    },
+    {
+      "path": "scripts/gateway-patrol/gateway-patrol-evaluate.py",
+      "sha256": "62408d06b2c5c099461598793cb5043b59a5de011d4e033f2c100a2b185e2233"
+    },
+    {
+      "path": "scripts/gateway-patrol/gateway-patrol-probe.sh",
+      "sha256": "d38e00e7684304137e5f3a987abc1979b235573970af3cd6cbfa5d7d314a3527"
+    },
+    {
+      "path": "scripts/repo_health_check.sh",
+      "sha256": "81389762f5a53e0634a3745acf9321fe92f0bb68933e2f2da85107d5e4c61f2b"
+    }
+  ],
+  "sha256_of_files_payload": "99190f4c6b2d41e1b318f34490cecfda8cc0a9688955607dc7070217f4b891f0",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

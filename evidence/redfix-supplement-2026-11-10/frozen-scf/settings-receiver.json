@@ -1,0 +1,115 @@
+{
+    "Response": {
+        "Qualifier": "$LATEST",
+        "Description": "helloworld 空白模板函数",
+        "Timeout": 10,
+        "InitTimeout": 65,
+        "MemorySize": 128,
+        "Runtime": "Nodejs18.15",
+        "VpcConfig": {
+            "VpcId": "",
+            "SubnetId": ""
+        },
+        "Environment": {
+            "Variables": [
+                {
+                    "Key": "COS_BUCKET",
+                    "Value": "webhook-events-1253677650"
+                },
+                {
+                    "Key": "COS_REGION",
+                    "Value": "ap-tokyo"
+                },
+                {
+                    "Key": "GITHUB_WEBHOOK_SECRET",
+                    "Value": "************************************************"
+                },
+                {
+                    "Key": "LINEAR_WEBHOOK_SECRET",
+                    "Value": "***************************************************"
+                }
+            ]
+        },
+        "Handler": "index.main",
+        "UseGpu": "FALSE",
+        "Role": "SCF_WebhookReceiver",
+        "CodeSize": 0,
+        "FunctionVersion": "$LATEST",
+        "FunctionName": "webhook-receiver",
+        "Namespace": "default",
+        "InstallDependency": "FALSE",
+        "Status": "Active",
+        "AvailableStatus": "Available",
+        "StatusDesc": "",
+        "FunctionId": "lam-bojfqtcc",
+        "L5Enable": "FALSE",
+        "DnsCache": "FALSE",
+        "EipConfig": {
+            "EipFixed": "FALSE",
+            "Eips": []
+        },
+        "ModTime": "2026-10-24 10:12:57",
+        "AddTime": "2026-10-23 16:10:49",
+        "Layers": [],
+        "DeadLetterConfig": {
+            "Type": "",
+            "Name": "",
+            "FilterType": ""
+        },
+        "OnsEnable": "FALSE",
+        "NodeType": "CPU",
+        "NodeSpec": "",
+        "SFType": null,
+        "PublicNetConfig": {
+            "PublicNetStatus": "ENABLE",
+            "EipConfig": {
+                "EipStatus": "DISABLE",
+                "EipAddress": []
+            }
+        },
+        "DeployMode": "code",
+        "ProtocolType": "",
+        "ApmConfig": null,
+        "OverClockConfig": {
+            "TimeOut": 0
+        },
+        "DiskSize": 512,
+        "CpuSize": 0.1,
+        "Triggers": [],
+        "ResourceId": "scf-jp-bojfqtcc",
+        "ClsLogsetId": "",
+        "ClsTopicId": "",
+        "LogFormat": "default",
+        "CodeInfo": "",
+        "CodeResult": "success",
+        "CodeError": "",
+        "ErrNo": 0,
+        "Tags": [],
+        "AccessInfo": {
+            "Host": "",
+            "Vip": ""
+        },
+        "Type": "Event",
+        "CfsConfig": {
+            "CfsInsList": []
+        },
+        "CosFsConfig": {
+            "CosFsInsList": []
+        },
+        "GooseFsConfigs": [],
+        "StatusReasons": [],
+        "AsyncRunEnable": "FALSE",
+        "TraceEnable": "FALSE",
+        "LogType": "stream",
+        "IgnoreSysLog": false,
+        "ProtocolParams": null,
+        "ImageConfig": null,
+        "InstanceConcurrencyConfig": null,
+        "IntranetConfig": {
+            "IpFixed": "DISABLE"
+        },
+        "Plugins": [],
+        "ClusterName": "ap-tokyo-cube-1",
+        "RequestId": "78845a30-bfcd-4102-bbb8-5b2695c083e2"
+    }
+}

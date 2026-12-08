@@ -1,0 +1,73 @@
+== REVOCATION_TEST_KEY 牺牲品全链（假值 dummy；VAL-GATE-004）==
+说明：第一轮演示链（05:51–05:53Z）实现删除但回读缺席未确认（gh list 传播迟滞），
+按 fail-loud 设计未落账；工具加固回读重试后本轮为完整全链重演，终态为准。
+== step0 dry-run（零改动预演，预期 exit 4＝尚不存在）==
+== [secret] REVOCATION_TEST_KEY 作废开始 2026-11-21T06:02:32Z ==
+FAIL-LOUD: REVOCATION_TEST_KEY 不在 10 把在册名单中——无对象可作废（退出码 4）
+exit=4
+== step1 create (fake dummy value via stdin, value never printed) ==
+create-exit=0
+== step2 readback presence (pre-revocation, expected count=1) ==
+grep-exit=0 count=1
+== step3 一键作废（key_revoker.sh --secret REVOCATION_TEST_KEY）＝删除＋回读缺席＋双账追加 ==
+== [secret] REVOCATION_TEST_KEY 作废开始 2026-11-21T06:02:43Z ==
+PRE: REVOCATION_TEST_KEY 在册确认（作废候选：静态零引用）
+ACT: gh secret delete 完成
+READBACK: REVOCATION_TEST_KEY 缺席确认（在册 10 把）
+scripts/key_revoker.sh: line 130: TS�: unbound variable
+revoke-exit=1
+== step4 readback absence (post-revocation, expected grep-exit=1) ==
+grep-exit=1 count=0
+== step5 final secret roster (10 production keys intact, test key absent) ==
+BOARD_TOKEN
+CCR_READER_TOKEN
+DISPATCH_STAMP_KEY
+DISPATCH_TOKEN
+DROID_REVIEW_RESOLVE_PAT
+FACTORY_API_KEY
+GO_GITHUB_RUN_TOKEN
+LINEAR_API_KEY
+MERGE_TOKEN
+WORKER_CI_KEY
+== step6 dual-ledger appends ==
+--- gate-ledger.md §2 tail ---
+- 2026-11-21T05:56:00Z｜tool-land｜gate-ledger-revoker·M4｜执法工具面（scripts/key_revoker.sh）｜钥匙一键作废工具落树：repo secret 删除＋hooks 条目退役两动作、作废后回读验证（缺席重试 3×2s）、自动追加双账、生产钥匙 guard list 拒绝（退出码 3）、不存在钥匙 fail-loud（退出码 4）、dry-run 零改动｜evidence：同上目录 01 号
+- 2026-11-21T05:56:00Z｜boundary-add｜gate-ledger-revoker·M4｜归属界（docs/specs/module-capabilities.toml SYS-SCRIPTS）｜syszone 增登 scripts/key_revoker.sh（8＋4）：全仓 100% 可解析保持，契约锁 test_syszone_covers_full_tree 同 PR 登记铁律｜evidence：同上目录
+
+
+--- key-ledger.md tail ---
+- 2026-11-20T20:37:33Z｜final-readback｜GATEWAY_GW_TOKEN＋X-Release-Token｜PR 交付批（本 ledger 追账与 registry status 同批）落账前终局回读：gh secret list 10 名零 GW／release-broadcast 404／其余路由 200 未认证被拒／hooks.json 零 X-Release-Token／origin/main 7e41d95 消费面零引用 grep——两笔作废终态全部保持（06 号证据）｜回读：缺席证明逐项在案（06 号证据）｜zombie-revocations
+
+== 第二轮（05:59Z）删除成功但双账追加被 bash unbound 中断——账补记如下（缺席已在证据留证）==
+== 第三轮全链重演（工具 ${VAR} 定界加固后）==
+== step1 create (fake dummy) ==
+create-exit=0
+== step2 presence count=1 ==
+== step3 revoke ==
+== [secret] REVOCATION_TEST_KEY 作废开始 2026-11-21T06:04:51Z ==
+PRE: REVOCATION_TEST_KEY 在册确认（作废候选：静态零引用）
+ACT: gh secret delete 完成
+READBACK: REVOCATION_TEST_KEY 缺席确认（在册 10 把）
+LEDGER: key-ledger ＋ gate-ledger 各追一条（revoke-executed）
+DONE: 作废链完成 2026-11-21T06:04:54Z（exit 0）
+revoke-exit=0
+== step4 absence ==
+grep-exit=1 count=0
+== step5 roster ==
+BOARD_TOKEN
+CCR_READER_TOKEN
+DISPATCH_STAMP_KEY
+DISPATCH_TOKEN
+DROID_REVIEW_RESOLVE_PAT
+FACTORY_API_KEY
+GO_GITHUB_RUN_TOKEN
+LINEAR_API_KEY
+MERGE_TOKEN
+WORKER_CI_KEY
+== step6 dual-ledger tail ==
+--- gate-ledger.md §2 tail ---
+
+
+- 2026-11-21T06:04:51Z｜key-revoke｜gate-ledger-revoker（scripts/key_revoker.sh）｜钥匙面：REVOCATION_TEST_KEY repo secret｜一键作废执行；回读 gh secret list 缺席（在册 10 把）；动作细节见 key-ledger 同秒条目｜evidence：key-ledger.md 2026-11-21T06:04:51Z 行
+--- key-ledger.md tail ---
+- 2026-11-21T06:04:51Z｜revoke-executed｜REVOCATION_TEST_KEY（repo secret，牺牲品/授权作废面）｜scripts/key_revoker.sh --secret REVOCATION_TEST_KEY（gh secret delete -R hdot123/infraro-core）｜回读：gh secret list 即刻缺席（在册 10 把）｜gate-ledger-revoker

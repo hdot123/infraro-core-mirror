@@ -1,0 +1,13 @@
+# 62 · 活跃文档旧 pin 负探针（TestActiveDocPinSync · 2026-11-25）
+
+== 注入：向接入指南追加含 v0.18.4 的探针注释行，跑 TestActiveDocPinSync
+$ printf '\n<!-- probe: v0.18.4 -->\n' >> docs/onboarding/consumer-onboarding.md && pytest tests/test_documentation_contract.py::TestActiveDocPinSync -q
+
+E   AssertionError: 活跃接入面出现已退役 pin（v0.18.4/v0.19.0）:
+E     docs/onboarding/consumer-onboarding.md:368: <!-- probe: v0.18.4 -->
+E   assert not ['docs/onboarding/consumer-onboarding.md:368: <!-- probe: v0.18.4 -->']
+========================= 1 failed, 2 passed in 0.08s ==========================
+
+== 还原后重跑全文件：25 passed（exit 0）
+
+== 结论：旧 pin 回潮即红（file:line 精确指认），净树全绿——锁真牙。

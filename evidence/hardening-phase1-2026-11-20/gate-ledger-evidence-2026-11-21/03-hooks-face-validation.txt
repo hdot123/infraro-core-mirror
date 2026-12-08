@@ -1,0 +1,21 @@
+== hooks 面活验证（真实 hook id，dry-run 零改动）==
+== [hook] ci-complete 退役开始 2026-11-21T06:06:06Z ==
+PRE: hook id ci-complete 在册确认
+DRY-RUN: 将备份 ~/.factory/webhook/hooks.json → *.retention-20261121.bak (600) → 结构化卸载该 hook → 回读配置缺席＋路由 404 → 双账追加
+DONE: 作废链完成 2026-11-21T06:06:06Z（exit 0）
+dry-run-exit=0
+config-mtime-before=1795201963 15389 after=1795201963 15389 (unchanged=yes)
+== 不存在 hook fail-loud（预期 exit 4）==
+== [hook] X-Never-Existed 退役开始 2026-11-21T06:06:06Z ==
+FAIL-LOUD: hook id X-Never-Existed 不在 hooks 配置（1 条）——无对象可退役（退出码 4）
+absent-hook-exit=4
+== 当前活路由清单（回读面）==
+ci-complete
+ci-failed
+factory-errors
+linear-to-droid
+posthog-error
+wiki-refresh
+== 路由探针：活路由未认证 200／未知 404 ==
+ci-complete→200 (200＝活路由)
+unknown-route→404 (404＝退役/不存在)

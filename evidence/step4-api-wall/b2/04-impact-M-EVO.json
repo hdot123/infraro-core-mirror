@@ -1,0 +1,1 @@
+{"mode": "impact", "root": "<repo-root>", "target": "M-EVO", "consumers": [{"module": "M-CAP", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/evolution_utils.py", "face": "module-level api"}]}, {"module": "M-HOOK", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/evolution_utils.py", "face": "module-level api"}]}]}

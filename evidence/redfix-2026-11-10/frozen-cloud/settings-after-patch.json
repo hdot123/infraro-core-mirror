@@ -1,0 +1,103 @@
+{
+  "result": {
+    "placement": {},
+    "compatibility_date": "2024-12-01",
+    "compatibility_flags": [],
+    "usage_model": "standard",
+    "tags": [],
+    "tail_consumers": [],
+    "logpush": false,
+    "observability": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "redact_query_string": false,
+      "logs": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "persist": true,
+        "invocation_logs": true
+      },
+      "traces": {
+        "enabled": true,
+        "persist": true,
+        "head_sampling_rate": 1
+      }
+    },
+    "annotations": {
+      "workers/triggered_by": "upload"
+    },
+    "bindings": [
+      {
+        "name": "BREAKER_EPOCH",
+        "text": "1",
+        "type": "plain_text"
+      },
+      {
+        "name": "CI_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "DISPATCH_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "GH_DISPATCH_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "GITHUB_WEBHOOK_SECRET",
+        "type": "secret_text"
+      },
+      {
+        "name": "LINEAR_WEBHOOK_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "class_name": "OutboxDO",
+        "name": "OUTBOX",
+        "namespace_id": "de13981de6614ea3964fa7316b2999c6",
+        "type": "durable_object_namespace"
+      },
+      {
+        "name": "POSTHOG_CAPTURE_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "POSTHOG_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "R1_DAILY_BUDGET",
+        "text": "2",
+        "type": "plain_text"
+      },
+      {
+        "name": "R1_MAX_ATTEMPTS",
+        "text": "2",
+        "type": "plain_text"
+      },
+      {
+        "name": "R1_PILOT_UUIDS",
+        "text": "42e12f88-0b92-45b8-8e7b-759e7a59a302",
+        "type": "plain_text"
+      },
+      {
+        "name": "R1_ROUTE_ERROR",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "R1_ROUTE_LINEAR",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "WIKI_TOKEN",
+        "type": "secret_text"
+      }
+    ]
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

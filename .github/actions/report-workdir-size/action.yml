@@ -1,0 +1,38 @@
+# 工作区/内存计量步（2026-11-09 ARC 工作区内存化 mission）：
+# 在 job 末尾发射两行度量日志——WORKDIR_SIZE_BYTES（共享持久 _work 工作区
+# 字节数）与 POD_MEM_PEAK_BYTES（容器 cgroup 内存峰值）。
+# 构造性永不失败：set +e + 全命令兜底 + exit 0，计量步绝不改变 job 结论；
+# if: always() 保证失败/取消结局同样发射。cgroup v2 为主路径，v1 回退，
+# 都不可读时兜底 0。
+name: "Report workdir & pod mem"
+description: "Emit WORKDIR_SIZE_BYTES / POD_MEM_PEAK_BYTES metric lines; never fails the job."
+
+runs:
+  using: "composite"
+  steps:
+    - name: report-workdir-and-mem
+      if: always()
+      shell: bash
+      run: |
+        set +e
+        # F-OBS-04 单次遍历双口径：du -sb 一次全扫，字节列供计量行，人读
+        # 口径由字节换算得出（原形态 du -sb + du -sh 对同一树两次全扫，
+        # 18 个消费 job 每个 ×2 遍历）。人读行为日志行，非解析面。
+        WORKDIR_BYTES=$(du -sb /home/runner/_work 2>/dev/null | cut -f1)
+        echo "WORKDIR_SIZE_BYTES=${WORKDIR_BYTES}"
+        if [ -n "$WORKDIR_BYTES" ]; then
+          echo "workdir size: $(awk -v b="$WORKDIR_BYTES" 'BEGIN {
+            s = b + 0
+            n = 0
+            while (s >= 1024 && n < 5) { s /= 1024; n++ }
+            split("KiB MiB GiB TiB PiB", A, " ")
+            if (n == 0) printf "%d B", s
+            else printf "%.1f %s", s, A[n]
+          }')"
+        fi
+        PEAK=""
+        for f in /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory/memory.max_usage_in_bytes; do
+          [ -r "$f" ] && PEAK=$(cat "$f") && break
+        done
+        echo "POD_MEM_PEAK_BYTES=${PEAK:-0}"
+        exit 0

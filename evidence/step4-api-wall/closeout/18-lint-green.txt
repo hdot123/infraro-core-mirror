@@ -1,0 +1,10 @@
+# scrutiny r1 修复批 lint 复跑（触及面＋services.yaml commands.lint 口径，2026-11-23）
+# 修复面为零 Python 的 evidence/step4-api-wall/closeout/*.md｜.txt，触及面空集＝nothing to check
+
+$ ruff check scripts/ docs/
+All checks passed!
+EXIT=0
+
+$ ruff format --check scripts/ tests/
+238 files already formatted
+EXIT=0

@@ -1,0 +1,133 @@
+{
+  "result": {
+    "environment": "production",
+    "script_tag": "43f21d3511184bc386c344d9b58539b5",
+    "created_on": "2026-09-01T15:17:58.183256Z",
+    "modified_on": "2026-10-11T22:06:44.33005Z",
+    "script": {
+      "created_on": "2026-09-01T15:17:58.183256Z",
+      "modified_on": "2026-10-11T22:06:44.33005Z",
+      "id": "webhook",
+      "tag": "43f21d3511184bc386c344d9b58539b5",
+      "tags": [],
+      "deployment_id": "",
+      "tail_consumers": null,
+      "logpush": false,
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": false,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": true,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "has_assets": false,
+      "has_modules": true,
+      "etag": "a520e0d1f7020e5fcba5ec3834e35d09a370335fd77c7c8e3500213c64918fe1",
+      "handlers": [
+        "fetch",
+        "scheduled"
+      ],
+      "named_handlers": [
+        {
+          "name": "LINEAR_TEAM_REPO_MAP",
+          "handlers": [
+            "INFRA",
+            "GW",
+            "WB",
+            "TIKU",
+            "JX",
+            "YZ"
+          ]
+        },
+        {
+          "name": "OutboxDO",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "admitDispatch",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "capturePostHog",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "dispatchToGitHub",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "isEvolutionEvent",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "linearLabelId",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "parseLinearLabels",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "r1FlagOn",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "reportDispatchOutcome",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "resolveErrorRepo",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "resolveLinearRepo",
+          "handlers": [
+            "class"
+          ]
+        },
+        {
+          "name": "shouldSkipLinearDispatch",
+          "handlers": [
+            "class"
+          ]
+        }
+      ],
+      "last_deployed_from": "wrangler",
+      "migration_tag": "v1",
+      "compatibility_date": "2024-12-01",
+      "usage_model": "standard"
+    }
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

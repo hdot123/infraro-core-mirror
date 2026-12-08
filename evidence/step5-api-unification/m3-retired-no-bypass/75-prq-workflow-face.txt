@@ -1,0 +1,22 @@
+# 75 号件——prq 工作流面 gh 只读活体检查（调度腿死锁终态）
+date: 2026-11-25T09:34Z
+
+== gh workflow list（pr-queue-controller 面）==
+list-exit=0 (空输出=workflow 实体已不存在)
+
+== gh run list（该 workflow 触发史最近 3 条）==
+completed	success	PR Queue Controller	PR Queue Controller	main	workflow_run	42360975430	35s	2026-11-07T09:44:08Z
+completed	skipped	PR Queue Controller	PR Queue Controller	main	workflow_run	42360941689	1s	2026-11-07T09:43:39Z
+completed	skipped	PR Queue Controller	PR Queue Controller	main	workflow_run	42360737669	1s	2026-11-07T09:40:42Z
+runlist-exit=0
+
+== 唯一写者历史锚（信息位保留验证：auto-merge-pipeline 队头注入）==
+435:          # 注入 isQueueHead——禁止快路径自称队头。
+450:          echo "FIFO queue head=${QUEUE_HEAD:-none}; PR #$PR_NUMBER isQueueHead=$IS_HEAD"
+451:          PR_DATA=$(echo "$PR_DATA" | jq -c --argjson ih "$IS_HEAD" '. + {isQueueHead: $ih}')
+src/infra_core/shell/auto_merge_triage.sh:50:#   mergeable 不再以队列资格为门槛（has_merge_queue/is_fifo_head 谓词保留
+src/infra_core/shell/auto_merge_triage.sh:149:    def has_merge_queue(pr):
+src/infra_core/shell/auto_merge_triage.sh:152:    def is_fifo_head(pr):
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

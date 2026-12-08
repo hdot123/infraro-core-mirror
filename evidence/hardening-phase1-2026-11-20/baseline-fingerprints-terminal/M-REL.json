@@ -1,0 +1,42 @@
+{
+  "module": "M-REL",
+  "paths": [
+    ".github/workflows/release-please.yml",
+    "release-please-config.json",
+    ".release-please-manifest.json",
+    ".github/workflows/publish-pypi.yml",
+    "CHANGELOG.md"
+  ],
+  "file_count": 5,
+  "files": [
+    {
+      "path": ".github/workflows/publish-pypi.yml",
+      "sha256": "cdc4c94c69ee8b42ddddaba64774ad4bf78681d8a593178a59973d95b8134a7a"
+    },
+    {
+      "path": ".github/workflows/release-please.yml",
+      "sha256": "ec60c5cf3b68177031837cb04ad6c4359877caf3894cbb92d77196a6c91d67ab"
+    },
+    {
+      "path": ".release-please-manifest.json",
+      "sha256": "2834d38dc3d2d8deb1aeeb9c322198154c96d1bfc10212423ee4bacb2b0099cd"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "df9130cfebef8520b873bd5f8baf221a17fa9cb89a9f73b919133c52e21369cc"
+    },
+    {
+      "path": "release-please-config.json",
+      "sha256": "f0809b9f29bd3b4d595834f4ec619465153c7dcf2f94fa43bbbad09241afb372"
+    }
+  ],
+  "sha256_of_files_payload": "40cbcff79e6ed2929591a3550c4d01668317cc3c3a280ab023cdefdff3a035b2",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

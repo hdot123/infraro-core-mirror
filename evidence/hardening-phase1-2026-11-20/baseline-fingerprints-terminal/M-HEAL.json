@@ -1,0 +1,32 @@
+{
+  "module": "M-HEAL",
+  "paths": [
+    ".github/workflows/droid-review-watchdog.yml",
+    ".github/workflows/droid-review-watchdog-handlers.yml",
+    "scripts/droid_absence_sentinel.sh"
+  ],
+  "file_count": 3,
+  "files": [
+    {
+      "path": ".github/workflows/droid-review-watchdog-handlers.yml",
+      "sha256": "37d376eb10f7f724fa4bf6eeb39b188a86bef863a60f0d80d75e487b502dbbcf"
+    },
+    {
+      "path": ".github/workflows/droid-review-watchdog.yml",
+      "sha256": "57fb864dd297d6fe7878db223fc4dae3ab849ffbb4e977a6e2d9cad8a09df125"
+    },
+    {
+      "path": "scripts/droid_absence_sentinel.sh",
+      "sha256": "44b48695f0521e6d276a685645361f42a9e5f0ab593602ebbe43b65afe73a2af"
+    }
+  ],
+  "sha256_of_files_payload": "2325e6980cc7f2a52a0a3a92148689788601b168169fd489a0c3b912930970fc",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

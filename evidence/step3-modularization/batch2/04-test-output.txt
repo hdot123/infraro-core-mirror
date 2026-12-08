@@ -1,0 +1,31 @@
+# 04 测试输出（契约五件＋功能面六件）
+
+```
+$ .venv-step3/bin/python -m pytest tests/test_modules_toml_contract.py tests/test_module_capabilities_contract.py \
+    tests/test_module_wall.py tests/test_module_wall_ci_wiring.py tests/test_hardening_baseline_contract.py \
+    tests/test_board_sync_workflow.py tests/test_p9_selfheal_chain.py tests/test_fifo_trust_gates.py \
+    tests/test_frontdoor_parse.py tests/test_droid_task_executor.py tests/test_exception_catcher.py -q
+
+842 passed, 1 skipped in 68.98s
+```
+
+skipped 1 例＝tests/test_board_sync_workflow.py:2936「MAX_ARG_STRLEN 仅 Linux 语义」（macOS 平台跳过，与本批无关，CI Linux 腿执行）。
+
+## 契约先行（red-first）记录
+
+登记改判前同一文件（新增 4 断言先红）：
+
+```
+FAILED tests/test_module_capabilities_contract.py::test_surviving_syszone_ids
+FAILED tests/test_module_capabilities_contract.py::test_b2_reclassified_files_resolve_to_target_modules
+FAILED tests/test_module_capabilities_contract.py::test_b2_inline_parse_seam_reason_updated
+FAILED tests/test_module_capabilities_contract.py::test_b2_zero_red_entry_registered
+4 failed, 26 passed in 0.32s
+```
+
+## ruff
+
+```
+$ ruff check src scripts tests
+All checks passed!
+```

@@ -1,0 +1,13 @@
+# 73 号件——extract_linkback 旧自写副本无旁路探针（LB-1，union tree a938fce）
+date: 2026-11-25T09:33Z
+原理：预先在 sys.modules 植入标记版 evolution_utils.extract_linkback_anchor，再从 union 树装载 check_pr_ref_consistency.py；若旧自写三层副本仍活，结果与标记无关（无锚输入→None）；输出 PROBE_MARKER 即唯一活路径=引擎单源委托。
+provenance：包面 import 解析到主检出（editable 安装）——先证 union 树 src/ 与 origin/main 逐字节一致（git diff 空）再引用其语义。
+
+$ /Users/[USER]/infraro-core/.venv/bin/python /tmp/lb_no_bypass_probe.py
+provenance: union src/ == origin/main src/ (byte-identical, empty diff)
+result: PROBE_MARKER
+engine-delegate marker fired: True
+LB1-EXIT=0 (0 红牙预期)
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

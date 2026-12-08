@@ -1,0 +1,28 @@
+# 84 号件——宿主退役仓广播面探针（tree=e19767d 集成终态＋宿主现场）
+date: 2026-11-26T00:25Z
+tree: e19767d（只读探针；锁目录/logs 隔离 /tmp/m3b1-84-*，零宿主副作用）
+
+背景：74 号件帧属 pre-integration union 树验证窗口。本件在集成终态复测宿主面。
+
+== 宿主 repositories.yml engineConsumer: true 计数 ==
+$ grep -c "engineConsumer: true" ~/.factory/config/repositories.yml
+0
+HOST-GREP-EXIT=1
+（0 计数＝清理终态；grep -c 零命中 exit 1 属 grep 语义预期，非失败——
+74 号件同形态口径。退役三仓 memory-core/mencbo/infraro 的 engineConsumer
+声明已在 #857 批清除且集成终态保持零残留。）
+
+== trigger-release.sh --dry-run（REPO_CONFIG=宿主配置；LOCKS_DIR/LOG_DIR 隔离 /tmp）==
+$ REPO_CONFIG=~/.factory/config/repositories.yml LOCKS_DIR=/tmp/m3b1-84-locks \
+  LOG_DIR=/tmp/m3b1-84-logs bash ~/.factory/webhook/scripts/trigger-release.sh \
+  --dry-run vTEST-M3B1-20261126
+=== DRY-RUN MODE ===
+Tag: vTEST-M3B1-20261126
+Lock path: /tmp/m3b1-84-locks/release-announce-vTEST-M3B1-20261126.json
+Selected consumers:
+  (none)
+DRYRUN-EXIT=0
+
+结论：集成终态上宿主广播面对退役仓吸收为空集（engineConsumer 计数=0＋
+dry-run Selected consumers (none)）——退役仓无消费者安静退出形态在
+集成终态保持，与 74 号件 union 帧同结论。

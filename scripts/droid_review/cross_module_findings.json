@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "comment": "跨模块披露台账（刀1 1b M-PUB 主交付，披露不扣押）。六键 schema：fingerprint（=匹配键位规格的 error_class 归并键）/ owning_module（刀0.5 docs/specs/modules.toml 最长前缀归属）/ evidence_anchor（历史 run/pr/file 锚）/ cleanup_knife（该条目的收口刀位）/ status（open=披露中、cleared=已修复待观察、waived=裁定豁免；词表外 fail-closed）/ first_seen（ISO 日期，不得晚于今天）。open 条目无条件进发布 stats 披露分账 ledger_disclosed{count,refs}——零逐 finding 匹配、零抑制、绝不独立触发 exit 3；唯一例外：命中段谓词确认（classify_finding_key 归并键 == fingerprint）且条目 owning_module == finding 所在文件归属模块时，该 finding 仍 blocking（披露不扣押≠本模块自报扣押豁免）。条数上限独立（20，不计基线 10）；ref 通道只从服务端 BASE ref 加载，绝不回落 PR 可影响的工作区。条目只增不扣押：修复确认后 status 置 cleared，两条观察窗无复现后置 waived 或删除条目（删除须在台账 amendment 留痕）。",
+  "entries": [
+    {
+      "fingerprint": "contract_validation",
+      "owning_module": "M-DAR",
+      "evidence_anchor": "run:41633953966#531+pr:502 (reviewSummary str 判死；1a PR #665 键位规格定版)",
+      "cleanup_knife": "刀4",
+      "status": "open",
+      "first_seen": "2026-09-18"
+    },
+    {
+      "fingerprint": "kick_rerun_missing_target",
+      "owning_module": "M-PUB",
+      "evidence_anchor": "derived:file:.github/workflows/droid-review.yml:228 (无 PRT run 无在飞腿 ::error:: 显式红；1b T-P2 静态+行为双锁；销账：刀5-M1 轮询器双胞胎退役，销账判据=T-P2 双锁在位＋显式红语义 ::error::kick-after-qg 实测 droid-review.yml:228，PR #732)",
+      "cleanup_knife": "刀5",
+      "status": "cleared",
+      "first_seen": "2026-10-12"
+    }
+  ]
+}

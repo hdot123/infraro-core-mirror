@@ -1,0 +1,5 @@
+# mpub resolve_owning_module 行为等价对照 transcript（同输入同输出）
+# old=main@9b8a5f0 本地实现 | new=HEAD@a1f3893 委托实现（module_resolution.resolve_delegating）
+# 输入域：真树 tracked 全量 1086 件＋合成边界 6 例（空 TOML/损坏 TOML/文件缺失/登记行缺 id/平手命中/平手未命中）＝1092 例
+# 注：平手命中为唯一理论差异点——共享口径=先登记者胜(M-ZZ)、旧实现=严格>取首个最长（同=M-ZZ），真树无平手两口径全量等价
+# 结果：不一致 0 例 / 共 1092 例

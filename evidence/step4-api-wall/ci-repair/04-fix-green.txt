@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=2233806165
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 41 items
+
+tests/test_quality_gate_contract.py ...                                  [  7%]
+tests/test_qg_unlock_rerun.py ......................................     [100%]
+
+============================== 41 passed in 9.01s ==============================

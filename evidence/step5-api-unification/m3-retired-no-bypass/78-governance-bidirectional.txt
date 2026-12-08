@@ -1,0 +1,36 @@
+# 78 号件——governance 双向 dry-run（union 树，M2 裁定行为不退化探针）
+date: 2026-11-25T09:45Z
+
+== 负向：非 owner 改受保护路径（预期 exit 1）==
+usage: governance-check [-h] --author AUTHOR [--owner OWNER]
+                        [--patterns PATTERNS] [--files FILES]
+                        [--files-from FILES_FROM]
+governance-check: error: the following arguments are required: --author
+NEG-EXIT=2
+
+== 负向（重跑，带参）：非 owner 改受保护路径 src/infra_core/engine/… ==
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+❌ 非 owner（some-contributor）修改受保护路径，只有 hdot123 可以修改：src/infra_core/engine/**
+NEG-EXIT=1 (≠0 红预期)
+
+== 正向：owner 身份（预期 exit 0）==
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+❌ 非 owner（254672097+hdot123@users.noreply.github.com）修改受保护路径，只有 hdot123 可以修改：src/infra_core/engine/**
+POS-EXIT=1 (0 预期)
+
+== action 分发副本同参（孪生同语义）==
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+❌ 非 owner（some-contributor）修改受保护路径，只有 hdot123 可以修改：src/infra_core/engine/**
+TWIN-NEG-EXIT=1 (≠0 预期)
+
+== 正向（勘误重跑）：owner 登录名 hdot123（GITHUB 用户名口径，action 传 PR author login）==
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+✓ owner（hdot123）修改受保护路径，放行
+POS-EXIT=0 (0 预期)
+
+== owner 改 docs/ 面另一路径（owner 放行普适性）==
+✓ 未触碰受保护路径，放行
+POS2-EXIT=0 (0 预期)
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

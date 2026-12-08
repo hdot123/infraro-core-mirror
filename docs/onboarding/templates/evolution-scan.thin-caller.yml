@@ -1,0 +1,31 @@
+# Evolution Scanner thin caller（消费仓模板）
+# 复制后保持文件名 evolution-scan.yml 与 name: Evolution Scan（字节级契约）：
+# heartbeat 引擎按 SCANNER_WORKFLOW = "evolution-scan.yml" 经 gh run list 解析。
+# INFRA-578：cron 分钟位避开 :00/:30 高峰 load-shed 窗口。
+# 接入后 pin 归消费仓主权：复制本模板时 pin 为快照基线，接入后由消费仓
+# 自行管理升级节奏（docs/onboarding/consumer-onboarding.md §6 升级分发）。
+
+name: Evolution Scan
+
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: evolution-scan
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    uses: hdot123/infraro-core/.github/workflows/evolution-scan.yml@7fe49b0db17b3017cd7a123852625462c1bfe3ed # 7fe49b0（与 origin/main 内容等价的快照基线锚，内容等价由 test_uses_sha_pinning_contract 双帧守卫锁定；勿照抄此 SHA——接入后 pin 归消费仓主权，升级跟随 release tag，见 consumer-onboarding §5/§6）
+    permissions:
+      contents: read
+      issues: write
+    secrets:
+      dispatch_token: ${{ secrets.DISPATCH_TOKEN }}
+      linear_api_key: ${{ secrets.LINEAR_API_KEY }}

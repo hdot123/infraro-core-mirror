@@ -1,0 +1,17 @@
+# ut r4mech · 混合变更守卫声明留痕（--changes 模式 transcript）
+# date: 2026-11-24T02:19:39Z · 本批变更集（守卫＋测试触及）带 wall-registry-change 声明
+
+## 无声明帧（RED）
+$ python3 scripts/check_module_wall.py --changes <changeset-without-declaration>
+mode=changes root=... files=2 refs_scanned=2 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: scripts/check_module_wall.py: changeset mixes registry/guard faces (scripts/check_module_wall.py) with functional faces (tests/test_api_scrutiny_fix_contract.py); ...
+exit=1
+
+## 带声明帧（GREEN＋NOTE 留痕）——变更集文件含 '# wall-registry-change: true' 注释行
+$ python3 scripts/check_module_wall.py --changes <changeset-with-declaration>
+mode=changes root=/Users/[USER]/infraro-core files=2 refs_scanned=2 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+exit=0
+
+## 声明行落位：tests/test_api_scrutiny_fix_contract.py docstring 内注释行（行 3）；守卫本体变更＝--impact 推导面（非执法判词）

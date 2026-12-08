@@ -1,0 +1,123 @@
+66 号件——M3 宿主配置清理 transcript（m3-host-config-cleanup · 2026-11-25 · worker 落）
+
+环境：宿主 Mac，仓库 /Users/[USER]/infraro-core，分支 step5-m3-host-config-cleanup
+（基 origin/main 5e5ae87）。宿主配置文件不入 git；全部命令实测。
+
+═══════════════════════════════════════════════════════════
+§1 清理前状态
+═══════════════════════════════════════════════════════════
+
+$ grep -n "engineConsumer" ~/.factory/config/repositories.yml
+14:      - repoKey: memory-core  # OLD WORLD - RETIRED (points to memory system consolidation; default migrated to infraro 2026-09-14)
+25:        engineConsumer: true
+26:      - repoKey: mencbo  # OLD WORLD - RETIRED (business project)
+37:        engineConsumer: true
+38:      - repoKey: infra-core  # OLD WORLD - RETIRED (frozen maintenance)
+49:      - repoKey: ci-templates  # OLD WORLD - RETIRED (archived legacy template)
+57:      - repoKey: gitlab-ci-standards  # OLD WORLD - RETIRED (archived legacy template)
+65:      - repoKey: linear-dashboard  # OLD WORLD - RETIRED (legacy dashboard)
+85:        engineConsumer: true
+91:      - repoKey: gateway-admin  # OLD WORLD - RETIRED (legacy infrastructure)
+
+（仅三条 engineConsumer: true：行 25=memory-core、37=mencbo、85=infraro；
+infra-core 及其余条目本就无此键。grep 含键名注释行——注释行无 true 值语义。）
+
+$ grep -c "engineConsumer: true" ~/.factory/config/repositories.yml
+3
+
+═══════════════════════════════════════════════════════════
+§2 备份（mission artifacts）
+═══════════════════════════════════════════════════════════
+
+$ cp ~/.factory/config/repositories.yml \
+    /Users/[USER]/.factory/missions/5d9660c1-66f1-45b4-93dd-8d75f23e98ce/artifacts/repositories.yml.bak-2026-11-25
+BACKUP_OK
+
+$ wc -l <备份>   → 166
+$ grep -c "engineConsumer: true" <备份>  → 3
+$ shasum -a 256 原文件 备份
+b0ed56cbbe4818814e33204e168e2bd132985c5adb622dee9bc778881ccf729e  ~/.factory/config/repositories.yml
+b0ed56cbbe4818814e33204e168e2bd132985c5adb622dee9bc778881ccf729e  …/artifacts/repositories.yml.bak-2026-11-25
+（逐字节一致；备份可读 head -5 正常）
+
+═══════════════════════════════════════════════════════════
+§3 清理后验证
+═══════════════════════════════════════════════════════════
+
+$ grep -c "engineConsumer: true" ~/.factory/config/repositories.yml
+0                     ← 零残留（grep exit 1 → RESIDUAL_COUNT=0）
+
+$ diff <备份> ~/.factory/config/repositories.yml
+25d24
+<         engineConsumer: true
+37d35
+<         engineConsumer: true
+85d82
+<         engineConsumer: true
+（恰三条目标行删除，其余行零变更）
+
+$ venv python -c "yaml.safe_load(...)"
+YAML_OK teams: 7 repos: 13
+repoKeys: ['memory-core', 'mencbo', 'infra-core', 'ci-templates', 'gitlab-ci-standards', 'linear-dashboard', 'infraro', 'gateway-admin', 'workbot', 'tiku', 'jiaoxue', 'youzy', 'infraro-core']
+（结构完整：条目本体保留裁定，仅摘消费键）
+
+═══════════════════════════════════════════════════════════
+§4 广播面探针（trigger-release.sh --dry-run vs 宿主配置）
+═══════════════════════════════════════════════════════════
+
+$ REPO_CONFIG=$HOME/.factory/config/repositories.yml \
+  LOCKS_DIR=$TMP/locks LOG_DIR=$TMP/logs \
+  bash webhook-scripts/trigger-release.sh --dry-run vTEST-2026-11-25 …
+=== DRY-RUN MODE ===
+Tag: vTEST-2026-11-25
+Lock path: …/locks/release-announce-vTEST-2026-11-25.json
+Selected consumers:
+  (none)
+DRYRUN_EXIT=0
+（发版公告广播面不再含退役仓；一次锁目录/logs 隔离 tmp，零宿主副作用，tmp 已删）
+
+═══════════════════════════════════════════════════════════
+§5 T3-04 探针同步前后对（scripts/livetruth_probes.py）
+═══════════════════════════════════════════════════════════
+
+同步前（EXPECTED=3 vs 宿主清理后真值 0）：
+T3-04 | repositories.yml engineConsumer 计数==3 | FAIL | engineConsumer: true = 0 处（文档口径 3：memory/mencbo/infraro）——漂移需回写 §7.2
+
+同步后（口径常量 0＋标题/docstring 对平）：
+T3-04 | PASS | engineConsumer: true = 0 处
+
+═══════════════════════════════════════════════════════════
+§6 门禁帧（本批全部变更落地后，tip=分支工作树）
+═══════════════════════════════════════════════════════════
+
+$ pytest tests/test_livetruth_probes_contract.py -x -q
+35 passed in 0.16s
+（含新增 TestT304EngineConsumerCountLock 5 例：口径常量锁/注册表标题锁/
+ PASS 行为锁/FAIL 漂移锁/缺失配置锁）
+
+$ pytest tests/test_module_capabilities_contract.py tests/test_modules_toml_contract.py tests/test_mpub_retirement_characterization.py -x -q
+114 passed in 2.31s
+
+$ ruff check scripts/livetruth_probes.py tests/test_livetruth_probes_contract.py
+All checks passed!
+$ ruff format --check <两文件>
+2 files already formatted
+（note: scripts/livetruth_probes.py:109 noqa 指令警告为存量，非本批引入）
+
+$ check_module_wall.py --full-repo
+mode=full-repo files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=0
+clean
+
+$ gen-crosswalk-table.py render → verify
+rendered: evidence/step4-api-wall/closeout/11-crosswalk-table.md (138 lines in generated block)
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+
+$ hardening_baseline.py --verify --ref HEAD --output-dir evidence/step3-modularization/baseline-fingerprints
+verify: OK（16 模块管辖面指纹＋汇总与落盘快照全部一致）
+（注：工作树未提交态对平通过＝落盘快照锚上一提交；本批提交落地后按纪律重跑 —— 见 §7）
+
+═══════════════════════════════════════════════════════════
+§7 提交后复跑（活锚对平）
+═══════════════════════════════════════════════════════════
+
+（提交 hash 与复跑结果见本目录 69 号件——提交落地后由 worker 回填实测行）

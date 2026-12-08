@@ -1,0 +1,483 @@
+{
+ "captured_at": "2026-11-08T14:24Z",
+ "master": {
+  "id": "PVT_kwHODy384c4BqfAx",
+  "number": 31,
+  "title": "standard-board-master",
+  "updatedAt": "2026-11-08T14:23:16Z",
+  "fields": [
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18eg",
+    "name": "Title",
+    "dataType": "TITLE"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18eo",
+    "name": "Assignees",
+    "dataType": "ASSIGNEES"
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho18ew",
+    "name": "Status",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "142dddcd",
+      "name": "未派单"
+     },
+     {
+      "id": "51d9de34",
+      "name": "已派单"
+     },
+     {
+      "id": "1bd241a0",
+      "name": "施工中"
+     },
+     {
+      "id": "93ab7513",
+      "name": "待验收"
+     },
+     {
+      "id": "771420f5",
+      "name": "已验收"
+     },
+     {
+      "id": "a1992f80",
+      "name": "阻塞"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18e4",
+    "name": "Labels",
+    "dataType": "LABELS"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18fE",
+    "name": "Linked pull requests",
+    "dataType": "LINKED_PULL_REQUESTS"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18fQ",
+    "name": "Milestone",
+    "dataType": "MILESTONE"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18fY",
+    "name": "Repository",
+    "dataType": "REPOSITORY"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18fw",
+    "name": "Reviewers",
+    "dataType": "REVIEWERS"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18f8",
+    "name": "Parent issue",
+    "dataType": "PARENT_ISSUE"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18gE",
+    "name": "Sub-issues progress",
+    "dataType": "SUB_ISSUES_PROGRESS"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18gM",
+    "name": "Created",
+    "dataType": "CREATED"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18gU",
+    "name": "Updated",
+    "dataType": "UPDATED"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18gc",
+    "name": "Closed",
+    "dataType": "CLOSED"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho18z4",
+    "name": "Blocked By",
+    "dataType": "TEXT"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho182A",
+    "name": "Source",
+    "dataType": "TEXT"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho183Y",
+    "name": "Scope Guard",
+    "dataType": "TEXT"
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho19IE",
+    "name": "Priority",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "341db596",
+      "name": "P0"
+     },
+     {
+      "id": "27cf8dc5",
+      "name": "P1"
+     },
+     {
+      "id": "1ba514c7",
+      "name": "P2"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho19Oo",
+    "name": "Execution Line",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "a64b547d",
+      "name": "developer"
+     },
+     {
+      "id": "a5b1d693",
+      "name": "tester"
+     },
+     {
+      "id": "a2c45357",
+      "name": "fixer"
+     },
+     {
+      "id": "66f30790",
+      "name": "多线"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho19SM",
+    "name": "Gate",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "7d2cb414",
+      "name": "机器闸"
+     },
+     {
+      "id": "88bece0f",
+      "name": "机器闸+validator"
+     },
+     {
+      "id": "1fb3643e",
+      "name": "里程碑验收"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho19ZQ",
+    "name": "Formal Dispatch",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "062237b6",
+      "name": "未派"
+     },
+     {
+      "id": "65230d9e",
+      "name": "已派"
+     },
+     {
+      "id": "0d620e37",
+      "name": "已收口"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2SingleSelectField",
+    "id": "PVTSSF_lAHODy384c4BqfAxzho19eY",
+    "name": "类别",
+    "dataType": "SINGLE_SELECT",
+    "options": [
+     {
+      "id": "6a41330e",
+      "name": "计划"
+     },
+     {
+      "id": "13b1dcd2",
+      "name": "开发"
+     },
+     {
+      "id": "76ad4678",
+      "name": "Bug"
+     },
+     {
+      "id": "4662d84f",
+      "name": "自愈"
+     },
+     {
+      "id": "f723c48f",
+      "name": "进化"
+     },
+     {
+      "id": "cbd29c9d",
+      "name": "文档"
+     }
+    ]
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho5Ysg",
+    "name": "开始日期",
+    "dataType": "DATE"
+   },
+   {
+    "__typename": "ProjectV2Field",
+    "id": "PVTF_lAHODy384c4BqfAxzho5YtA",
+    "name": "目标日期",
+    "dataType": "DATE"
+   },
+   {
+    "__typename": "ProjectV2MultiSelectField",
+    "id": "PVTMSF_lAHODy384c4BqfAxzho5j2g",
+    "name": "Track",
+    "dataType": "MULTI_SELECT",
+    "multiSelectOptions": [
+     {
+      "id": "e49affe4",
+      "name": "M-SPEC"
+     },
+     {
+      "id": "656d6482",
+      "name": "M-DAR"
+     },
+     {
+      "id": "7d672dd1",
+      "name": "M-PUB"
+     },
+     {
+      "id": "4ce77f75",
+      "name": "M-PREP"
+     },
+     {
+      "id": "8dbd533c",
+      "name": "M-GOV"
+     },
+     {
+      "id": "77223ff3",
+      "name": "M-TIERS"
+     },
+     {
+      "id": "07d37a56",
+      "name": "M-QG"
+     },
+     {
+      "id": "1f71de2f",
+      "name": "M-MERGE"
+     },
+     {
+      "id": "7a3b4dc6",
+      "name": "M-CAP"
+     },
+     {
+      "id": "70184cea",
+      "name": "M-HEAL"
+     },
+     {
+      "id": "ff31fa9b",
+      "name": "M-FIX"
+     },
+     {
+      "id": "54304a9f",
+      "name": "M-EVO"
+     },
+     {
+      "id": "9b77cdc8",
+      "name": "M-RPACK"
+     },
+     {
+      "id": "1179876e",
+      "name": "M-REL"
+     },
+     {
+      "id": "dff03723",
+      "name": "M-OBS"
+     },
+     {
+      "id": "ba1c60ea",
+      "name": "M-HOOK"
+     },
+     {
+      "id": "5c8cd361",
+      "name": "跨模块"
+     },
+     {
+      "id": "7e165895",
+      "name": "流入"
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "id": "PVTV_lAHODy384c4BqfAxzgMb6TE",
+    "name": "Table",
+    "number": 2,
+    "layout": "TABLE_LAYOUT",
+    "sortGroupFilter": {
+     "groupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "sortByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "verticalGroupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "filter": ""
+    }
+   },
+   {
+    "id": "PVTV_lAHODy384c4BqfAxzgMb6TY",
+    "name": "Board",
+    "number": 3,
+    "layout": "BOARD_LAYOUT",
+    "sortGroupFilter": {
+     "groupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "sortByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "verticalGroupByFields": {
+      "totalCount": 1,
+      "nodes": [
+       {}
+      ]
+     },
+     "filter": null,
+     "verticalGroupByFields_named": [
+      {
+       "name": "Status",
+       "dataType": "SINGLE_SELECT"
+      }
+     ]
+    }
+   },
+   {
+    "id": "PVTV_lAHODy384c4BqfAxzgMb6T8",
+    "name": "Roadmap",
+    "number": 4,
+    "layout": "ROADMAP_LAYOUT",
+    "sortGroupFilter": {
+     "groupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "sortByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "verticalGroupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "filter": null
+    }
+   },
+   {
+    "id": "PVTV_lAHODy384c4BqfAxzgMb6UQ",
+    "name": "Bug 视图",
+    "number": 5,
+    "layout": "TABLE_LAYOUT",
+    "sortGroupFilter": {
+     "groupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "sortByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "verticalGroupByFields": {
+      "totalCount": 0,
+      "nodes": []
+     },
+     "filter": "类别:Bug"
+    }
+   }
+  ],
+  "workflows": [
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2-_M",
+    "name": "Auto-add sub-issues to project",
+    "enabled": true
+   },
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2-_E",
+    "name": "Auto-close issue",
+    "enabled": false
+   },
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2-_g",
+    "name": "Item added to project",
+    "enabled": false
+   },
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2--0",
+    "name": "Item closed",
+    "enabled": false
+   },
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2-_U",
+    "name": "Pull request linked to issue",
+    "enabled": false
+   },
+   {
+    "id": "PWF_lAHODy384c4BqfAxzge2--8",
+    "name": "Pull request merged",
+    "enabled": false
+   }
+  ]
+ },
+ "mutations_applied": [
+  {
+   "mutation": "updateProjectV2View",
+   "viewId": "PVTV_lAHODy384c4BqfAxzgMb6UQ",
+   "field": "Bug 视图",
+   "filter_set": "类别:Bug",
+   "response_echo_filter": "类别:Bug"
+  },
+  {
+   "mutation": "updateProjectV2View",
+   "viewId": "PVTV_lAHODy384c4BqfAxzgMb6TE",
+   "field": "Table",
+   "filter_set": "(空串，对齐 #32 字面形态)",
+   "response_echo_filter": ""
+  }
+ ]
+}

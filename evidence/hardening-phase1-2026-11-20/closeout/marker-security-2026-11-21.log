@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
+rootdir: <repo>
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, xdist-3.8.0, timeout-2.4.0
+collected 5570 items / 5005 deselected / 565 selected
+
+tests/test_boundary_guard.py ........                                    [  1%]
+tests/test_budget_guard_recovery_close.py .............................. [  6%]
+                                                                         [  6%]
+tests/test_code_hygiene_audit.py ....................................... [ 13%]
+.................................                                        [ 19%]
+tests/test_code_hygiene_audit_silent_swallow.py ...                      [ 20%]
+tests/test_doc_classification_guard.py ............                      [ 22%]
+tests/test_doc_lane.py ................................................. [ 30%]
+....................                                                     [ 34%]
+tests/test_droid_review_auto_resolve_job.py ............................ [ 39%]
+.......................                                                  [ 43%]
+tests/test_engine_authorization_gate_contract.py ....................... [ 47%]
+........................................................................ [ 60%]
+.                                                                        [ 60%]
+tests/test_error_pattern_detector_silent_swallow.py .....                [ 61%]
+tests/test_fix_has_test_guard.py ..............                          [ 63%]
+tests/test_governance.py ........................                        [ 67%]
+tests/test_guard.py .............                                        [ 70%]
+tests/test_h1_alwayscheck_earlyexit.py ........                          [ 71%]
+tests/test_hardening_baseline_contract.py ............................   [ 76%]
+tests/test_hygiene_mirrors.py ...............                            [ 79%]
+tests/test_module_wall.py ...........................................    [ 86%]
+tests/test_module_wall_ci_wiring.py .......                              [ 88%]
+tests/test_pr_ref_consistency_guard.py .................                 [ 91%]
+tests/test_redact_secrets_behavior.py .............................      [ 96%]
+tests/test_workflow_fqdn_guard.py .....................                  [100%]
+
+=============== 565 passed, 5005 deselected in 68.17s (0:01:08) ================

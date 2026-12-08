@@ -1,0 +1,97 @@
+droid-review 调用面收口批 · 守卫双向探针终态 transcript（2026-11-25）
+分支 step5-m2-droid-review-call-surface · 终态提交见 git log（#849 之上 1 个提交）
+
+================================================================
+§1 变更集双向探针（--changes，mixed-registry-change 判词）
+================================================================
+
+变更集 A（本批三件：module-capabilities.toml＋11 号件＋新契约锁，声明行内嵌）：
+  带声明腿：violations=0，NOTE wall-registry-change declaration present，clean，exit 0
+  去声明腿：violations=1，RED mixed-registry-change（原文见 §3），exit 1
+  → 「无声明改墙」被拦，红探针留痕。
+
+变更集 B（终态复跑：origin/main..HEAD 全量堆叠链 29 文件，含本批与本链前序
+  四批，声明行内嵌）：
+  带声明腿：violations=0 ＋ NOTE 声明留痕，exit 0
+  去声明腿：violations=1，exit 1
+  → 堆叠链终态在守卫 --changes 通道双向判定通过。
+
+================================================================
+§2 终态门禁复跑（修正案终态提交，53 号件在树）
+================================================================
+
+1. 守卫 --full-repo → files=1100 resolved(module=215 syszone=885)
+   unresolved=0 violations=0 clean（rc=0）
+2. 对照表 gen-crosswalk-table.py verify → OK（byte-diff 闭环 rc=0）
+   selftest → PASS（六族 CAUGHT＋clean 对照）
+3. 门禁集＋新契约锁（十文件合跑）：327 passed（100.19s）rc=0
+4. droid-review 家族守卫测试＋硬化基线契约：452 passed（79.63s）rc=0
+5. ruff check . → All checks passed；新契约锁件 format --check 绿
+6. 工作树 clean；engine/droid_review/ 对前置链（#849 head）零 diff
+   （唯一发布器改动件 publish_findings.py 属已批准 #846 mpub 批）
+
+================================================================
+§3 红探针原文留痕（变更集 A 去声明腿）
+================================================================
+
+RED mixed-registry-change: docs/specs/module-capabilities.toml: changeset mixes
+registry/guard faces (docs/specs/module-capabilities.toml) with functional faces
+(evidence/step4-api-wall/closeout/11-crosswalk-table.md,
+tests/test_droid_review_call_surface_contract.py); changing the wall itself
+requires an explicit declaration marker '# wall-registry-change: true' on a line
+of the changeset file — ordinary functional changes must not silently
+self-authorize registry edits
+
+（变更集 B 去声明腿同判词，registry 面扩至三件：module-capabilities.toml、
+modules.toml、scripts/module_resolution.py——#846/#847 前序批登记面，语义同上。）
+
+================================================================
+§4 硬化指纹快照自洽说明
+================================================================
+
+committed summary 的锚指针记录批内中间提交（amend 链一点），快照内容哈希与
+HEAD 树逐 blob 一致（M-SPEC TOML sha256 MATCH，自洽脚本 rc=0）。快照语义=
+「锚定提交的树内容指纹」：修正案链上 TOML 内容不变 ⇒ 哈希不变；锚指针差异
+不构成内容漂移（与 prq 批 504974b 锚/10ded82 头同形——本链既有约定形态；
+--verify --ref HEAD 对平以内容为准）。
+
+================================================================
+§5 PR 链路顺带修与 CI 追溯（PR #850，base=main）
+================================================================
+
+顺带修（第二提交）：#847 governance 双写裁定批改写 actions/governance-check
+判定体后未前移自仓 SHA pin（evolution-governance.yml:48＋thin-caller 模板
+:25 均 pin 87ab0ae）——uses_sha_pinning 契约 HEAD 帧 diff 非空，即 #849 CI
+pytest/type-bundle/quality-gate 三腿红的根因。本批把两处消费面引用锚前移
+4256120（裁定批提交；G-1 forward-pin：origin/main 是 pin 祖先 → main 帧豁免，
+HEAD 帧 diff 空，双帧绿）。另两红（extract_linkback_dedup）为 CI runner 帧
+差异，本分支本地 9 passed（1 skipped 平台性）。
+
+CI 追溯语义（base 选型证据）：ci.yml 只在 pull_request→branches:[main] 触发；
+堆叠 PR（base=feature 分支）不会触发 CI（#846..#849 各自独立 base=main，
+非逐层堆叠 base）。本 PR 初开 base=step5-m2-prq-retirement 零 CI 触发，
+改 base=main（edited 事件不重触发）→ close+reopen（reopened 事件在 types
+名单内）触发 CI/QG/QA 三 run。PR #850 OPEN，auto-merge 异步链承担合并。
+
+批次完成判定：VAL-M2-005 达成。
+
+
+批次完成判定：VAL-M2-005 达成。
+
+================================================================
+链收口与合并后复核（2026-11-25 21:1x，merge commit d4a13ab）
+================================================================
+
+合并：PR #850 squash 并入 main（d4a13ab），main CI 全绿（CI run 45488963685
+success）＋本地门禁复跑 clean/OK/passed。
+
+链收口（用户指出「多 PR 未解决」后裁定执行）：
+- 判定依据：10ded82..main 生产树（src/scripts/actions）零 diff——链四 PR
+  （#846 mpub/#847 governance/#848 linkback/#849 prq）的全部生产内容已由
+  #850 的堆叠分支（squash）携带并入 main；DIFF 件仅为登记/指纹/对照表等
+  #850 批后续演进，非冲突。
+- 处置：#846/#847/#848/#849 关闭（superseded 注释逐 PR 留痕）＋四条链分支
+  远端/本地删除（squash 后提交内容已含于 main，无恢复价值损失）；四 PR
+  均无 linked issue（triad 关单零事项）。
+- 遗留：零。M2 五 feature（mpub/governance/linkback/prq/调用面）全部落地
+  main 并由 main CI 门禁背书。

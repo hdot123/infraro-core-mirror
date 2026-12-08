@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.2, pluggy-1.6.0
+Using --randomly-seed=79079788
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 2 items
+
+tests/test_quality_gate_contract.py F                                    [ 50%]
+tests/test_qg_unlock_rerun.py F                                          [100%]
+
+=================================== FAILURES ===================================
+__ TestQualityGateConcurrency.test_wr_leg_uses_independent_concurrency_group ___
+tests/test_quality_gate_contract.py:661: in test_wr_leg_uses_independent_concurrency_group
+    assert "github.event_name == 'workflow_run'" in group, (
+E   AssertionError: wr 腿必须经 event_name 分叉进独立组；单组键（无分叉）＝死锁根因回潮
+E   assert "github.event_name == 'workflow_run'" in "quality-gate-pr-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || format('run-{0}', github.run_id) }}"
+_ TestUnlockRerunBranches.test_echo_pollution_does_not_mask_true_not_ready_marker _
+tests/test_qg_unlock_rerun.py:284: in test_echo_pollution_does_not_mask_true_not_ready_marker
+    assert _rerun_calls(tmp_path) == ["RERUN_CALLED 101"], (
+E   AssertionError: 真值 NOT_READY 标记须越过其后回显污染行被采纳（取最后一条可解析）
+E   assert [] == ['RERUN_CALLED 101']
+E     
+E     Right contains one more item: 'RERUN_CALLED 101'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_quality_gate_contract.py::TestQualityGateConcurrency::test_wr_leg_uses_independent_concurrency_group
+FAILED tests/test_qg_unlock_rerun.py::TestUnlockRerunBranches::test_echo_pollution_does_not_mask_true_not_ready_marker
+============================== 2 failed in 0.46s ===============================

@@ -1,0 +1,60 @@
+# 声明式镜像清单（M3，VAL-MIRROR-001）
+#
+# 自包含分发副本（composite action 在 caller 仓库运行，无法 import src/）是合法
+# 的重复代码块。此清单内的文件对在 hygiene check_duplicates 中豁免 DUPLICATE
+# 检测——豁免带保险：仅当两文件当前字节一致时生效，任一侧漂移即自动恢复检测。
+#
+# guard_test 指向锁定两副本一致性的 drift 防护测试；改动任一副本时必须双侧
+# 同步并经该测试与 PR 评审。
+#
+# 对账纪律（原子清账）：清单登记后必须同步删除 .evolution/suppress.json 中该
+# 文件对的 CODE_HYGIENE_DUPLICATE_BLOCK 条目（抑制改由豁免承担，suppress 不
+# 重复登记）；反向（删清单不删 suppress）会让下个 tick 重新滴灌 issue。
+
+[[mirrors]]
+path_a = "src/infra_core/engine/droid_review/publish_findings.py"
+path_b = "actions/droid-review-aggregate/publish_findings.py"
+guard_test = "tests/test_droid_review_aggregate_action.py::TestBundledPublishCopy"
+
+# mpub 共享解析器分发包副本（第五步 M2 · 获批切换批，direct_connection
+# mpub-delegates-shared-resolver 缝承载）：发布器切共享解析器后，聚合 action
+# 自包含分发要求 module_resolution.py 随包平铺（caller 仓 runner 无法 import
+# 引擎仓 scripts/）。guard_test 与 publish_findings 对共用 TestBundledPublishCopy
+# 字节锁面（含 bundle 内 module_resolution 平铺副本断言）。
+[[mirrors]]
+path_a = "scripts/module_resolution.py"
+path_b = "actions/droid-review-aggregate/module_resolution.py"
+guard_test = "tests/test_droid_review_aggregate_action.py::TestBundledPublishCopy"
+
+# branch_cleanup 字节孪生三件（第五步 M1 · VAL-M1-001 补登记轨道：此前只有
+# 测试锁无清单登记）。action 自包含分发副本（消费仓 runner 无法 import src/），
+# src/infra_core/shell/ 为权威副本；字节一致由 TestBranchCleanupActionCopies
+# 逐件锁（含 git index mode 一致）。豁免带保险：任一侧漂移即自动恢复检测。
+[[mirrors]]
+path_a = "actions/branch-cleanup/branch_cleanup.sh"
+path_b = "src/infra_core/shell/branch_cleanup.sh"
+guard_test = "tests/test_branch_cleanup_action_copies.py::TestBranchCleanupActionCopies::test_action_copy_matches_src_copy[branch_cleanup.sh]"
+
+[[mirrors]]
+path_a = "actions/branch-cleanup/branch_cleanup_issue.sh"
+path_b = "src/infra_core/shell/branch_cleanup_issue.sh"
+guard_test = "tests/test_branch_cleanup_action_copies.py::TestBranchCleanupActionCopies::test_action_copy_matches_src_copy[branch_cleanup_issue.sh]"
+
+[[mirrors]]
+path_a = "actions/branch-cleanup/branch_cleanup_retired.txt"
+path_b = "src/infra_core/shell/branch_cleanup_retired.txt"
+guard_test = "tests/test_branch_cleanup_action_copies.py::TestBranchCleanupActionCopies::test_action_copy_matches_src_copy[branch_cleanup_retired.txt]"
+
+# governance 判定脚本字节孪生对（第五步 M2 · governance 双写裁定收敛批，
+# direct_connection governance-twin-shared-verdict 缝承载）：src/infra_core/
+# governance.py 为权威正本，actions/governance-check/governance_check.py 为
+# 自包含分发副本（composite action 不能假设 infra-core 包已安装）。第五步 M2
+# 裁定将正本改写为与 action 侧逐字节一致的单源判定体（消除 98% AST 相似
+# 等价双写），此前 suppress.json 的 CODE_HYGIENE_DUPLICATE_BLOCK 真重复条目
+# 同批迁出（豁免改由本清单承担）；豁免带保险：任一侧漂移即自动恢复检测。
+# guard_test 同时锁字节一致（判定行为回归）与包形态（py 自包含模块可
+# python -m infra_core.governance 复用同一 CLI 面）。
+[[mirrors]]
+path_a = "actions/governance-check/governance_check.py"
+path_b = "src/infra_core/governance.py"
+guard_test = "tests/test_governance.py::TestGovernanceActionByteTwin::test_action_script_byte_identical_to_package_module"

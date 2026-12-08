@@ -1,0 +1,18 @@
+# 03 负向探针 transcript（真树红→绿双口径；守卫只扫 tracked，先 add 再验）
+
+```
+$ printf "# probe\n" > scripts/b3-probe-temp-unregistered.sh
+$ git add scripts/b3-probe-temp-unregistered.sh
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=/Users/[USER]/infraro-core files=955 refs_scanned=444 resolved(module=216 syszone=738 unresolved=1) violations=1
+RED unregistered-new-file: scripts/b3-probe-temp-unregistered.sh: file resolves to no module path or system zone
+RED
+probe-red exit=1
+$ git rm --cached scripts/b3-probe-temp-unregistered.sh && rm scripts/b3-probe-temp-unregistered.sh
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=/Users/[USER]/infraro-core files=954 refs_scanned=443 resolved(module=216 syszone=738 unresolved=0) violations=0
+clean
+probe-green exit=0
+```
+
+判词对应：SYS-DOCS 收窄后 scripts/ 新增未登记文件仍红（unregistered-new-file，6+1 区覆盖不变）；移除后回绿（954 件 unresolved=0）。SYS-DOCS 收窄不改变未登记面执法——区只兜底语义通配，执法面零软化。

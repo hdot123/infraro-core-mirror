@@ -1,0 +1,13 @@
+# mixed-registry-change 双向探针（VAL-M1-002 通道复跑，2026-11-25）
+
+== 带声明（--changes，声明行在册）==
+exit=0
+mode=changes root=/Users/[USER]/infraro-core files=4 refs_scanned=4 resolved(module=0 syszone=0 unresolved=0) violations=0
+NOTE wall-registry-change declaration present (wall-registry-change: true)
+clean
+
+== 去声明（同一变更集去声明行）==
+exit=1
+mode=changes root=/Users/[USER]/infraro-core files=4 refs_scanned=4 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/module-capabilities.toml, scripts/check_module_wall.py: changeset mixes registry/guard faces (docs/specs/module-capabilities.toml, scripts/check_module_wall.py) with functional faces (tests/test_api_scrutiny_fix_contract.py, tests/test_inflight_cap_gate.py, tests/test_module_wall.py); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED

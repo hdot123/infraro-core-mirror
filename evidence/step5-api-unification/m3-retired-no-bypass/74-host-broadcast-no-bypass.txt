@@ -1,0 +1,20 @@
+# 74 号件——宿主退役仓广播面无旁路探针（P-H；发版广播吸收=空集终态）
+date: 2026-11-25T09:34Z
+原理：宿主清理后 trigger-release.sh 的消费者选择面对退役三仓必须吸收为空；同时以 #854 分支部署形态的计数函数复核（消解 66 号件帧注 divergence）。锁目录/logs 隔离 tmp 零宿主副作用。
+
+== 宿主配置在册 engineConsumer: true 计数 ==
+0
+(0=清理终态)
+
+== $ REPO_CONFIG=宿主配置 bash webhook-scripts/trigger-release.sh --dry-run vTEST-NOBYPASS-20261125 ==
+=== DRY-RUN MODE ===
+Tag: vTEST-NOBYPASS-20261125
+Lock path: /var/folders/yl/qz0xdxvs36s_jr46sp_l9skh0000gn/T/tmp.nA0loVE7jX/locks/release-announce-vTEST-NOBYPASS-20261125.json
+Selected consumers:
+  (none)
+DRYRUN-EXIT=0
+
+== 消费者选择行 ==
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

@@ -1,0 +1,5 @@
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 19:
+    table: | 15 | M-FIX（autofix 演示件） | module-capabilities.toml:609（schema v5 键集锁） | —（零 api 登记） | 内1·外1·工作流1（内：无（autofix 退役后零仓内跨模块消费）；外：无；工作流：无（droid autofix 已退役：tests/te
+    render: | 15 | M-FIX（autofix 演示件） | module-capabilities.toml:609（schema v5 键集锁） | —（零 api 登记） | 内1·外1·工作流1（内：无（autofix 退役后零仓内跨模块消费）；外：无；工作流：无（droid autofix 已退役：tests/te
+tamper exit: 1

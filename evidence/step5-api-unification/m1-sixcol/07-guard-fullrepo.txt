@@ -1,0 +1,3 @@
+mode=full-repo root=/Users/[USER]/infraro-core files=1055 refs_scanned=448 resolved(module=216 syszone=839 unresolved=0) violations=0
+clean
+guard exit: 0

@@ -1,0 +1,41 @@
+=== probe tree: /tmp/wall-evidence-tree (git archive origin/main + fresh git) ===
+--- VAL-WALL-001 unregistered-new-file
+  [red(with probe)] exit=1
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=824 refs_scanned=438 resolved(module=162 syszone=661 unresolved=1) violations=1
+  RED unregistered-new-file: scripts/evil_probe.py: file resolves to no module path or system zone
+  RED unregistered-new-file: scripts/evil_probe.py: file resolves to no module path or system zone
+  RED
+  [green(removed)] exit=0
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  clean
+--- VAL-WALL-002 non-whitelisted-direct-import
+  [red(with probe)] exit=1
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=1
+  RED non-whitelisted-direct-import: scripts/check_boundary.py: import 'infra_core.engine.droid_review' resolves to src/infra_core/engine/droid_review/__init__.py owned by M-DAR; source owner M-GOV; not on target public API/entry face and no direct_connection whitelist seam M-GOV->M-DAR
+  RED non-whitelisted-direct-import: scripts/check_boundary.py: import 'infra_core.engine.droid_review' resolves to src/infra_core/engine/droid_review/__init__.py owned by M-DAR; source owner M-GOV; not on target public API/entry face and no direct_connection whitelist seam M-GOV->M-DAR
+  RED
+  [green(restored)] exit=0
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  clean
+--- VAL-WALL-002 path-anchor-violation
+  [red(with probe)] exit=1
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=1
+  RED path-anchor-violation: .github/workflows/ci.yml: consumes src/infra_core/engine/evolution_utils.py owned by M-EVO from M-TIERS; target path is not a registered entry of M-EVO and no whitelist seam M-TIERS->M-EVO: - run: python3 src/infra_core/engine/evolution_utils.py
+  RED path-anchor-violation: .github/workflows/ci.yml: consumes src/infra_core/engine/evolution_utils.py owned by M-EVO from M-TIERS; target path is not a registered entry of M-EVO and no whitelist seam M-TIERS->M-EVO: - run: python3 src/infra_core/engine/evolution_utils.py
+  RED
+  [green(restored)] exit=0
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  clean
+--- VAL-WALL-004 boundary-crossing-rename
+  [red(with probe)] exit=1
+  mode=changes root=/private/tmp/wall-evidence-tree files=2 refs_scanned=1 resolved(module=0 syszone=0 unresolved=0) violations=1
+  RED boundary-crossing-rename: scripts/gate1_interface.py: rename moves ownership module:M-QG -> unresolved:unresolved (substrate/gates/gate1_interface.py -> scripts/gate1_interface.py)
+  RED boundary-crossing-rename: scripts/gate1_interface.py: rename moves ownership module:M-QG -> unresolved:unresolved (substrate/gates/gate1_interface.py -> scripts/gate1_interface.py)
+  RED
+  [green(restored)] exit=0
+  mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  clean
+--- full-repo clean + timing x3 (VAL-WALL-003 / VAL-CROSS-001/002)
+  run1: exit=0 elapsed=0.53s :: mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  run2: exit=0 elapsed=0.52s :: mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0
+  run3: exit=0 elapsed=0.51s :: mode=full-repo root=/private/tmp/wall-evidence-tree files=823 refs_scanned=437 resolved(module=162 syszone=661 unresolved=0) violations=0

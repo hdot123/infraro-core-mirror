@@ -1,0 +1,4 @@
+mode=changes root=/Users/[USER]/infraro-core files=2 refs_scanned=2 resolved(module=0 syszone=0 unresolved=0) violations=1
+RED mixed-registry-change: docs/specs/module-capabilities.toml, docs/specs/modules.toml: changeset mixes registry/guard faces (docs/specs/module-capabilities.toml, docs/specs/modules.toml) with functional faces (docs/guides/fullstack-test-plan.md, evidence/step4-api-wall/closeout/11-crosswalk-table.md, scripts/livetruth_probes.py…); changing the wall itself requires an explicit declaration marker '# wall-registry-change: true' on a line of the changeset file — ordinary functional changes must not silently self-authorize registry edits
+RED
+RED_EXIT=1

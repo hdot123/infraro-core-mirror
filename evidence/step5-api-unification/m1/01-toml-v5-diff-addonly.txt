@@ -1,0 +1,602 @@
+diff --git a/docs/specs/module-capabilities.toml b/docs/specs/module-capabilities.toml
+index 7451b1d..83996b9 100644
+--- a/docs/specs/module-capabilities.toml
++++ b/docs/specs/module-capabilities.toml
+@@ -1,5 +1,6 @@
+ # =============================================================================
+-# 模块能力活登记（16 模块 API 面墙 · 第四步 B2 事件/制品/状态契约面）
++# 模块能力活登记（16 模块 API 面墙 · 第四步 B2 事件/制品/状态契约面 →
++# 第五步 M1 schema v5 统一收口三键）
+ # wall-registry-change: true
+ # =============================================================================
+ #
+@@ -44,8 +45,31 @@
+ # （契约测试逐条 isfile/isdir）；符号级条目路径＋符号名逐个在源文件核验
+ # （_defined_symbols，防悬空符号登记）；事件名单核验 workflow display name
+ # 词表（防悬空 producer）；状态读核验路径归属（防自授权读他树）。
++#
++# schema v5（第五步 M1 · 统一收口三键 · VAL-M1-001）：module 段新增三键
++# （逐模块强制在场，缺键＝守卫/契约测试双红）——
++#   callers             内外调用矩阵：internal=仓内跨模块消费点（file:line
++#                       锚或点名）；external=仓外消费面（消费仓模板/工作流
++#                       uses/包消费，含采样日期标注）；workflow=GitHub
++#                       Actions 工作流载体调用点（file:line）。三面清单可
++#                       为空（零调用者也是登记答案），三键本身必须显式在
++#                       场。值域纪律：file:line 锚必须真实在树（契约测试
++#                       逐条核验），不填散文套话。
++#   authorization       授权面（三要素表，全部必填非空）：
++#                       governance_face=治理判定真源（governance owner/
++#                       受保护路径面）；audit_face=消费审计面（engine-
++#                       consumer-audit 或等价审计载体）；token_scope=
++#                       workflow 级 token 权限锚（file:line）。
++#   verification        验证载体（三要素表）：contract_tests=契约/特征化
++#                       测试载体清单（必填非空）；probes=探针登记（文本）；
++#                       probe_notes=验证边界诚实注记（文本，uncovered/
++#                       未执行形态如实成文）。值域纪律同上：载体点名真实
++#                       测试/探针，禁散文套话。
++# 三键为登记面（读校验执法：守卫 _validate_three_keys 存在性/形状 fail-loud；
++# 值真伪由契约测试锚核验＋消费仓抽样交叉）。升级权分离不变：改本文件仍须
++# `# wall-registry-change: true` 声明＋PR→CI→auto-merge 受控链。
+ 
+-schema_version = 4
++schema_version = 5
+ 
+ [meta]
+ owner = "M-SPEC"
+@@ -90,6 +114,33 @@ entry = [
+ api = []
+ guard_test = ["tests/test_modules_toml_contract.py", "tests/test_module_capabilities_contract.py"]
+ 
++# schema v5 三键（M1 · VAL-M1-001）：登记正本无生产运行时消费面——消费方
++# 全在锁载体与执法面（守卫加载/生成器实跑/契约测试）。
++[module.M-SPEC.callers]
++internal = [
++    "scripts/check_module_wall.py:62",
++    "scripts/check_module_wall.py:63",
++    "scripts/hardening_baseline.py:44",
++    "evidence/step4-api-wall/closeout/gen-crosswalk-table.py:271",
++]
++external = ["无（登记正本零仓外消费面；对外面经镜像仓 release 轨道，不直接引用本文件）"]
++workflow = [".github/workflows/ci.yml:429"]
++
++[module.M-SPEC.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:61 check_governance owner 判定）；登记正本改动即改墙本体，须 owner 身份＋wall-registry-change 声明通道"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36 权限面）＋契约测试负例族（登记面漂移即红）"
++token_scope = ".github/workflows/ci.yml:46（顶层 permissions contents: read 最小基线；守卫只读零 GH_TOKEN）"
++
++[module.M-SPEC.verification]
++contract_tests = [
++    "tests/test_module_capabilities_contract.py",
++    "tests/test_modules_toml_contract.py",
++    "tests/test_api_symbol_contract.py",
++    "tests/test_api_collab_contract.py",
++]
++probes = "守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：consumers=[] 零登记消费方）；mixed-registry-change 双向探针"
++probe_notes = "evidence/ 取证面不进守卫引用扫描（SYS-EVIDENCE 豁免区）；生成器只读登记，零回写面"
++
+ [module.M-DAR]
+ entry = [
+     ".github/workflows/droid-review-lead.yml",
+@@ -120,6 +171,38 @@ artifacts = [
+ # 与 direct_connection dar-lead-calls-engine-scripts 同源语义）
+ local_uses = ["engine/"]
+ 
++# schema v5 三键（M1）：droid-review 引擎面（lead/validator/adapter 链）。
++[module.M-DAR.callers]
++internal = [
++    "src/infra_core/engine/droid_review/run_validator.sh:448",
++    "scripts/droid_review/adapt_validated.py:14",
++]
++external = [
++    "无（lead 引擎面零仓外直连消费；对外轨道=镜像仓 thin-caller 模板 droid-review-lead.yml pin，docs/onboarding/consumer-onboarding.md:157）",
++]
++workflow = [
++    ".github/workflows/droid-review-lead.yml:437",
++    ".github/workflows/droid-review-lead.yml:567",
++    ".github/workflows/droid-review-lead.yml:839",
++    ".github/workflows/droid-review-lead.yml:846",
++]
++
++[module.M-DAR.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 src/infra_core/engine/**）；lead 引擎恒用 engine pin 版本（head→engine 覆盖废除，防 PR 供码旁路）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；droid-review 消费授权经 ENGINE_CONSUMERS 变量门（lead workflow authorization 腿，.github/workflows/branch-cleanup.yml:51 同型门）"
++token_scope = ".github/workflows/droid-review-lead.yml:109（顶层 permissions contents: read，job 级最小下放）"
++
++[module.M-DAR.verification]
++contract_tests = [
++    "tests/test_lead_engine.py",
++    "tests/test_droid_review_lead_workflow.py",
++    "tests/test_dar_second_phase_characterization.py",
++    "tests/test_naming_contract.py",
++    "tests/test_uses_sha_pinning_contract.py",
++]
++probes = "lead workflow 引擎 pin 面由 test_uses_sha_pinning_contract TestSelfRepoActionFreshness 双帧（origin/main+HEAD）锁定内容等价"
++probe_notes = "engine 内部逻辑（触发条件/审查行为）本 mission 零变更（施工要求：只收调用面）"
++
+ [module.M-PUB]
+ entry = [
+     ".github/workflows/droid-review.yml",
+@@ -142,6 +225,36 @@ artifacts = [
+ # 消费声明面——reusable workflow call 的跨模块消费显性化）
+ local_uses = [".github/workflows/droid-review-lead.yml"]
+ 
++# schema v5 三键（M1）：findings 发布面（聚合 action＋发布器字节孪生）。
++[module.M-PUB.callers]
++internal = [
++    "scripts/droid_review/publish_findings.py:9",
++    ".github/workflows/droid-review.yml:361",
++]
++external = [
++    "无直连（聚合 action 自包含分发副本经镜像仓轨道，actions/droid-review-aggregate/action.yml:164）",
++]
++workflow = [
++    ".github/workflows/droid-review.yml:561",
++    "actions/droid-review-aggregate/action.yml:164",
++]
++
++[module.M-PUB.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/** 与 src/infra_core/engine/**）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；发布资格面=QG 判官（Quality Gate producer 名单登记）"
++token_scope = ".github/workflows/publish-pypi.yml:33（OIDC trusted publishing，顶层 permissions contents: read 零持久 token）"
++
++[module.M-PUB.verification]
++contract_tests = [
++    "tests/test_publish_findings_baseline.py",
++    "tests/test_publish_findings_blocking_exit.py",
++    "tests/test_publish_findings_crossrun_dedup.py",
++    "tests/test_publish_findings_disclosure_ledger.py",
++    "tests/test_droid_review_aggregate_action.py::TestBundledPublishCopy",
++]
++probes = "字节孪生对（mirrors.toml 登记＋TestBundledPublishCopy 锁）；mpub-resolver 报批件（pending_exceptions mpub-resolver-single-source，M2 处置）"
++probe_notes = "scripts/droid_review 转发壳（adapt_validated.py:14 / publish_findings.py:9）属登记 api 面，委托关系可证"
++
+ [module.M-PREP]
+ entry = [
+     "src/infra_core/engine/droid_review/prepare_lead.sh",
+@@ -150,6 +263,26 @@ entry = [
+ api = []
+ guard_test = ["tests/test_lead_engine.py"]
+ 
++# schema v5 三键（M1）：lead 准备面（diff 打包/会话准备脚本，M-DAR 工作流
++# 经 engine checkout 前缀直调——dar-lead-calls-engine-scripts 缝承载）。
++[module.M-PREP.callers]
++internal = [
++    "src/infra_core/engine/droid_review/run_lead.sh:24",
++    "src/infra_core/engine/droid_review/run_lead.sh:72",
++]
++external = ["无（engine checkout 内部链，零仓外直连消费）"]
++workflow = [".github/workflows/droid-review-lead.yml:437"]
++
++[module.M-PREP.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 src/infra_core/engine/**）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；脚本供给面=lead workflow engine pin（SHA 真源，ref: .github/workflows/droid-review-lead.yml:328）"
++token_scope = ".github/workflows/droid-review-lead.yml:109（顶层 permissions contents: read）"
++
++[module.M-PREP.verification]
++contract_tests = ["tests/test_lead_engine.py"]
++probes = "engine pin 直调面由 test_droid_review_lead_workflow 锚断言锁（direct_connection dar-lead-calls-engine-scripts 同源）"
++probe_notes = "pack_lead_diff DEFAULT_CAP_BYTES 字面同源双锁（run_lead.sh:72 契约锚）"
++
+ [module.M-GOV]
+ entry = [
+     "src/infra_core/governance.py",
+@@ -177,6 +310,36 @@ api = [
+ ]
+ guard_test = ["tests/test_governance.py", "tests/test_boundary_guard.py", "tests/test_doc_classification_guard.py", "tests/test_fix_has_test_guard.py", "tests/test_pr_ref_consistency_guard.py", "tests/test_guard.py"]
+ 
++# schema v5 三键（M1）：治理判定面（governance/guard/守卫族＋action 等价对）。
++[module.M-GOV.callers]
++internal = [
++    "evidence/step4-api-wall/closeout/gen-crosswalk-table.py:271",
++    ".github/workflows/ci.yml:416",
++]
++external = [
++    "docs/onboarding/templates/evolution-governance.thin-caller.yml:25（消费仓 composite action pin 87ab0ae）",
++]
++workflow = [
++    ".github/workflows/evolution-governance.yml:48",
++    ".github/workflows/ci.yml:416",
++    ".github/workflows/ci.yml:429",
++]
++
++[module.M-GOV.authorization]
++governance_face = "governance 判定本体（src/infra_core/governance.py:61 check_governance：owner 放行/非 owner 拒绝）；action 等价对（actions/governance-check/governance_check.py:48）由 11 决策表锁"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）＋CODEOWNERS 审查路由（.github/CODEOWNERS:11 .github/ @hdot123）"
++token_scope = ".github/workflows/ci.yml:46（contents: read 最小基线；checks/issues read 仅守卫 job 下放，ci.yml:385）"
++
++[module.M-GOV.verification]
++contract_tests = [
++    "tests/test_governance.py",
++    "tests/test_boundary_guard.py",
++    "tests/test_pr_ref_consistency_guard.py",
++    "tests/test_governance.py::TestActionScriptEquivalence",
++]
++probes = "governance dry-run 双向（非 owner 改受保护路径 exit 1／owner 放行 exit 0）；extract_linkback 去重归 M2 裁定"
++probe_notes = "check_doc_lane lane 判定由 quality-gate 拉取默认分支自身执行（QG:198 LANE_PY 载体）"
++
+ [module.M-TIERS]
+ entry = [
+     ".github/workflows/ci.yml",
+@@ -201,6 +364,37 @@ probes = [
+     { subject = "tests/test_droid_cli_host_first.py", reads = "T1-11 VERSION_FLOOR_MINOR=200 钉锚" },
+ ]
+ 
++# schema v5 三键（M1）：CI/QA 质量分层面（tier 载体＋setup action 消费面）。
++[module.M-TIERS.callers]
++internal = [
++    ".github/workflows/qa.yml:74",
++    ".github/workflows/release-please.yml:44",
++    ".github/workflows/publish-pypi.yml:77",
++    ".github/workflows/ci.yml:543",
++]
++external = ["无（tier 面零仓外消费；对外轨道=消费仓 reusable workflow 另行登记）"]
++workflow = [
++    ".github/workflows/ci.yml:139",
++    ".github/workflows/ci.yml:365",
++    ".github/workflows/ci.yml:429",
++    ".github/workflows/qa.yml:214",
++]
++
++[module.M-TIERS.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）；tier 配置改动=CI 链变更须 owner 会签"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；actions 配额面=actions-budget-guard（schedule 周巡 .github/workflows/actions-budget-guard.yml:37）"
++token_scope = ".github/workflows/ci.yml:46（contents: read 最小基线，coverage 上传走 token 无关面）"
++
++[module.M-TIERS.verification]
++contract_tests = [
++    "tests/test_ci_structure_contract.py",
++    "tests/test_runner_toolchain_contract.py",
++    "tests/test_setup_venv_action.py",
++    "tests/test_module_wall_ci_wiring.py",
++]
++probes = "本地/文档基线字面探针（probes 键两条）；本地 setup-venv action 结构测试"
++probe_notes = "本 mission 门禁走 services.yaml test 聚焦集（business_policy marker），非 qa.yml 全量（全量在 CI·QA）"
++
+ [module.M-QG]
+ # --impact（schema v4 四面推导，scrutiny r1 修复批）：M-QG 变更的登记消费面
+ # =events（M-MERGE 消费 Quality Gate：auto-merge 合并判定＋pr-queue-controller
+@@ -222,6 +416,34 @@ api = []
+ guard_test = ["tests/test_quality_gate_contract.py", "tests/test_quality_gate_judge.py", "tests/test_gate1_fail_closed.py", "tests/test_gate2_api_retry.py", "tests/test_gate3_release_window.py", "tests/test_gate4_timing_bootstrap.py", "tests/test_qg_unlock_rerun.py", "tests/test_cheap_gates_green.py"]
+ events_consumed = { producers = ["CI", "QA"] }
+ 
++# schema v5 三键（M1）：质量门判官面（QG wr 腿＋判官脚本＋gate1-4）。
++[module.M-QG.callers]
++internal = [
++    ".github/workflows/droid-review.yml:60",
++    ".github/workflows/pr-queue-controller.yml:19",
++    ".github/workflows/auto-merge.yml:80",
++]
++external = ["无（QG 判定面零仓外消费）"]
++workflow = [
++    ".github/workflows/quality-gate.yml:45",
++    ".github/workflows/quality-gate.yml:198",
++]
++
++[module.M-QG.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）；判官供给=默认分支自身拉取（防 PR 供码改判官）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；QG 结论=ruleset required check 单源（运行时投影）"
++token_scope = ".github/workflows/quality-gate.yml:52（checks: write 贴结论／pull-requests: read／actions: write neutral-cancel 本 run）"
++
++[module.M-QG.verification]
++contract_tests = [
++    "tests/test_quality_gate_contract.py",
++    "tests/test_quality_gate_judge.py",
++    "tests/test_gate1_fail_closed.py",
++    "tests/test_qg_unlock_rerun.py",
++]
++probes = "QG 三态矩阵测试（success/neutral/cancelled 承载面）＋判官探测面 fail-safe 文档契约"
++probe_notes = "wr 腿/QG-wr 占位砍存活腿修复留证（#828 ci-repair 批，历史取证档不篡改）"
++
+ [module.M-MERGE]
+ entry = [
+     ".github/workflows/auto-merge.yml",
+@@ -257,6 +479,42 @@ events_consumed.wildcard.review_condition = "D8 审查重开，或仓库 workflo
+ # 本地 uses 消费面：composite/复用工作流目录（entry 之外的本地消费显式登记）
+ local_uses = [".github/workflows/auto-merge-pipeline.yml", ".github/workflows/"]
+ 
++# schema v5 三键（M1）：合并链面（auto-merge/board-sync/queue/exception/branch-cleanup）。
++[module.M-MERGE.callers]
++internal = [
++    ".github/workflows/auto-merge.yml:146",
++    ".github/workflows/merge-board.yml:66",
++]
++external = [
++    "docs/onboarding/templates/branch-cleanup.thin-caller.yml:134（消费仓 branch-cleanup action pin c1839f2）",
++]
++workflow = [
++    ".github/workflows/auto-merge.yml:75",
++    ".github/workflows/board-sync.yml:93",
++    ".github/workflows/pr-queue-controller.yml:18",
++    ".github/workflows/exception-catcher.yml:52",
++    ".github/workflows/branch-cleanup.yml:142",
++    ".github/workflows/auto-merge-pipeline.yml:1021",
++]
++
++[module.M-MERGE.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）；合并授权=单源 ruleset required checks（运行时投影，QG 判词非绿不溜合）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）＋ENGINE_CONSUMERS 授权门（auto-merge-pipeline.yml:116 EXEMPT_REPOS 引擎仓自身豁免）"
++token_scope = ".github/workflows/branch-cleanup.yml:32（顶层 read 基线；写经 dispatch-token PAT 下放）＋board-sync 双 token 分面（MERGE_TOKEN 合并面／BOARD_TOKEN 板面，board-sync.yml:11）"
++
++[module.M-MERGE.verification]
++contract_tests = [
++    "tests/test_auto_merge_workflow_contract.py",
++    "tests/test_auto_merge_gate_contract.py",
++    "tests/test_merge_board.py",
++    "tests/test_branch_cleanup.py",
++    "tests/test_branch_cleanup_action_copies.py",
++    "tests/test_pr_queue_controller.py",
++    "tests/test_merge_dependency_dag_contract.py",
++]
++probes = "三载体字节同步哨（auto_merge_triage）＋wr 名单 13 对对平测试（test_real_tree_workflow_run_names_match_registry）"
++probe_notes = "pr_queue_controller 休眠裁定归 M2（kill switch 默认关；merge_board.sh 头注称退役 vs modules.toml 在册——裁定后本键随批更新）"
++
+ [module.M-CAP]
+ # --impact（schema v4 四面推导，scrutiny r1 修复批）：M-CAP 变更的登记消费面
+ # 面=api（M-EVO scanner import）＋events（M-MERGE 经 droid-task dispatch 链
+@@ -286,6 +544,36 @@ events_consumed = { dispatch = ["droid-task"] }
+ # load_evolution_config 失败语义=缺文件/坏值回 {} 后 resolve fail-closed）
+ state_reads = [".evolution/config.yml"]
+ 
++# schema v5 三键（M1）：在飞容量门面（inflight_cap＋droid-task 执行器）。
++[module.M-CAP.callers]
++internal = [
++    "src/infra_core/engine/evolution_scanner.py:51",
++    "src/infra_core/engine/evolution_scanner.py:55",
++]
++external = ["无（inflight_cap 门面零仓外消费；droid-task 单经 frontdoor 派发面进入）"]
++workflow = [
++    ".github/workflows/droid-task.yml:358",
++    ".github/workflows/droid-task.yml:381",
++    ".github/workflows/droid-task.yml:400",
++    ".github/workflows/droid-task.yml:779",
++    ".github/workflows/droid-task.yml:812",
++]
++
++[module.M-CAP.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 src/infra_core/engine/**）；放行判定=inflight_cap 前门（droid-task.yml:150 注释锚：非授权单零 dispatch 放行）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；前门链=frontdoor Gate 2 team 名册（FRONTDOOR_TEAM_ACTORS fail-closed，droid-frontdoor.yml:40）"
++token_scope = ".github/workflows/droid-frontdoor.yml:48（contents: read；dispatch 经 DISPATCH_TOKEN 专用面）"
++
++[module.M-CAP.verification]
++contract_tests = [
++    "tests/test_inflight_cap_gate.py",
++    "tests/test_evolution_inflight_cap_seam.py",
++    "tests/test_droid_task_executor.py",
++    "tests/test_cap_guide_contract.py",
++]
++probes = "负向：未登记符号内联 import（M3 负探针必须红）；四函数 API 登记面（api 键双形态）符号级核验"
++probe_notes = "四函数内联 import 正规化归 M3（droid-task.yml:358/400/779/812 当前形态已在 api 键登记，迁移后本键随批更新）"
++
+ [module.M-HEAL]
+ entry = [
+     ".github/workflows/droid-review-watchdog.yml",
+@@ -296,6 +584,28 @@ api = []
+ guard_test = ["tests/test_droid_review_watchdog_contract.py", "tests/test_droid_review_watchdog_handlers_workflow.py", "tests/test_droid_absence_sentinel.py", "tests/test_droid_absence_tick_contract.py", "tests/test_heal_probe_tls_hardening.py"]
+ events_consumed = { producers = ["CI", "Droid Auto Review"] }
+ 
++# schema v5 三键（M1）：看护自愈面（watchdog＋absence sentinel）。
++[module.M-HEAL.callers]
++internal = [".github/workflows/droid-review-watchdog.yml:950"]
++external = ["无（看护面零仓外消费）"]
++workflow = [".github/workflows/droid-review-watchdog.yml:117"]
++
++[module.M-HEAL.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；看护对象=droid-review 在飞面（观测只读，零写他模块树）"
++token_scope = ".github/workflows/droid-review-watchdog.yml:133（contents: read 最小基线，job 级按需下放）"
++
++[module.M-HEAL.verification]
++contract_tests = [
++    "tests/test_droid_review_watchdog_contract.py",
++    "tests/test_droid_review_watchdog_handlers_workflow.py",
++    "tests/test_droid_absence_sentinel.py",
++    "tests/test_droid_absence_tick_contract.py",
++    "tests/test_heal_probe_tls_hardening.py",
++]
++probes = "absence sentinel tick 面（watchdog 内联执行，watchdog.yml:949-950）"
++probe_notes = "watchdog 五源监听经 events_consumed 名单对平测试锁（wr 名单登记真源）"
++
+ [module.M-FIX]
+ entry = [
+     "src/infra_core/autofix_demo.py",
+@@ -303,6 +613,26 @@ entry = [
+ api = []
+ guard_test = ["tests/test_autofix_demo.py", "tests/test_droid_autofix_retired.py", "tests/test_droid_autofix_notify_filter.py"]
+ 
++# schema v5 三键（M1）：autofix 退役演示面（demo 载体，零活跃生产消费面）。
++[module.M-FIX.callers]
++internal = ["无（autofix 退役后零仓内跨模块消费）"]
++external = ["无"]
++workflow = ["无（droid autofix 已退役：tests/test_droid_autofix_retired.py 锁定零复活）"]
++
++[module.M-FIX.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:61）；demo 载体非受保护路径，普通 PR 面"
++audit_face = "退役哨=tests/test_droid_autofix_retired.py（零复活锁定）＋engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）"
++token_scope = "无工作流载体（零 permissions 面；退役态无 token 消费）"
++
++[module.M-FIX.verification]
++contract_tests = [
++    "tests/test_autofix_demo.py",
++    "tests/test_droid_autofix_retired.py",
++    "tests/test_droid_autofix_notify_filter.py",
++]
++probes = "退役哨探针（retired 测试即负向探针：autofix 路径复活即红）"
++probe_notes = "demo 载体保留=历史形态说明面；零调用者登记为显式答案（非登记缺席）"
++
+ [module.M-EVO]
+ entry = [
+     ".github/workflows/evolution-scan.yml",
+@@ -325,6 +655,41 @@ api = [
+ ]
+ guard_test = ["tests/test_evolution_scanner.py", "tests/test_evolution_heartbeat.py", "tests/test_version_sync.py", "tests/test_engine_lazy_init.py", "tests/test_evolution_config_budget.py", "tests/test_cli.py", "tests/test_venv_create.py", "tests/test_gh_proxy_contract.py"]
+ 
++# schema v5 三键（M1）：演化扫描面（scanner/heartbeat/version_sync/self_audit
++# ＋CLI 门面＋消费仓 thin-caller 对外轨道）。
++[module.M-EVO.callers]
++internal = [
++    "src/infra_core/cli.py:18",
++    "src/infra_core/cli.py:69",
++    ".github/workflows/evolution-scan.yml:228",
++]
++external = [
++    "docs/onboarding/templates/evolution-scan.thin-caller.yml:25（pin 7fe49b0）",
++    "docs/onboarding/templates/evolution-heartbeat.thin-caller.yml:23（pin 7fe49b0）",
++    "docs/onboarding/consumer-onboarding.md:138（git+ v0.18.4 示例——旧 pin 台账，M3 修正）",
++]
++workflow = [
++    ".github/workflows/evolution-scan.yml:228",
++    ".github/workflows/evolution-heartbeat.yml:218",
++]
++
++[module.M-EVO.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 src/infra_core/engine/**）；扫描放行门=EVOLUTION_SCAN_ENABLED vars 门（evolution-scan.yml:100，宿主直触默认停）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）＋消费仓 thin-caller 版本锚（engine_ref 透传，evolution-heartbeat.yml:45）"
++token_scope = ".github/workflows/evolution-scan.yml:89（contents: read 最小基线，job 级显式声明）"
++
++[module.M-EVO.verification]
++contract_tests = [
++    "tests/test_evolution_scanner.py",
++    "tests/test_evolution_heartbeat.py",
++    "tests/test_version_sync.py",
++    "tests/test_evolution_config_budget.py",
++    "tests/test_cli.py",
++    "tests/test_evolution_inflight_cap_seam.py",
++]
++probes = "CLI 面实跑（infra-cli --help / scan --report-only）；evo-to-cap 缝双向 import 签名锁"
++probe_notes = "消费仓 pin 漂移（v0.18.4 示例/7fe49b0 main-tip）属 M3 台账项（本 mission 不施工消费仓）"
++
+ [module.M-RPACK]
+ entry = [
+     "src/infra_core/packs/",
+@@ -344,6 +709,31 @@ guard_test = ["tests/test_pack_seam_contracts.py", "tests/test_memory_pack_entry
+ # 跨模块状态树读：mirror 清单读（hygiene.load_mirrors fail-open → 全量查重回退）
+ state_reads = [".evolution/mirrors.toml"]
+ 
++# schema v5 三键（M1）：memory pack 审计面（四 entry point＋镜像清单读）。
++[module.M-RPACK.callers]
++internal = [
++    "scripts/ci_health_check.sh:29",
++    ".github/workflows/qa.yml:185",
++]
++external = ["无（pack 面零仓外消费；对外轨道=pypi 发布经 M-REL）"]
++workflow = [".github/workflows/qa.yml:214"]
++
++[module.M-RPACK.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:61）；pack entry point 真源=pyproject [project.scripts]（external_faces SYS-ROOT 条目登记）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；hygiene 镜像清单读=.evolution/mirrors.toml（state_reads 登记面）"
++token_scope = ".github/workflows/qa.yml:74 经 setup-venv（M-TIERS 面）；qa workflow 顶层 permissions 基线同 ci.yml:46 口径"
++
++[module.M-RPACK.verification]
++contract_tests = [
++    "tests/test_pack_seam_contracts.py",
++    "tests/test_memory_pack_entrypoints.py",
++    "tests/test_daily_audit_facade_contract.py",
++    "tests/test_hygiene_mirrors.py",
++    "tests/test_suppress_drift_guard.py",
++]
++probes = "hygiene 镜像豁免双端测试（manifest hit skip / drift restore detection）＋对平测试（ownership_reader_parity）"
++probe_notes = "mirrors.toml 登记轨道扩容（branch_cleanup 孪生对）本批落地；suppress 不重复登记（对账纪律）"
++
+ [module.M-REL]
+ entry = [
+     ".github/workflows/release-please.yml",
+@@ -359,6 +749,33 @@ artifacts = [
+     { name = "publish-pypi-dist-diagnostics", op = "upload", path = ".github/workflows/publish-pypi.yml", consumers = [] },
+ ]
+ 
++# schema v5 三键（M1）：发布面（release-please＋pypi publish＋版本链）。
++[module.M-REL.callers]
++internal = [
++    ".github/workflows/qa.yml:185",
++    "webhook-scripts/poll-releases.sh:58",
++]
++external = [
++    "docs/onboarding/consumer-onboarding.md:157（thin-caller pin 语义面：@<release-tag>）",
++]
++workflow = [".github/workflows/release-please.yml:44"]
++
++[module.M-REL.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）；发布凭据面=OIDC trusted publishing（零持久 token）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）；release-please 凭据守卫=test_release_please_credential_guard"
++token_scope = ".github/workflows/release-please.yml:19（contents: write＋pull-requests: write——release PR/label 面专用）＋publish-pypi.yml:33（read 基线）"
++
++[module.M-REL.verification]
++contract_tests = [
++    "tests/test_release_please_credential_guard.py",
++    "tests/test_publish_pypi_contract.py",
++    "tests/test_publish_pypi_token_hygiene.py",
++    "tests/test_pypi_dist_name_contract.py",
++    "tests/test_release_announce_contract.py",
++]
++probes = "镜像仓 release 只读抽样（gh release list；v0.34.0 现值）；token hygiene 测试（零明文）"
++probe_notes = "对外版本锚=镜像仓 release tag（当前 v0.34.0，2026-10-26）；README v0.19.0 过时表述归 M3 修正台账"
++
+ [module.M-OBS]
+ entry = [
+     ".github/workflows/actions-budget-guard.yml",
+@@ -376,6 +793,29 @@ probes = [
+     { subject = "scripts/repo_health_check.sh", reads = "版本四源读（pyproject/manifest/uv.lock/__init__ 对齐检查，--ci 默认）" },
+ ]
+ 
++# schema v5 三键（M1）：观测面（budget guard/健康探测/遥测覆盖审计）。
++[module.M-OBS.callers]
++internal = [
++    ".github/workflows/ci.yml:543",
++]
++external = ["无（观测面零仓外消费）"]
++workflow = [".github/workflows/actions-budget-guard.yml:37"]
++
++[module.M-OBS.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 .github/workflows/**）；观测=只读探测（零包内写，obs-to-evo 缝语义）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）＋budget guard 自身即配额审计载体"
++token_scope = ".github/workflows/actions-budget-guard.yml:51（顶层 permissions 基线，contents: read）"
++
++[module.M-OBS.verification]
++contract_tests = [
++    "tests/test_budget_gate.py",
++    "tests/test_ci_health_check.py",
++    "tests/test_repo_health_check.py",
++    "tests/test_audit_telemetry_coverage.py",
++]
++probes = "网关冒烟 import 探测（ci_health_check.sh:24 六模块）＋版本四源对齐（repo_health_check --ci 默认）"
++probe_notes = "动态 import 形态经 probe_classification obs-gateway-module-import-smoke 登记承载（静态不可判定）"
++
+ [module.M-HOOK]
+ entry = [
+     "webhook-scripts/",
+@@ -398,6 +838,35 @@ guard_test = ["tests/test_webhook_scripts_manifest.py", "tests/test_sync_webhook
+ # M-HOOK→M-CAP 派发链双端一致——frontdoor/evolution-scan 派发 droid-task 单）
+ events_produced = ["droid-task"]
+ 
++# schema v5 三键（M1）：webhook 前门面（poll/trigger/pending-ci/drift-gate
++# ＋anchor 提取＋平铺部署缝）。
++[module.M-HOOK.callers]
++internal = [
++    "src/infra_core/engine/inflight_cap.py:634",
++    "src/infra_core/engine/inflight_cap.py:635",
++]
++external = [
++    "宿主 cron 面（webhook-scripts/poll-releases.sh 经宿主调度拉起——仓外宿主环境，非仓内执法面）",
++]
++workflow = [".github/workflows/droid-frontdoor.yml:468"]
++
++[module.M-HOOK.authorization]
++governance_face = "governance owner/受保护路径面（src/infra_core/governance.py:19 DEFAULT_PROTECTED_PATTERNS 含 webhook-scripts/**）；派发幂等=dispatch ledger（trigger-droid.sh:771 lib 装载）"
++audit_face = "engine-consumer-audit 周审计（.github/workflows/engine-consumer-audit.yml:36）＋派发台账（dispatch-throttle/heartbeat json 审计面）"
++token_scope = ".github/workflows/droid-frontdoor.yml:48（contents: read；派发写经 DISPATCH_TOKEN 专用面）＋frontdoor Gate 2 team 名册（TEAM_ACTORS fail-closed）"
++
++[module.M-HOOK.verification]
++contract_tests = [
++    "tests/test_webhook_scripts_manifest.py",
++    "tests/test_sync_webhook_scripts.py",
++    "tests/test_write_pending_ci_hardening.py",
++    "tests/test_dispatch_ledger.py",
++    "tests/test_webhook_anchor.py",
++    "tests/test_drift_gate.py",
++]
++probes = "sha256 对账锁（MANIFEST CROSS_DIR_MAPPINGS 四件套，MANIFEST.sh:82）；extract_linkback_anchor 消费链（inflight_cap.py:634 → evolution_utils.py:501）"
++probe_notes = "平铺部署缝（hook-to-evo-flat-deploy）登记承载部署副本 import 面；extract_linkback 去重归 M2 裁定"
++
+ # =============================================================================
+ # 对外面登记表（第四步 B3 · VAL-SYS-002）：系统区对外接口从 charter 散文收缩
+ # 为可判定条目。每条五键（zone/face/kind/subject/basis）——kind 词表

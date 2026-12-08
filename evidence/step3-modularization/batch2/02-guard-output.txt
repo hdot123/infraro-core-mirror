@@ -1,0 +1,32 @@
+# 02 守卫输出（--full-repo 三时点）
+
+## 批前（2708cd0 工作树，登记前）
+
+```
+mode=full-repo root=/Users/[USER]/infraro-core files=895 refs_scanned=439 resolved(module=179 syszone=716 unresolved=0) violations=0
+clean
+```
+
+## 批后（登记改判 9 件＋删 2 区后）
+
+```
+mode=full-repo root=/Users/[USER]/infraro-core files=895 refs_scanned=439 resolved(module=188 syszone=707 unresolved=0) violations=0
+clean
+```
+
+迁移计数核对：resolved module +9（179→188）、syszone -9（716→707），恰等于批2 改判 9 件；unresolved 恒 0。
+
+## --references 五 workflow（批后）
+
+```
+.github/workflows/ci.yml                exit=0 clean
+.github/workflows/board-sync.yml        exit=0 clean
+.github/workflows/selfheal-bootstrap.yml exit=0 clean
+.github/workflows/droid-frontdoor.yml   exit=0 clean
+.github/workflows/exception-catcher.yml exit=0 clean
+```
+
+ci.yml 零违规证明 check_zero_red.sh（ci.yml:713 消费行 `bash scripts/check_zero_red.sh`）经 M-QG entry 化解；
+board-sync/selfheal（M-MERGE 自消费同模块恒绿）、frontdoor（M-CAP 自消费）改判后执法语义成立。
+
+## 负向探针（红→绿，transcript 见 03 号）

@@ -1,0 +1,45 @@
+# mirror tag ↔ 引擎仓 tag SHA 对平（交付链忠实性锚，采样 2026-11-24）
+# 命令：git ls-remote --tags https://github.com/hdot123/infraro-core-mirror.git（远端）
+#        git rev-parse <tag>^{commit}（引擎仓本地，只读）
+
+## 远端 mirror tags（ls-remote）
+20bbb7fe28a51f4b3c530d69e2cd0f43d4264fcc	refs/tags/v0.28.0
+734f92cf67a3b87bcdee2fd0e211bbeef810b4f4	refs/tags/v0.30.0
+62bb9442c5fb520fafb6a850af528e9bc6f310f1	refs/tags/v0.31.0
+9fa8703b6598d7e63b1fbe5a69fe758245ca48e9	refs/tags/v0.34.0
+
+## 引擎仓本地 tags（rev-parse）
+v0.28.0 4079cf27b0d9d4258f36004afa8f842b2f0565d4
+v0.30.0 a59b32813edbe934416fed5349d9938801a1429f
+v0.31.0 8b8b4245979302adf0be27f6dce26a6ae7717a76
+v0.34.0 b0294bcd6dc037fbdda0310e41aba08e8441992b
+
+## 判读（2026-11-24 scrutiny r1 N6 修正措辞；含只读复核实测）
+
+**SHA 口径**：四对 commit SHA **全部不同**（mirror vs 引擎——上方两列即证）。
+镜像快照带独立镜像仓自身的历史头（sync-release 在镜像仓重建提交谱系），commit
+SHA 逐字相同在结构上不可能；原文「四对 SHA 逐一对平」系措辞错误，SHA 数据本身
+无错误。交付忠实性**不以 commit SHA 对平断言**，改按消费面内容对平断言：
+
+**内容对平口径（2026-11-24 只读复核实测；`git fetch --no-tags` 镜像 tag ＋
+`git ls-tree -r` 双侧逐 blob 对比，零写入零 push）**：
+
+- **composite actions（消费面之一）**：`actions/**` 四 tag 全量逐 blob
+  **字节一致**（v0.28.0/0.30.0/0.31.0/0.34.0 各 9/9 blob_equal，mirror_only=0
+  engine_only=0 differ=0）——消费仓 composite action 引用交付零漂移。
+- **reusable workflows（消费面之二）**：mirror 侧同名 workflow 为引擎内容加
+  **机械改写**——仓名替换（`hdot123/infraro-core`→`...-mirror`，含 git+ 安装
+  URL/exempt-repo 默认值/self-run 判等条件）＋`uses:` 引擎 pin 改写为镜像 tag
+  pin（v0.31.0/v0.34.0 实测：evolution-heartbeat/evolution-scan＝纯仓名替换即
+  一致；auto-merge-pipeline＝仓名替换＋uses pin→tag 两处；watchdog-handlers/
+  setup-labels＝字节一致零改写）。v0.28.0/v0.30.0 旧快照含额外历史差异，本件
+  **不逐字重构全变换**，只断言：差异集中在上述两类机械改写面，无业务逻辑
+  分叉证据。
+- mirror 树含引擎树没有的少量文件（历史旧快照/镜像侧台账件），引擎侧文件
+  清单为镜像侧超集方向相反的子集——不在消费引用面（消费仓 uses 只指
+  workflows＋actions 两目录），不影响交付忠实性结论。
+
+**结论**：四对 SHA 逐对不同（镜像快照独立提交谱系，结构使然）；消费面内容
+对平成立（actions 字节一致＋workflows 机械改写两类），sync-release 机械镜像
+在消费引用面上无业务逻辑漂移证据。M4 消费本件时按本口径引用，不得引用旧
+「SHA 对平」措辞。

@@ -1,0 +1,87 @@
+{
+  "module": "M-TIERS",
+  "paths": [
+    "runner-tools.toml",
+    ".github/actionlint.yaml",
+    ".github/dependabot.yml",
+    ".github/actions/setup-venv/",
+    ".github/actions/setup-byom-go-github/",
+    ".github/actions/ensure-jq/",
+    ".github/workflows/ci.yml",
+    ".github/workflows/qa.yml",
+    "scripts/livetruth_probes.py",
+    "scripts/cli_smoke_test.sh",
+    ".github/workflows/runner-image-pin-sentinel.yml",
+    "docs/guides/fullstack-test-plan.md",
+    "docs/infrastructure/ci-runner-queue-criteria.md",
+    "docs/onboarding/templates/actionlint.yaml"
+  ],
+  "file_count": 14,
+  "files": [
+    {
+      "path": ".github/actionlint.yaml",
+      "sha256": "5711efbaf3781574c8d96bd69de930716046a3f0465d3ec663b8e564e5fe00e4"
+    },
+    {
+      "path": ".github/actions/ensure-jq/action.yml",
+      "sha256": "a4851aacdf05c6a25e44b48f9298edf04cac6ee073d8daff14c9a1c3d2f08885"
+    },
+    {
+      "path": ".github/actions/setup-byom-go-github/action.yml",
+      "sha256": "94cf2f375dd89b18f0dfd6fd7d203d8dd8e9c61f4e1336fcb54409d3bdc08740"
+    },
+    {
+      "path": ".github/actions/setup-venv/action.yml",
+      "sha256": "d6d7134677983ce992cb0635f5eceed27030599a7e3b1e20ffe1ea0ca4f24544"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "sha256": "8e1c9d9b67a3bb7f58f1f0e34db99fabe9b8ddf343b4f3732875b5e7599be42b"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "74a8b4c2e0e4e04c33542851820ab11fb62ad73a64e7a05b5c609c44e39ea550"
+    },
+    {
+      "path": ".github/workflows/qa.yml",
+      "sha256": "cfd8c9bc11d52459fa00d5c675b28568652e4a1c4aa3c7a06bdfa6da6c8ad893"
+    },
+    {
+      "path": ".github/workflows/runner-image-pin-sentinel.yml",
+      "sha256": "c5b342b339ca9ba98139fc2dfe89f692407e9e7030f0fbd6c5448752ccfc4cde"
+    },
+    {
+      "path": "docs/guides/fullstack-test-plan.md",
+      "sha256": "829ccce552321ff527c2cf901915378c8ad985b8f8f0b4f31c0650c61ec78c04"
+    },
+    {
+      "path": "docs/infrastructure/ci-runner-queue-criteria.md",
+      "sha256": "80f91f03242fbbb48457102ec7948f8380674aed8c2a267de749c1603d699617"
+    },
+    {
+      "path": "docs/onboarding/templates/actionlint.yaml",
+      "sha256": "123e6e3c04e18e76513883a294f406b91724bb97836435729157c1789d2a6cda"
+    },
+    {
+      "path": "runner-tools.toml",
+      "sha256": "165eaaeeefdff470ed5d286ab6e25a23243dcd94cf2abda93c95c2c838aa0325"
+    },
+    {
+      "path": "scripts/cli_smoke_test.sh",
+      "sha256": "ef02789f1da7672c534af5cf915f22f905e7f938141bf94c20c73551c9e9ba67"
+    },
+    {
+      "path": "scripts/livetruth_probes.py",
+      "sha256": "66241d7b5111c45c42082109f54c7f598430805f0f9515f8e304b5af7fd2b75f"
+    }
+  ],
+  "sha256_of_files_payload": "72c171c58c0b5df504e48a61ce41d96b3521cefcfeaa2d326ee7f20e0d5405ba",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

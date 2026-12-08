@@ -1,0 +1,5 @@
+# scrutiny r1 修复批守卫 full-repo 复跑（2026-11-23）
+# 基线＝04 号件 exit 0 violations=0 files=998（修复后本机树含 closeout 修复件，计数顺延属预期）
+mode=full-repo root=/Users/[USER]/infraro-core files=1013 refs_scanned=447 resolved(module=216 syszone=797 unresolved=0) violations=0
+clean
+EXIT=0

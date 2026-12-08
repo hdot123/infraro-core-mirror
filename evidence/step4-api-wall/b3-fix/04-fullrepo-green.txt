@@ -1,0 +1,2 @@
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=0
+clean

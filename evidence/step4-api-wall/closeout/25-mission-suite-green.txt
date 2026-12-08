@@ -1,0 +1,7 @@
+# r3 修复批 mission 套复跑（2026-11-24，ut-r2-findings 修复批终态树全窗口重跑；套件判定面=scripts/tests 行为契约，evidence 文本件后继润色不在判定面）
+# command: python3 -m pytest tests/test_module_wall.py tests/test_module_wall_ci_wiring.py tests/test_module_capabilities_contract.py tests/test_modules_toml_contract.py tests/test_hardening_baseline_contract.py tests/test_api_symbol_contract.py tests/test_api_collab_contract.py tests/test_api_b3_contract.py tests/test_api_scrutiny_fix_contract.py tests/test_api_adv_r1_contract.py tests/test_tree_probe_lock_contract.py -q
+# 2026-11-24（r3 修复批，本批零 tests/scripts 改动——套件判定面与 r2 批字节一致）
+..........                                                               [100%]
+
+======================= 334 passed in 140.29s (0:02:20) ========================
+exit=0

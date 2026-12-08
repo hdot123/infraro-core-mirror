@@ -1,0 +1,114 @@
+[
+  {
+    "mergeCommit": {
+      "oid": "5c15514abd629ff22f591073df3473583b2ab3db"
+    },
+    "mergedAt": "2026-11-10T01:46:07Z",
+    "number": 608,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "513094d7928a7f2918fcff59840ea91d8beb4876"
+    },
+    "mergedAt": "2026-11-10T04:42:13Z",
+    "number": 609,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "2916af6a5cc872e26ba5ea49921522c2a42c0b55"
+    },
+    "mergedAt": "2026-11-10T08:18:11Z",
+    "number": 610,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "98652c5258eb67a86b3c6fda705bc74e107722e8"
+    },
+    "mergedAt": "2026-11-10T09:07:47Z",
+    "number": 611,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "3870e9c4b754ac92b7e3058218467461c3faba21"
+    },
+    "mergedAt": "2026-11-10T11:30:00Z",
+    "number": 613,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "c8807bc8b7b8002b1142e5e0858269f8921c6d9c"
+    },
+    "mergedAt": "2026-11-10T14:23:56Z",
+    "number": 614,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "444ff972df118c36b3e37e9273a5b3ce16e1985c"
+    },
+    "mergedAt": "2026-11-10T17:50:09Z",
+    "number": 615,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "1fcb0f8dacd6823b3de5dd2d953b33660d34a1ee"
+    },
+    "mergedAt": "2026-11-10T18:36:30Z",
+    "number": 616,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "aea59f438f9abd00b817bc99a4c398795685204e"
+    },
+    "mergedAt": "2026-11-11T00:15:52Z",
+    "number": 617,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "f393225f5ea038b8c0824011b2d1cb613a006e87"
+    },
+    "mergedAt": "2026-11-11T01:34:39Z",
+    "number": 618,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "6da8cc4420029f3bbddc904fbea3782e4c2982d9"
+    },
+    "mergedAt": "2026-11-11T03:08:54Z",
+    "number": 625,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "ac5cea0d0106a980b0f09b15211267ea0876f97b"
+    },
+    "mergedAt": "2026-11-11T04:52:04Z",
+    "number": 627,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "2b1032d69d7ed3a9be8e03b554b35135edd49621"
+    },
+    "mergedAt": "2026-11-11T05:32:07Z",
+    "number": 633,
+    "state": "MERGED"
+  },
+  {
+    "mergeCommit": {
+      "oid": "33435514bcd8e698cb9cc329c2e2ec02f633de4f"
+    },
+    "mergedAt": "2026-11-11T06:09:19Z",
+    "number": 634,
+    "state": "MERGED"
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "module": "M-RPACK",
+  "paths": [
+    "src/infra_core/packs/",
+    "docs/guides/cli-reference.md"
+  ],
+  "file_count": 14,
+  "files": [
+    {
+      "path": "docs/guides/cli-reference.md",
+      "sha256": "0ed95a025ef57edb77646f239d4f5b8029f51b89cb432ceefad7c082ee71ffd5"
+    },
+    {
+      "path": "src/infra_core/packs/__init__.py",
+      "sha256": "500e09f6062c95f6064518278df42f2d844eb10e120f6ca6bb70f2a0eb519627"
+    },
+    {
+      "path": "src/infra_core/packs/memory/__init__.py",
+      "sha256": "a7c8d5ad8933e9f83a2af399ce5fffc4323db60057eaa1c895354ea3d5016aa5"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_base.py",
+      "sha256": "f0cd9bb4bd70f6f13fda9826c5e9930280c97deaf7a4ac27906adb89ed81de3d"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_checks.py",
+      "sha256": "62f2b0837a4855a01178d27cf893b3e8525bc1baf4e81d78d5fd811878f48bc8"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_cli.py",
+      "sha256": "92ecc3b15fe24b2011fbd5b226f5481294484b73ef70f17b376d6d9412937013"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_infra.py",
+      "sha256": "d839ec967898cf266b7cbb5ea8f8b00753145535681a66fc59bf5b7e7d449c1a"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_report.py",
+      "sha256": "5e30db0372b06413676fb7212865d04f34a2162f89af4a26a49fc3230ad74716"
+    },
+    {
+      "path": "src/infra_core/packs/memory/daily_audit.py",
+      "sha256": "605baa6a6c07193562466d12d59e751062e6ed24a4a21a0344a4e5abb011e4a4"
+    },
+    {
+      "path": "src/infra_core/packs/memory/error_patterns.py",
+      "sha256": "2bd87e991f3b9a39f9c907411c5881bea5d45b775ed346086b6310f60b02e0db"
+    },
+    {
+      "path": "src/infra_core/packs/memory/hygiene.py",
+      "sha256": "5fb1856d95b712176636f4ab2edc4652a74bd1da88f887ee3808def095e73e89"
+    },
+    {
+      "path": "src/infra_core/packs/memory/layout_audit.py",
+      "sha256": "63a789c808dd3a52ac707809bc5c7edefe5c531a179a46e376ef956ba7b9ba40"
+    },
+    {
+      "path": "src/infra_core/packs/memory/ownership_reader.py",
+      "sha256": "011352eddd1e832d81da2b19bb6af87d5e4e3b32ae6a4459b7004f0497488ec0"
+    },
+    {
+      "path": "src/infra_core/packs/memory/pack.py",
+      "sha256": "a6fb32fd1f2ed206d63ea2160271854f661049333e64597711ef64e486fefe8f"
+    }
+  ],
+  "sha256_of_files_payload": "8d37acfb99bd5f08ce06b38404261b8a2765dfa65fe1cb24e40ab5e2d170bc33",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

@@ -1,0 +1,25 @@
+# race-fix 循环复跑留证（CI test-groups 同口径 -n 4 --dist loadgroup，零竞态复现 ≥3 轮/片）
+# run: pytest -q -m <slice> -n 4 --dist loadgroup --no-cov -p no:cacheprovider
+# 竞态背景：run 45087850044 on 0eb367d，test-groups security 腿 1 failed/710 passed
+#   test_verify_cli_roundtrip_tmp_snapshot_exit_zero 报 M-GOV files/sha256/汇总指纹三处不一致
+
+== security round 1 ==
+======================== 729 passed in 74.37s (0:01:14) ========================
+== security round 2 ==
+======================== 729 passed in 69.74s (0:01:09) ========================
+== security round 3 ==
+======================== 729 passed in 66.77s (0:01:06) ========================
+== business_policy round 1 ==
+======================= 1559 passed in 86.02s (0:01:26) ========================
+== business_policy round 2 ==
+======================= 1559 passed in 82.74s (0:01:22) ========================
+== business_policy round 3 ==
+======================= 1559 passed in 86.53s (0:01:26) ========================
+== schema round 1 ==
+======================= 1290 passed, 3 skipped in 32.79s =======================
+== schema round 2 ==
+======================= 1290 passed, 3 skipped in 30.54s =======================
+== schema round 3 ==
+======================= 1290 passed, 3 skipped in 33.24s =======================
+== stress: security -n 8 (pytest job 同款) ==
+======================== 729 passed in 86.40s (0:01:26) ========================

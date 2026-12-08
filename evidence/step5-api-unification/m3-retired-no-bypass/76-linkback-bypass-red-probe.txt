@@ -1,0 +1,86 @@
+# 76 号件——extract_linkback 旁路复活探针（LB-2：登记面吸收性证明）
+date: 2026-11-25T09:34Z
+
+== LB-2①: 裸名 fallback 复活注入（改 union 树脚本，注册表零变更）==
+fallback 注入完成：包面 ImportError 时回落裸名 evolution_utils（登记面未更新）
+inject-exit=0
+
+== LB-2①守卫实跑（fallback 在场，登记未动）==
+GUARD-EXIT=0 (≠0 红预期)
+mode=full-repo root=/private/tmp/step5-union-prb files=1126 refs_scanned=450 resolved(module=216 syszone=910 unresolved=0) violations=0
+
+== LB-2② 差异探针A: 模块级顶层裸名 import（排除嵌套捕获假设）==
+已撤销①注入；已注入②模块级裸名 import evolution_utils
+GUARD-BARE-EXIT=0
+mode=full-repo root=/private/tmp/step5-union-prb files=1126 refs_scanned=450 resolved(module=216 syszone=910 unresolved=0) violations=0
+
+== LB-2 机制确认：守卫 import 捕获的裸名解析路径（读源码实证，非推断）==
+913:def _defined_symbols(path: Path) -> set[str]:
+934:        elif isinstance(node, ast.ImportFrom) and not node.level:
+1032:    文件/纯 import 片段）时，ast.walk 取全部 Import/ImportFrom——复合语句
+1065:            elif isinstance(node, ast.ImportFrom):
+1192:            elif isinstance(node, ast.ImportFrom) and node.module:
+1237:        elif isinstance(node, ast.ImportFrom) and node.module:
+
+-- 捕获归一化片段（import 目标如何映射到归属）--
+
+== LB-2② 旧自写副本体复活探针（AST 结构锁实牙验证；pre_cutover fixture blob 原字节）==
+（脚本已还原 union 基线形态）
+
+== LB-2③ 旧副本体复活实牙（AST 结构锁＋等价锁，union 树实证）==
+CLEAN-EXIT=0 (0 预期)
+
+============================== 7 passed in 0.07s ===============================
+旧副本体取自 pre_cutover fixture（blob 钉源）：函数节行数 58
+已用旧副本体替换委托壳 extract_linkback_from_comments（复活注入）
+
+== LB-2③ 重做（2026-11-25 同日勘误：首次注入切片错位——fixture 行号切 union 文件行产生头部重复＋委托壳未替换，7 passed 为无效帧，帧作废重跑）==
+Traceback (most recent call last):
+  File "<stdin>", line 21, in <module>
+AssertionError: 委托壳仍残留——替换失败
+inject-exit=1
+REVIVE-EXIT=1 (≠0 红预期)
+=========================== short test summary info ============================
+FAILED tests/test_extract_linkback_dedup.py::TestEquivalence::test_same_input_same_output_against_pinned_pre_cutover_copy
+FAILED tests/test_extract_linkback_dedup.py::TestEquivalence::test_delegation_resolves_to_engine_single_source
+FAILED tests/test_extract_linkback_dedup.py::TestEquivalence::test_production_tiers_covered_by_equivalence_matrix
+FAILED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_no_tier_regex_left_in_guard_script
+FAILED tests/test_extract_linkback_dedup.py::TestStructuralLocks::test_guard_script_is_delegation_shell
+FAILED tests/test_extract_linkback_dedup.py::TestFlatLayoutFallback::test_engine_dir_fallback_yields_same_result
+========================= 6 failed, 1 passed in 0.12s ==========================
+RESTORED-EXIT=0 (0 预期)
+
+============================== 7 passed in 0.06s ===============================
+
+== LB-2③ 判读勘误（同日）==
+上段「委托壳仍残留」AssertionError 是注入自检的误报：模块级缓存声明
+`_extract_linkback_anchor: Callable[...] | None = None`（行 52）按设计在
+函数体外保留，字符串检查把它当成了壳残留。实际替换已生效——证据链：
+（a）注入后 pytest 恰 6 failed＝等价 3（对照钉源 copy/委托可证/分层覆盖）
+＋结构锁 2（tier regex 残留/委托壳形态）＋平铺 fallback 1，exit 1；
+（b）还原后 7 passed，exit 0。REVIVE-EXIT=1 为真实红帧，RESTORED-EXIT=0
+为真实绿帧。LB-2 结论成立：旧副本体复活=结构性必红（Form-A 无绕墙）。
+
+== LB-2①/② GREEN 判读（非绕墙，登记台账既有形态）==
+裸名形态守卫绿的原因（机制实证）：守卫 import 捕获按「候选路径→归属」解析，
+scripts/ 下裸名 `evolution_utils` 不解析到任何归属文件（refs_scanned 停在
+450，零新增解析）——与 #853 批登记口径一致（「裸名/inflight_cap.py:640
+平铺 fallback 旧条目形态未覆盖」，probe_classification.uncovered 承载）。
+关键定性：裸名 `evolution_utils` 即使 import 成功，指向的仍是引擎单源实现
+本体（src/infra_core/engine/evolution_utils.py 的 extract_linkback_anchor）——
+不存在第二份实现可绕到（Form-B 结构性不可能）；CI editable 安装语境下裸名
+解析失败=ImportError 显式炸（无静默旁路）。检测面缺口=N 级（登记台账已有，
+不新增绕墙形态），如实记录不虚称覆盖。
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。
+
+---
+Dated note 2026-11-26（user-testing 轮1 NBI-6 计数口径修正）：LB-2③ 段的
+「6 failed/1 passed」计数属 pre-integration union 树注入自检误报链下的旧口径
+（上段已勘误为注入切片错位的无效帧＋真实红帧并录形态）。集成终态帧（82 号件）
+raw AST 切片注入的实录为 **4 failed/3 passed exit 1**（3 passed＝行为等价类
+测试按设计通过：复活体与钉源 copy 行为等价，等价锁本就应绿）；unparse 单行
+帧 3 failed/4 passed 并录（排版漂移逃过字面针，failed 面貌随排版漂移）。
+本件历史帧按原样保留不改写；凡引用「6f/1p」处应按本注读作「集成终态 raw
+AST 切片 4f/3p（82 号件集成终态帧）」。

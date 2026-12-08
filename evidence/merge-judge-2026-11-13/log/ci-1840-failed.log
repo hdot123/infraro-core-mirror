@@ -1,0 +1,727 @@
+guards	UNKNOWN STEP	﻿2026-11-13T07:27:38.3167225Z Current runner version: '2.338.0'
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3183883Z Runner name: 'arc-pve-02-runner-xd6q8'
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3186060Z Runner group name: 'Default'
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3188194Z Machine name: 'arc-pve-02-runner-xd6q8'
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3196662Z ##[group]GITHUB_TOKEN Permissions
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3201916Z Checks: read
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3203194Z Contents: read
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3204410Z Issues: read
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3205828Z Metadata: read
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3207105Z PullRequests: read
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3208369Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3214129Z Secret source: Actions
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3216504Z Cache mode: write
+guards	UNKNOWN STEP	2026-11-13T07:27:38.3218151Z Prepare workflow directory
+guards	UNKNOWN STEP	2026-11-13T07:27:38.4089571Z Prepare all required actions
+guards	UNKNOWN STEP	2026-11-13T07:27:38.4213879Z Getting action download info
+guards	UNKNOWN STEP	2026-11-13T07:27:39.4943821Z Download action repository 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+guards	UNKNOWN STEP	2026-11-13T07:27:40.7284599Z Complete job name: guards
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8705415Z ##[group]Run set -euo pipefail
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8707482Z ^[[36;1mset -euo pipefail^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8709041Z ^[[36;1m# 2026-08-28 污染事故运行时排毒：共享持久 _work 工作区的 sparse 残留^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8710658Z ^[[36;1m# 使 checkout 自带的 sparse-checkout disable 无法恢复被裁剪的工作树^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8712682Z ^[[36;1m# （实证：disable 后仍缺 .github/actions/setup-venv）。本步在^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8714044Z ^[[36;1m# checkout 前检测残留并删除 .git 强制全新克隆；必须内联 run——^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8715817Z ^[[36;1m# 工作树残缺时本地 composite action 同样无法解析。^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8716947Z ^[[36;1mif [ -e "$GITHUB_WORKSPACE/.git" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8718764Z ^[[36;1m  SPARSE_FLAG=$(git -C "$GITHUB_WORKSPACE" config --type=bool --get core.sparseCheckout 2>/dev/null || echo false)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8722220Z ^[[36;1m  if [ "$SPARSE_FLAG" = "true" ] || [ ! -f "$GITHUB_WORKSPACE/.github/actions/setup-venv/action.yml" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8725473Z ^[[36;1m    echo "::warning::Workspace has sparse/prune residue; removing .git for a clean re-clone"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8727766Z ^[[36;1m    rm -rf "$GITHUB_WORKSPACE/.git"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8729208Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8730089Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8765149Z shell: /usr/bin/bash -e {0}
+guards	UNKNOWN STEP	2026-11-13T07:27:40.8766974Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9769900Z ##[group]Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9771592Z with:
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9772335Z   fetch-depth: 0
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9773183Z   repository: hdot123/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9780784Z   token: ***
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9781637Z   ssh-strict: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9782431Z   ssh-user: git
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9783218Z   persist-credentials: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9784076Z   clean: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9785159Z   sparse-checkout-cone-mode: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9786191Z   fetch-tags: false
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9787040Z   show-progress: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9787899Z   lfs: false
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9788729Z   submodules: false
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9789528Z   set-safe-directory: true
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9790588Z   allow-unsafe-pr-checkout: false
+guards	UNKNOWN STEP	2026-11-13T07:27:40.9791552Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2194036Z Syncing repository: hdot123/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2198545Z ##[group]Getting Git version info
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2199987Z Working directory is '/home/runner/_work/infraro-core/infraro-core'
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2202209Z [command]/usr/bin/git version
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2224431Z git version 2.55.0
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2299895Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2343425Z Temporarily overriding HOME='/home/runner/_work/_temp/22e9d7cd-ce76-4137-8792-2c5eefe83627' before making global git config changes
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2346269Z Adding repository directory to the temporary git global config as a safe directory
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2359279Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2451871Z Deleting the contents of '/home/runner/_work/infraro-core/infraro-core'
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2474005Z ##[group]Initializing the repository
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2488801Z [command]/usr/bin/git init /home/runner/_work/infraro-core/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2564963Z hint: Using 'master' as the name for the initial branch. This default branch name
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2573704Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2576266Z hint: to use in all of your new repositories, which will suppress this warning,
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2578058Z hint: call:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2579206Z hint:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2582218Z hint: 	git config --global init.defaultBranch <name>
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2583533Z hint:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2584612Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2586763Z hint: 'development'. The just-created branch can be renamed via this command:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2589498Z hint:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2591421Z hint: 	git branch -m <name>
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2593308Z hint:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2598892Z hint: Disable this message with "git config set advice.defaultBranchName false"
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2602735Z Initialized empty Git repository in /home/runner/_work/infraro-core/infraro-core/.git/
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2609202Z [command]/usr/bin/git remote add origin https://github.com/hdot123/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2687609Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2689502Z ##[group]Disabling automatic garbage collection
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2696184Z [command]/usr/bin/git config --local gc.auto 0
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2768388Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2770276Z ##[group]Setting up auth
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2794250Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+guards	UNKNOWN STEP	2026-11-13T07:27:41.2885887Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+guards	UNKNOWN STEP	2026-11-13T07:27:41.3424283Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+guards	UNKNOWN STEP	2026-11-13T07:27:41.3480888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+guards	UNKNOWN STEP	2026-11-13T07:27:41.3993572Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+guards	UNKNOWN STEP	2026-11-13T07:27:41.4067663Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+guards	UNKNOWN STEP	2026-11-13T07:27:41.4524855Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+guards	UNKNOWN STEP	2026-11-13T07:27:41.4626676Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:41.4629806Z ##[group]Fetching the repository
+guards	UNKNOWN STEP	2026-11-13T07:27:41.4656380Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +0b7f0586239026cd0dfc55ab9f462d692e25f47c:refs/remotes/pull/671/merge
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6512514Z From https://github.com/hdot123/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6514772Z  * [new branch]      fix/gh-670-6846829828-executor-byom-model -> origin/fix/gh-670-6846829828-executor-byom-model
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6517427Z  * [new branch]      main                                     -> origin/main
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6518923Z  * [new tag]         v0.18.4                                  -> v0.18.4
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6519876Z  * [new tag]         v0.18.5                                  -> v0.18.5
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6521315Z  * [new tag]         v0.18.6                                  -> v0.18.6
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6522212Z  * [new tag]         v0.18.7                                  -> v0.18.7
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6523066Z  * [new tag]         v0.18.8                                  -> v0.18.8
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6524224Z  * [new tag]         v0.18.9                                  -> v0.18.9
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6526146Z  * [new tag]         v0.19.0                                  -> v0.19.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6526997Z  * [new tag]         v0.20.0                                  -> v0.20.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6527921Z  * [new tag]         v0.21.0                                  -> v0.21.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6528872Z  * [new tag]         v0.22.0                                  -> v0.22.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6529765Z  * [new tag]         v0.23.0                                  -> v0.23.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6531124Z  * [new tag]         v0.23.1                                  -> v0.23.1
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6532027Z  * [new tag]         v0.23.2                                  -> v0.23.2
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6532879Z  * [new tag]         v0.23.3                                  -> v0.23.3
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6534064Z  * [new tag]         v0.24.0                                  -> v0.24.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6535005Z  * [new tag]         v0.24.1                                  -> v0.24.1
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6535935Z  * [new tag]         v0.25.0                                  -> v0.25.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6536826Z  * [new tag]         v0.25.1                                  -> v0.25.1
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6537915Z  * [new tag]         v0.25.2                                  -> v0.25.2
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6539058Z  * [new tag]         v0.26.0                                  -> v0.26.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6540981Z  * [new tag]         v0.26.1                                  -> v0.26.1
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6542182Z  * [new tag]         v0.26.2                                  -> v0.26.2
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6543304Z  * [new tag]         v0.27.0                                  -> v0.27.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6544820Z  * [new tag]         v0.27.1                                  -> v0.27.1
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6545957Z  * [new tag]         v0.28.0                                  -> v0.28.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6547259Z  * [new tag]         v0.29.0                                  -> v0.29.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6548786Z  * [new tag]         v0.30.0                                  -> v0.30.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6550018Z  * [new tag]         v0.31.0                                  -> v0.31.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6551796Z  * [new tag]         v0.32.0                                  -> v0.32.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6553439Z  * [new tag]         v0.33.0                                  -> v0.33.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6554991Z  * [new tag]         v0.34.0                                  -> v0.34.0
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6556309Z  * [new ref]         0b7f0586239026cd0dfc55ab9f462d692e25f47c -> pull/671/merge
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6559612Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6593293Z ##[group]Determining the checkout info
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6595394Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6596552Z [command]/usr/bin/git sparse-checkout disable
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6614038Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6669953Z ##[group]Checking out the ref
+guards	UNKNOWN STEP	2026-11-13T07:27:51.6679496Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/671/merge
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7920603Z Note: switching to 'refs/remotes/pull/671/merge'.
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7921256Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7921737Z You are in 'detached HEAD' state. You can look around, make experimental
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7923168Z changes and commit them, and you can discard any commits you make in this
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7924428Z state without impacting any branches by switching back to a branch.
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7925058Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7925510Z If you want to create a new branch to retain commits you create, you may
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7926477Z do so (now or later) by using -c with the switch command. Example:
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7927058Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7927317Z   git switch -c <new-branch-name>
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7927720Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7927966Z Or undo this operation with:
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7928336Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7928560Z   git switch -
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7928845Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7930061Z Turn off this advice by setting config variable advice.detachedHead to false
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7930950Z 
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7931766Z HEAD is now at 0b7f058 Merge ba2edb42330a266a643007482ae96aa065236fb8 into 95f2bfbcddde69747903dbb7f481accfe637968a
+guards	UNKNOWN STEP	2026-11-13T07:27:51.7943995Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.8040863Z [command]/usr/bin/git log -1 --format=%H
+guards	UNKNOWN STEP	2026-11-13T07:27:51.8091950Z 0b7f0586239026cd0dfc55ab9f462d692e25f47c
+guards	UNKNOWN STEP	2026-11-13T07:27:51.8707079Z Prepare all required actions
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9099313Z ##[group]Run ./.github/actions/setup-venv
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9099950Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9209282Z ##[start-action display=Fast-fail on incomplete checkout;id=__self.__run]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9289724Z ##[group]Run set -e
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9290579Z ^[[36;1mset -e^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9291301Z ^[[36;1m# 预装环境锁定第 3 层：checkout 残缺（半死 checkout）时立即失败，^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9292026Z ^[[36;1m# 不让下游报迷惑性错误（2026-08-27 runner-02/03 工作区中毒事件）。^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9292666Z ^[[36;1mmissing=0^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9293613Z ^[[36;1mfor f in .git pyproject.toml .github/actions/setup-venv/action.yml; do^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9294509Z ^[[36;1m  if [ ! -e "$f" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9295389Z ^[[36;1m    echo "::error::仓库关键文件缺失：$f —— checkout 残缺（半死 checkout），请 rerun 本 job 或清理 runner 工作区后重试"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9296298Z ^[[36;1m    missing=1^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9296747Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9297243Z ^[[36;1mdone^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9297695Z ^[[36;1mif [ "$missing" -ne 0 ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9298236Z ^[[36;1m  exit 1^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9298649Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9299316Z ^[[36;1mecho "✓ checkout 完整性检查通过（.git / pyproject.toml / setup-venv action.yml）"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9323213Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9324084Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9395226Z ✓ checkout 完整性检查通过（.git / pyproject.toml / setup-venv action.yml）
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9435264Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=22]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9445077Z ##[start-action display=Detect runner type and install toolchain;id=__self.__run_2]
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9604435Z ##[group]Run set -eu
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9605623Z ^[[36;1mset -eu^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9606514Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9607578Z ^[[36;1m# Detect if we're on self-hosted or GitHub-hosted runner^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9609042Z ^[[36;1mIS_SELF_HOSTED=false^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9610925Z ^[[36;1mif [ "arc-pve-02-runner-xd6q8" != "" ] && [[ "arc-pve-02-runner-xd6q8" =~ ^GitHub ]]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9612715Z ^[[36;1m  IS_SELF_HOSTED=false^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9613930Z ^[[36;1melse^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9614852Z ^[[36;1m  IS_SELF_HOSTED=true^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9615908Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9616801Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9617962Z ^[[36;1mecho "IS_SELF_HOSTED=$IS_SELF_HOSTED" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9619345Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9620682Z ^[[36;1mif [ "$IS_SELF_HOSTED" = "false" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9622634Z ^[[36;1m  echo "Running on GitHub-hosted runner, installing toolchain from runner-tools.toml..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9624608Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9625636Z ^[[36;1m  # Parse runner-tools.toml to extract versions^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9627501Z ^[[36;1m  # Since GitHub-hosted runners don't have TOML parsing, we'll install fixed versions^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9629518Z ^[[36;1m  # Based on the runner-tools.toml specification^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9631137Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9632011Z ^[[36;1m  # Install uv (0.12.7)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9633192Z ^[[36;1m  if ! command -v uv >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9634591Z ^[[36;1m    echo "Installing uv..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9636287Z ^[[36;1m    curl -LsSf --retry 3 --max-time 60 https://astral.sh/uv/0.12.7/install.sh | sh^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9638371Z ^[[36;1m    echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9639652Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9641668Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9642629Z ^[[36;1m  # Install ruff (0.16.3)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9644080Z ^[[36;1m  if ! command -v ruff >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9645336Z ^[[36;1m    echo "Installing ruff..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9647106Z ^[[36;1m    pipx install 'ruff==0.16.3' --quiet || pip install 'ruff==0.16.3' --quiet^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9648696Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9650649Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9794055Z ^[[36;1m  # Install mypy (2.3.1)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9795860Z ^[[36;1m  if ! command -v mypy >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9797346Z ^[[36;1m    echo "Installing mypy..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9799308Z ^[[36;1m    pipx install 'mypy==2.3.1' --quiet || pip install 'mypy==2.3.1' --quiet^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9801297Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9802148Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9803066Z ^[[36;1m  # Install actionlint (1.7.11)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9804546Z ^[[36;1m  if ! command -v actionlint >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9805999Z ^[[36;1m    echo "Installing actionlint..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9808913Z ^[[36;1m    curl -fsSL --retry 3 --max-time 60 https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash | bash /dev/stdin "1.7.11"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9812285Z ^[[36;1m    echo "$RUNNER_TEMP" >> "$GITHUB_PATH"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9813688Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9814741Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9815701Z ^[[36;1m  # Install shellcheck (0.10.0)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9817228Z ^[[36;1m  if ! command -v shellcheck >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9818649Z ^[[36;1m    echo "Installing shellcheck..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9819925Z ^[[36;1m    if [[ "$OSTYPE" == "linux-gnu"* ]]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9821721Z ^[[36;1m      mkdir -p "$RUNNER_TEMP/shellcheck"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9824904Z ^[[36;1m      curl -fsSL --retry 3 --max-time 60 "https://github.com/koalaman/shellcheck/releases/download/v0.10.0/shellcheck-v0.10.0.linux.x86_64.tar.xz" | tar -xJ -C "$RUNNER_TEMP/shellcheck"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9828530Z ^[[36;1m      cp "$RUNNER_TEMP/shellcheck/shellcheck-v0.10.0/shellcheck" "$RUNNER_TEMP/"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9830488Z ^[[36;1m      chmod +x "$RUNNER_TEMP/shellcheck"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9831929Z ^[[36;1m    fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9832921Z ^[[36;1m    echo "$RUNNER_TEMP" >> "$GITHUB_PATH"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9834290Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9835133Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9835987Z ^[[36;1m  # Install jq (1.7)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9837387Z ^[[36;1m  if ! command -v jq >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9838481Z ^[[36;1m    echo "Installing jq..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9839633Z ^[[36;1m    if [[ "$OSTYPE" == "linux-gnu"* ]]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9842444Z ^[[36;1m      curl -fsSL --retry 3 --max-time 60 "https://github.com/jqlang/jq/releases/download/jq-1.7/jq-linux-amd64" -o "$RUNNER_TEMP/jq"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9844990Z ^[[36;1m      chmod +x "$RUNNER_TEMP/jq"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9846247Z ^[[36;1m    fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9847306Z ^[[36;1m    echo "$RUNNER_TEMP" >> "$GITHUB_PATH"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9848490Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9849348Z ^[[36;1m  ^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9850694Z ^[[36;1m  echo "GitHub-hosted toolchain installation complete"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9852035Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9852854Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9854477Z ^[[36;1m# Layer 2: Shared cache directory for hosted runners (self-hosted use global cache)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9856577Z ^[[36;1m# 写 $GITHUB_ENV 使后续 step 生效（composite 步骤间不共享 shell export）；^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9858321Z ^[[36;1m# 保留 export 供本 step 内后续命令（host toolchain 检测）使用^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9859652Z ^[[36;1mif [ "$IS_SELF_HOSTED" = "false" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9861520Z ^[[36;1m  echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9863318Z ^[[36;1m  echo "PIP_CACHE_DIR=$RUNNER_TEMP/pip-cache" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9865109Z ^[[36;1m  export UV_CACHE_DIR="$RUNNER_TEMP/uv-cache"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9867816Z ^[[36;1m  export PIP_CACHE_DIR="$RUNNER_TEMP/pip-cache"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9869057Z ^[[36;1melse^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9870044Z ^[[36;1m  echo "UV_CACHE_DIR=/var/cache/uv" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9871974Z ^[[36;1m  echo "PIP_CACHE_DIR=/var/cache/pip" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9874264Z ^[[36;1m  export UV_CACHE_DIR="/var/cache/uv"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9875679Z ^[[36;1m  export PIP_CACHE_DIR="/var/cache/pip"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9876985Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9877815Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9878906Z ^[[36;1m# Layer 1: Host toolchain detection (for self-hosted runners)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9880970Z ^[[36;1mecho "::group::Host toolchain detection"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9882604Z ^[[36;1mfor tool in uv ruff mypy actionlint shellcheck jq; do^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9884293Z ^[[36;1m  if command -v "$tool" >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9885819Z ^[[36;1m    ver="$($tool --version 2>/dev/null | head -1 || echo 'unknown')"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9887649Z ^[[36;1m    echo "  $tool: $(which $tool) ($ver)"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9888883Z ^[[36;1m  else^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9890523Z ^[[36;1m    echo "::warning::$tool not found on host PATH (will use GitHub-hosted installation)"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9892440Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9893400Z ^[[36;1mdone^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9894702Z ^[[36;1mecho "::endgroup::"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9933016Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:27:51.9934628Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:52.0021546Z ##[group]Host toolchain detection
+guards	UNKNOWN STEP	2026-11-13T07:27:52.0153244Z   uv: /usr/local/bin/uv (uv 0.12.7 (x86_64-unknown-linux-gnu))
+guards	UNKNOWN STEP	2026-11-13T07:27:52.0222215Z   ruff: /usr/local/bin/ruff (ruff 0.16.3)
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2620832Z   mypy: /usr/local/bin/mypy (mypy 2.3.1 (compiled: yes))
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2700008Z   actionlint: /usr/local/bin/actionlint (1.7.11)
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2755384Z   shellcheck: /usr/local/bin/shellcheck (ShellCheck - shell script analysis tool)
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2804314Z   jq: /usr/bin/jq (jq-1.7)
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2805768Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2837179Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=338]
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2846563Z ##[start-action display=Create per-run venv (host tools priority + shared cache);id=__self.__run_3]
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2915471Z ##[group]Run set -eu
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2916224Z ^[[36;1mset -eu^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2916697Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2917411Z ^[[36;1m# Layer 2: Already set in previous step based on runner type^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2918640Z ^[[36;1mexport UV_CACHE_DIR="/var/cache/uv"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2919667Z ^[[36;1mexport PIP_CACHE_DIR="/var/cache/pip"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2920800Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2921396Z ^[[36;1m# Per-run venv 隔离（被测包依赖，不锁宿主工具）^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2922351Z ^[[36;1mVENV="$RUNNER_TEMP/venv-${RUN_ID}-${RUN_ATTEMPT}"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2923566Z ^[[36;1mrm -rf "$VENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2924669Z ^[[36;1mif ! python3 -m venv "$VENV" 2>"$RUNNER_TEMP/venv-err.log"; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2926441Z ^[[36;1m  echo "::warning::python3 -m venv failed (ensurepip missing?), falling back to --without-pip + get-pip"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2927968Z ^[[36;1m  cat "$RUNNER_TEMP/venv-err.log" || true^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2928738Z ^[[36;1m  rm -rf "$VENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2929464Z ^[[36;1m  python3 -m venv --without-pip "$VENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2931106Z ^[[36;1m  if command -v curl >/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2932306Z ^[[36;1m    curl --retry 3 --retry-delay 5 --retry-all-errors --max-time 60 -fsSL \^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2934095Z ^[[36;1m      -o "$RUNNER_TEMP/get-pip.py" https://bootstrap.pypa.io/get-pip.py^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2935416Z ^[[36;1m  else^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2936257Z ^[[36;1m    wget -q -O "$RUNNER_TEMP/get-pip.py" https://bootstrap.pypa.io/get-pip.py^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2937442Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2939039Z ^[[36;1m  "$VENV/bin/python" "$RUNNER_TEMP/get-pip.py" --disable-pip-version-check^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2939800Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2940105Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2940949Z ^[[36;1m# venv 前置到 PATH（宿主工具仍可经绝对路径调用）；VENV_PATH 供下游步骤激活^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2941579Z ^[[36;1mecho "$VENV/bin" >> "$GITHUB_PATH"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2942182Z ^[[36;1mecho "VIRTUAL_ENV=$VENV" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2943673Z ^[[36;1mecho "VENV_PATH=$VENV" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2944268Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2944840Z ^[[36;1m# Only set UV_CACHE_DIR if it's not empty (prevent empty string pollution)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2945614Z ^[[36;1mif [ -n "$UV_CACHE_DIR" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2946203Z ^[[36;1m  echo "UV_CACHE_DIR=$UV_CACHE_DIR" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2946771Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2947072Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2947631Z ^[[36;1m# Only set PIP_CACHE_DIR if it's not empty (prevent empty string pollution)^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2948438Z ^[[36;1mif [ -n "$PIP_CACHE_DIR" ]; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2949051Z ^[[36;1m  echo "PIP_CACHE_DIR=$PIP_CACHE_DIR" >> "$GITHUB_ENV"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2949635Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2949946Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2950777Z ^[[36;1m# venv pip 升级（main 原有语义，本 PR 重构时曾遗漏致 rebase 后 advisory 红）：^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2951646Z ^[[36;1m# ensurepip 自带 pip 24.0 已积累 7 条 PYSEC 公告（pip-audit 扫描 venv 自身，^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2952489Z ^[[36;1m# 2026-08-29 run 33263696898 实证），不升级则 advisory-bundle 必红、零红合并不可达^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2953303Z ^[[36;1m"$VENV/bin/python" -m pip install --upgrade pip --quiet^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2954098Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2954428Z ^[[36;1m"$VENV/bin/python" --version^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2954934Z ^[[36;1m"$VENV/bin/python" -m pip --version^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2976040Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2976649Z env:
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2976953Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2977373Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2977804Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2978323Z   RUN_ID: 43385696906
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2978680Z   RUN_ATTEMPT: 1
+guards	UNKNOWN STEP	2026-11-13T07:27:52.2979023Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:00.8499788Z Python 3.12.3
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0533623Z pip 26.3 from /home/runner/_work/_temp/venv-43385696906-1/lib/python3.12/site-packages/pip (python 3.12)
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0845567Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=8799]
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0855674Z ##[start-action display=Install dependencies;id=__self.__run_4]
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0919801Z ##[group]Run set -e
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0920788Z ^[[36;1mset -e^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0921353Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0921877Z ^[[36;1m# Activate venv^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0923071Z ^[[36;1msource "/home/runner/_work/_temp/venv-43385696906-1/bin/activate"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0924252Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0924948Z ^[[36;1m# Install package with dev dependencies^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0926122Z ^[[36;1m# 铁律（INFRA-590）：本步骤不可移除——pip install -e ".[dev]" 是全部下游^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0927306Z ^[[36;1m# job（pytest/ruff/mypy/guards）的依赖来源^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0928469Z ^[[36;1mecho "Installing infra-core with dev dependencies..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0929581Z ^[[36;1mpip install -e ".[dev]" --quiet^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0930647Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0931309Z ^[[36;1mecho "✓ Dependencies installed"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0932575Z ^[[36;1mpip list | grep -E "(infra-core|pytest|ruff|mypy)" || true^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0974637Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0975801Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0976531Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0977312Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0978121Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0979103Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0980635Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:01.0982739Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:01.1135346Z Installing infra-core with dev dependencies...
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8002536Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8005193Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8005496Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8006662Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8008300Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8009701Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8010236Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8011680Z           or your builds will no longer be supported.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8012425Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8013199Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8014225Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8014809Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8015081Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8015391Z     corresp(dist, value, root_dir)
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8016862Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8018304Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8018573Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8018955Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8019920Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8021204Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8028024Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8028623Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8029387Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8030637Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8031643Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8032348Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8033004Z     dist._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8035135Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8037251Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8037817Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8038556Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8040195Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8041510Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8041898Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8042826Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8044039Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8045318Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8045907Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8046399Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:03.8047038Z     self._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1762996Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1765585Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1766150Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1766837Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1771032Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1774482Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1775428Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1776726Z           or your builds will no longer be supported.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1777685Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1778890Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1781368Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1782529Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1782984Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1783521Z     corresp(dist, value, root_dir)
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1785870Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1788298Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1788805Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1789433Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1791268Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1792849Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1793511Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1794277Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1795411Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1797034Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1797879Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1798293Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1799118Z     dist._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1801404Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1803476Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1803807Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1804418Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1805979Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1807393Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1808087Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1808928Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1810128Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1812477Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1813341Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1813744Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:04.1814202Z     self._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2794601Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2821506Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2851767Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2881833Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2912633Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2942214Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.2972018Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3001872Z           or your builds will no longer be supported.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3031359Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3062622Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3092132Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3121781Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3152105Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3169275Z     corresp(dist, value, root_dir)
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3171988Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3175792Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3176447Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3177260Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3179117Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3180968Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3182987Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3183988Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3185322Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3187057Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3188075Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3188574Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3189139Z     dist._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3191869Z   /tmp/pip-build-env-cd9ttce2/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3194093Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3194628Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3195331Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3197017Z           Please consider removing the following classifiers in favor of a SPDX license expression:
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3198506Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3199237Z           License :: OSI Approved :: MIT License
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3200129Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3201819Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3203610Z           ********************************************************************************
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3204646Z   
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3205169Z   !!
+guards	UNKNOWN STEP	2026-11-13T07:28:08.3205771Z     self._finalize_license_expression()
+guards	UNKNOWN STEP	2026-11-13T07:28:14.8797288Z ✓ Dependencies installed
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2683385Z mypy               2.4.1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2684409Z mypy_extensions    1.2.0
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2685187Z pytest             9.2.0
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2685962Z pytest-cov         7.1.0
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2686733Z pytest-timeout     2.4.0
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2687641Z pytest-xdist       3.8.0
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2688489Z ruff               0.17.5
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2704334Z ##[end-action id=__self.__run_4;outcome=success;conclusion=success;duration_ms=14184]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.2796627Z Prepare all required actions
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3164108Z ##[group]Run ./.github/actions/ensure-jq
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3164613Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3164927Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3165324Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3165757Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3166298Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3166976Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3167532Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3174073Z ##[start-action display=Install jq;id=__self_2.__run]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3207286Z ##[group]Run set -e
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3207739Z ^[[36;1mset -e^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3208066Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3208420Z ^[[36;1m# Check if jq is already available^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3208960Z ^[[36;1mif command -v jq &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3209541Z ^[[36;1m  echo "jq already available: $(jq --version)"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3210153Z ^[[36;1m  exit 0^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3210664Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3211156Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3211488Z ^[[36;1mecho "Installing jq..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3211911Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3212260Z ^[[36;1m# Try system package manager first^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3212818Z ^[[36;1mif command -v apt-get &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3213362Z ^[[36;1m  sudo apt-get update -qq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3213845Z ^[[36;1m  sudo apt-get install -y jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3214357Z ^[[36;1melif command -v yum &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3215390Z ^[[36;1m  sudo yum install -y jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3215885Z ^[[36;1melif command -v apk &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3216410Z ^[[36;1m  sudo apk add --no-cache jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3216980Z ^[[36;1melif command -v brew &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3217693Z ^[[36;1m  brew install jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3218099Z ^[[36;1melse^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3218498Z ^[[36;1m  # Fallback: download prebuilt binary^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3219244Z ^[[36;1m  echo "No package manager found, downloading prebuilt binary..."^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3219943Z ^[[36;1m  JQ_VERSION="1.7.1"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3221047Z ^[[36;1m  JQ_URL="https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/jq-linux-amd64"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3221932Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3222293Z ^[[36;1m  if command -v curl &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3222897Z ^[[36;1m    sudo curl -L "$JQ_URL" -o /usr/local/bin/jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3223509Z ^[[36;1m  elif command -v wget &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3224127Z ^[[36;1m    sudo wget -O /usr/local/bin/jq "$JQ_URL"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3224655Z ^[[36;1m  else^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3225090Z ^[[36;1m    echo "No curl/wget available to download jq"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3225642Z ^[[36;1m    exit 1^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3225982Z ^[[36;1m  fi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3226294Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3226643Z ^[[36;1m  sudo chmod +x /usr/local/bin/jq^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3227119Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3227420Z ^[[36;1m^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3227736Z ^[[36;1m# Verify installation^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3228199Z ^[[36;1mif command -v jq &>/dev/null; then^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3228818Z ^[[36;1m  echo "jq installed successfully: $(jq --version)"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3229410Z ^[[36;1melse^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3229770Z ^[[36;1m  echo "jq installation failed"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3230236Z ^[[36;1m  exit 1^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3230839Z ^[[36;1mfi^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3250128Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3251253Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3251578Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3251970Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3268404Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3269049Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3269735Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3271244Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3357444Z jq already available: jq-1.7
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3380096Z ##[end-action id=__self_2.__run;outcome=success;conclusion=success;duration_ms=20]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3481838Z ##[group]Run python scripts/check_boundary.py
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3483128Z ^[[36;1mpython scripts/check_boundary.py^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3519936Z shell: /usr/bin/bash -e {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3521204Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3521825Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3522516Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3523299Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3524367Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3525593Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.3526606Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7472677Z BOUNDARY guard: clean (0 findings)
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7676447Z ##[group]Run python scripts/check_doc_classification.py
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7677841Z ^[[36;1mpython scripts/check_doc_classification.py^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7714194Z shell: /usr/bin/bash -e {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7714963Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7715545Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7716313Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7717137Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7718167Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7719406Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.7720859Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8682538Z doc classification guard: clean (0 findings)
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8901318Z ##[group]Run python scripts/check_fix_has_test.py --pr 671
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8902164Z ^[[36;1mpython scripts/check_fix_has_test.py --pr 671^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8927159Z shell: /usr/bin/bash -e {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8927597Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8927923Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8928311Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8928743Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8929279Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8929962Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8936574Z   GH_TOKEN: ***
+guards	UNKNOWN STEP	2026-11-13T07:28:15.8936992Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9964743Z ##[group]Run python scripts/check_pr_ref_consistency.py 671
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9966042Z ^[[36;1mpython scripts/check_pr_ref_consistency.py 671^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9997572Z shell: /usr/bin/bash -e {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9998305Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9998885Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:16.9999616Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:17.0005559Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:17.0006571Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:17.0007697Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:17.0016990Z   GH_TOKEN: ***
+guards	UNKNOWN STEP	2026-11-13T07:28:17.0017722Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8190941Z PR #671: Checking 1 referenced issue(s): [670]
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8192358Z PR #671: Fixes set = {}
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8193368Z   Issue #670 (hdot123/infraro-core): linkback = INFRA-1665
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8194611Z PR #671: Linkback set = ['INFRA-1665']
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8195335Z 
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8196517Z ❌ FAIL: Linkback set is NOT a subset of Fixes set
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8197686Z    Missing from Fixes: ['INFRA-1665']
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8198670Z    Linkback: ['INFRA-1665']
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8199511Z    Fixes: []
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8289570Z ##[error]Process completed with exit code 1.
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8420071Z Prepare all required actions
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8483566Z ##[group]Run ./.github/actions/report-workdir-size
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8484127Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8484434Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8484812Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8485236Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8485765Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8486439Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8487002Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8494485Z ##[start-action display=report-workdir-and-mem;id=__self_3.__run]
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8525548Z ##[group]Run set +e
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8525970Z ^[[36;1mset +e^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8526589Z ^[[36;1mecho "WORKDIR_SIZE_BYTES=$(du -sb /home/runner/_work 2>/dev/null | cut -f1)"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8527445Z ^[[36;1mdu -sh /home/runner/_work 2>/dev/null || true^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8527997Z ^[[36;1mPEAK=""^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8528755Z ^[[36;1mfor f in /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory/memory.max_usage_in_bytes; do^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8529708Z ^[[36;1m  [ -r "$f" ] && PEAK=$(cat "$f") && break^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8530219Z ^[[36;1mdone^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8531147Z ^[[36;1mecho "POD_MEM_PEAK_BYTES=${PEAK:-0}"^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8531666Z ^[[36;1mexit 0^[[0m
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8553352Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8553968Z env:
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8554294Z   IS_SELF_HOSTED: true
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8554682Z   UV_CACHE_DIR: /var/cache/uv
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8555112Z   PIP_CACHE_DIR: /var/cache/pip
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8555645Z   VIRTUAL_ENV: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8556558Z   VENV_PATH: /home/runner/_work/_temp/venv-43385696906-1
+guards	UNKNOWN STEP	2026-11-13T07:28:18.8557133Z ##[endgroup]
+guards	UNKNOWN STEP	2026-11-13T07:28:18.9329356Z WORKDIR_SIZE_BYTES=146124054
+guards	UNKNOWN STEP	2026-11-13T07:28:19.0114278Z 151M	/home/runner/_work
+guards	UNKNOWN STEP	2026-11-13T07:28:19.0154155Z POD_MEM_PEAK_BYTES=422821888
+guards	UNKNOWN STEP	2026-11-13T07:28:19.0175509Z ##[end-action id=__self_3.__run;outcome=success;conclusion=success;duration_ms=167]
+guards	UNKNOWN STEP	2026-11-13T07:28:19.0437554Z Post job cleanup.
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2137077Z [command]/usr/bin/git version
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2213708Z git version 2.55.0
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2340470Z Temporarily overriding HOME='/home/runner/_work/_temp/30c2438c-56bf-4fa1-a162-897c90639094' before making global git config changes
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2342239Z Adding repository directory to the temporary git global config as a safe directory
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2356016Z [command]/usr/bin/git config --global --add safe.directory /home/runner/_work/infraro-core/infraro-core
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2424689Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2485613Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+guards	UNKNOWN STEP	2026-11-13T07:28:19.2994609Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+guards	UNKNOWN STEP	2026-11-13T07:28:19.3035591Z http.https://github.com/.extraheader
+guards	UNKNOWN STEP	2026-11-13T07:28:19.3058238Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+guards	UNKNOWN STEP	2026-11-13T07:28:19.3115528Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+guards	UNKNOWN STEP	2026-11-13T07:28:19.3562033Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+guards	UNKNOWN STEP	2026-11-13T07:28:19.3616316Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+guards	UNKNOWN STEP	2026-11-13T07:28:19.4322355Z Cleaning up orphan processes
+ci-ok	UNKNOWN STEP	﻿2026-11-13T07:30:55.6861748Z Current runner version: '2.338.0'
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6873590Z Runner name: 'arc-pve-02-runner-rkchs'
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6875408Z Runner group name: 'Default'
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6876815Z Machine name: 'arc-pve-02-runner-rkchs'
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6883015Z ##[group]GITHUB_TOKEN Permissions
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6886551Z Checks: read
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6887323Z Contents: read
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6888049Z Metadata: read
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6888786Z PullRequests: read
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6889531Z ##[endgroup]
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6893878Z Secret source: Actions
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6895688Z Cache mode: write
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.6896661Z Prepare workflow directory
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.7498916Z Prepare all required actions
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:55.7584940Z Getting action download info
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:56.7729714Z Download action repository 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:57.9383687Z Complete job name: ci-ok
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0865879Z ##[group]Run set -euo pipefail
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0867820Z ^[[36;1mset -euo pipefail^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0869330Z ^[[36;1mFAILED=0^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0870624Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0872261Z ^[[36;1mecho "Checking aggregation anchor..."^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0874877Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: pytest"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0876989Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0878437Z ^[[36;1mecho "Checking bundles..."^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0880438Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: lint-bundle"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0883351Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: type-bundle"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0886379Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: advisory-bundle"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0889343Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: test-groups"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0891719Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0893057Z ^[[36;1mecho "Checking independent jobs..."^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0895482Z ^[[36;1m[[ "failure" == "success" ]] || { echo "FAIL: guards"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0898417Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: integration-tests"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0901342Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: e2e-tests"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0904069Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: health-check"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0906796Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0908265Z ^[[36;1mecho "Checking substrate gates..."^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0910884Z ^[[36;1m[[ "success" == "success" ]] || { echo "FAIL: gate-tests"; FAILED=1; }^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0913535Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0915687Z ^[[36;1m# Advisory zero-red enforcement folded into advisory-bundle above:^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0919001Z ^[[36;1m# INFRA-595 advisory jobs no longer set continue-on-error — that made^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0922420Z ^[[36;1m# needs.<job>.result always "success" (post-masking value) and this^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0925673Z ^[[36;1m# gate a no-op (proven in run 33129232081: advisory-deptry check-run^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0928626Z ^[[36;1m# was "failure" while .result echoed "success"). The bundle job has^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0932032Z ^[[36;1m# no continue-on-error either, so .result reports the real conclusion.^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0934771Z ^[[36;1m^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0936284Z ^[[36;1mif [[ "$FAILED" -eq 1 ]]; then^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0938433Z ^[[36;1m  echo "❌ One or more required jobs failed"^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0940588Z ^[[36;1m  exit 1^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0942296Z ^[[36;1mfi^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0943855Z ^[[36;1mecho "✅ All required jobs passed"^[[0m
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0976873Z shell: /usr/bin/bash -e {0}
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.0979203Z ##[endgroup]
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1196022Z Checking aggregation anchor...
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1197857Z Checking bundles...
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1199337Z Checking independent jobs...
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1201251Z FAIL: guards
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1203321Z Checking substrate gates...
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1205694Z ❌ One or more required jobs failed
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1237042Z ##[error]Process completed with exit code 1.
+ci-ok	UNKNOWN STEP	2026-11-13T07:30:58.1692630Z Cleaning up orphan processes

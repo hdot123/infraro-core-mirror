@@ -1,0 +1,7 @@
+self-hosted-runner:
+  # labels 单源 = runner-tools.toml [runner].labels；本模板与
+  # .github/actionlint.yaml 同源对齐（M-GOV 刀2-MG-10）。消费仓自加 org 标签
+  # （如 memory-core-mac 系）须自行扩展本地 actionlint 声明，模板只携带本仓
+  # SSOT 管理面。
+  labels:
+    - pve-linux

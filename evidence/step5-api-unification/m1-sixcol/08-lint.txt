@@ -1,0 +1,4 @@
+[1;32mAll checks passed![0m
+lint exit: 0
+334 files already formatted
+format exit: 0

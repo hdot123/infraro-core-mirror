@@ -1,0 +1,24 @@
+$ cp docs/specs/module-capabilities.toml /tmp/caps-backup.toml && python3 - <<'EOF'
+from pathlib import Path
+p = Path("docs/specs/module-capabilities.toml")
+t = p.read_text("utf-8")
+old = "governance owner/受保护路径面"
+new = "governance owner/受保护路径面X"
+assert t.count(old) >= 1, "anchor literal not found"
+p.write_text(t.replace(old, new, 1), "utf-8")
+print("TOML truth-source cell tampered (one occurrence)")
+EOF
+TOML truth-source cell tampered (one occurrence)
+$ .venv/bin/python evidence/step4-api-wall/closeout/gen-crosswalk-table.py verify; echo "tamper-toml-verify-exit=$?"
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 5:
+    table: | 1 | M-SPEC（登记真源＋面墙守卫本体） | module-capabilities.toml:107（schema v5 键集锁） | —（零 api 登记） | 内4·外1·工作流1（内：scripts/check_module_wall.py:62、scripts/check_module_wall.p
+    render: | 1 | M-SPEC（登记真源＋面墙守卫本体） | module-capabilities.toml:107（schema v5 键集锁） | —（零 api 登记） | 内4·外1·工作流1（内：scripts/check_module_wall.py:62、scripts/check_module_wall.p
+tamper-toml-verify-exit=1
+$ cp /tmp/caps-backup.toml docs/specs/module-capabilities.toml && .venv/bin/python evidence/step4-api-wall/closeout/gen-crosswalk-table.py verify >/dev/null 2>&1; echo "restored-verify-exit=$?"
+restored-verify-exit=0
+
+口径：VAL-M1-003 负向探针补录（真源侧篡改）——人工改真源（module-capabilities.toml
+M-SPEC authorization.governance_face 格尾加「X」一字）后 verify 必须 exit 1；本记录
+2026-11-24 m1-six-column-crosswalk worker 独立复跑留痕。恢复后 verify exit 0（真源
+零残留）。与 01/03 号件（在树文本侧篡改）共同覆盖「改真源一格后 verify exit 1」全口径。

@@ -1,0 +1,22 @@
+# VAL-REG-001(c) mission 测试套（services.yaml commands.test_mission 十一件）
+# 2026-11-23 · 终态锚 8147cea
+plugins: rerunfailures-16.4, cov-7.1.0, xdist-3.8.0, timeout-2.4.0, randomly-4.1.0, anyio-4.14.2
+collected 334 items
+
+tests/test_modules_toml_contract.py ...........................          [  8%]
+tests/test_tree_probe_lock_contract.py ................                  [ 12%]
+tests/test_api_symbol_contract.py ...................................... [ 24%]
+..........                                                               [ 27%]
+tests/test_hardening_baseline_contract.py ............................   [ 35%]
+tests/test_module_wall.py ...........................................    [ 48%]
+tests/test_module_wall_ci_wiring.py .......                              [ 50%]
+tests/test_api_adv_r1_contract.py ........................               [ 57%]
+tests/test_api_collab_contract.py ...................................... [ 69%]
+.....................                                                    [ 75%]
+tests/test_api_scrutiny_fix_contract.py ..................               [ 80%]
+tests/test_api_b3_contract.py .......................                    [ 87%]
+tests/test_module_capabilities_contract.py ............................. [ 96%]
+............                                                             [100%]
+
+======================= 334 passed in 147.68s (0:02:27) ========================
+EXIT=0

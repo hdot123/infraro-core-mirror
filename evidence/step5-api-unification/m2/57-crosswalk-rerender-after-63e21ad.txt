@@ -1,0 +1,47 @@
+droid-review 调用面收口批复核补批 · 对照表随 63e21ad 登记插入重渲染 transcript（2026-11-25）
+会话：step5-m2-droid-review-call-surface 复核收口（worker dd4aedf8）
+
+================================================================
+§1 背景（复核发现）
+================================================================
+
+63e21ad（step5-m2-red-incident-rca 补批）向 module-capabilities.toml
+M-GOV entry 列表插入一行（library/count-locks-discipline.md，:333）但未
+随批重渲染 11 号件生成段 → 该行之后所有模块的「登记行锚」格集体 +1 位移，
+verify 红（first diff @ M-HOOK 行 锚格 :872→:873）。
+
+51 号件记录的 verify 闭环属 #850 合并帧（origin/main@d4a13ab 实测 verify OK），
+本分支 tip（caaafc0）上被 63e21ad 打破——非本功能批回归。
+
+================================================================
+§2 影响面测量
+================================================================
+
+git diff（render 前后）＝ 22 行（11 增 11 删），受影响行仅 11 个模块行的
+登记锚格（M-HOOK/M-CAP/M-EVO/M-HEAL/M-QG/M-MERGE/M-TIERS/M-REL/M-RPACK/
+M-OBS/M-FIX，锚点位于 :333 插入点之后）。
+droid-review 四模块行（M-SPEC:155/M-DAR:189/M-PUB:258/M-PREP:302 均在
+插入点之前）零触碰；内容格（调用者/授权/验证）零变化。
+
+================================================================
+§3 修复与验证（均实跑捕获退出码）
+================================================================
+
+1. render（机械重生成）→ git diff 22 行 → verify: OK（byte-diff 闭环 rc=0）
+2. selftest → PASS（六族 CAUGHT＋clean 对照）rc=0
+3. 守卫 --full-repo → files=1106 resolved(module=216 syszone=890)
+   unresolved=0 violations=0 clean（rc=0）
+4. 新契约锁 tests/test_droid_review_call_surface_contract.py → 32 passed
+5. 门禁集九文件 → 295 passed；计数锁补差集 → 159 passed；
+   hardening baseline → 28 passed
+6. engine/droid_review/ 零 diff 复核：d4a13ab..HEAD 空集（本分支堆叠段
+   对 engine 内部零触碰延续）
+
+================================================================
+§4 结论
+================================================================
+
+VAL-M2-005 在分支 tip 上恢复全绿；origin/main@d4a13ab 本就 verify OK。
+63e21ad 的漏渲染属 red-incident 批遗留（登记面增行未随批重渲染生成段），
+由本复核补批机械修复；登记语义零变更（纯锚格位移），无需声明通道
+（变更集仅生成件＋本 transcript，无 registry 面文件）。

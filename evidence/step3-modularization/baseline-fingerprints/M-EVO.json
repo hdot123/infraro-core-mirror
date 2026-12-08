@@ -1,0 +1,105 @@
+{
+  "module": "M-EVO",
+  "paths": [
+    "src/infra_core/engine/__init__.py",
+    "src/infra_core/engine/evolution_scanner.py",
+    "src/infra_core/engine/evolution_heartbeat.py",
+    "src/infra_core/engine/evolution_self_audit.py",
+    "src/infra_core/engine/evolution_utils.py",
+    "src/infra_core/engine/evolution_adapters.py",
+    "src/infra_core/engine/version_sync.py",
+    ".evolution/",
+    ".github/workflows/evolution-heartbeat.yml",
+    ".github/workflows/evolution-scan.yml",
+    "src/infra_core/cli.py",
+    "docs/onboarding/consumer-onboarding.md",
+    "docs/onboarding/templates/evolution-scan.thin-caller.yml",
+    "docs/onboarding/templates/evolution-heartbeat.thin-caller.yml",
+    "docs/roadmap/bundled-copy-dedup-backlog.md",
+    "docs/roadmap/central-scheduling.md"
+  ],
+  "file_count": 18,
+  "files": [
+    {
+      "path": ".evolution/config.yml",
+      "sha256": "83d669eb150d0ef6903f628eca9d4c4b9a01d18d7a874a754784c981af3a67e1"
+    },
+    {
+      "path": ".evolution/mirrors.toml",
+      "sha256": "301acbc9557c4cd5132a456cbbf1f4f8ee5434ce29ae5a50acc997ba04b9d06e"
+    },
+    {
+      "path": ".evolution/suppress.json",
+      "sha256": "0299629700f99d9adfa70e232a934cab323835d99c00ee921f7b83091982027c"
+    },
+    {
+      "path": ".github/workflows/evolution-heartbeat.yml",
+      "sha256": "5f17ab40a9bafa59b5095fdb8c19dd0078de151c40d13ac6d6982dcca440fc7a"
+    },
+    {
+      "path": ".github/workflows/evolution-scan.yml",
+      "sha256": "fb91ace6474de1b189dd7e4a20332c4b77cdce0b56be5132362ab404459e70cb"
+    },
+    {
+      "path": "docs/onboarding/consumer-onboarding.md",
+      "sha256": "26b5c4d6cdd11337d3179af635d6ca62db8ec11cf7923ee847118162d6326e91"
+    },
+    {
+      "path": "docs/onboarding/templates/evolution-heartbeat.thin-caller.yml",
+      "sha256": "ab370a6636a60eca8d4054fa395ba9a6e45d2762abb1467122821c901493fd79"
+    },
+    {
+      "path": "docs/onboarding/templates/evolution-scan.thin-caller.yml",
+      "sha256": "2fccfea150a21fb755b3b867ebabd529d0de6751834f41a8175864fbc17b2620"
+    },
+    {
+      "path": "docs/roadmap/bundled-copy-dedup-backlog.md",
+      "sha256": "3459921bfab99f1b2ec6fc89831e9bc8c05faf27758c4dcfa9bdc72ef67a743a"
+    },
+    {
+      "path": "docs/roadmap/central-scheduling.md",
+      "sha256": "22d659dffbc3bfab369ef710b975f5494855b493b578c8eb6ef89e53e9bd73b0"
+    },
+    {
+      "path": "src/infra_core/cli.py",
+      "sha256": "b352519e3377e9d825763a570068e976473c2311223648bdb62d453ce8f4dadc"
+    },
+    {
+      "path": "src/infra_core/engine/__init__.py",
+      "sha256": "42df63370ed9f7a77f9ff63b17c6dec4bfbcc08a46490574d43158f3cd77486a"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_adapters.py",
+      "sha256": "31f96245a60017ca8108e89c57254f66eacfb8e7e10820e67e49f9263edf8f0a"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_heartbeat.py",
+      "sha256": "74cfeed27f762bfa41793c8ac81aea7db1d2d355ffede873e006a5b5889782f7"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_scanner.py",
+      "sha256": "39fa3bed9babfd4d8e371876e338cf727c78fcfa63419062916e596eb4e5675b"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_self_audit.py",
+      "sha256": "501d1b3f25eadf89926e86b88a19b026d1d7ec104108a9929564e58dbb3099c7"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_utils.py",
+      "sha256": "c8dca4790ae8e6c4043211fb9cefbcb6a432eaaea160e81a3bf3b1ba96da2cd3"
+    },
+    {
+      "path": "src/infra_core/engine/version_sync.py",
+      "sha256": "04df6ed34b600fb78ebc53e61300067ba8dfb9a1dee843bc00e34608fc2d199d"
+    }
+  ],
+  "sha256_of_files_payload": "4d616a5742b1cdeb099b89a770b9a8b231bfb06a0170f15727e88c66b2ae7d1e",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

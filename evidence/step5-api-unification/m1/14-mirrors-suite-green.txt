@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
+rootdir: /Users/[USER]/infraro-core
+configfile: pyproject.toml
+plugins: cov-7.1.0, xdist-3.8.0, timeout-2.4.0
+collected 26 items
+
+tests/test_hygiene_mirrors.py ...............                            [ 57%]
+tests/test_suppress_drift_guard.py ....                                  [ 73%]
+tests/test_branch_cleanup_action_copies.py .......                       [100%]
+
+============================== 26 passed in 2.07s ==============================
+EXIT: 0

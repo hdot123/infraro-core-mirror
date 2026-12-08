@@ -1,0 +1,3 @@
+exit=1
+RED unregistered-state-read: scripts/check_boundary.py: reads another module's state tree '.evolution/config.yml' owned by M-EVO not registered in state_reads of M-GOV; register the read (path + semantics) on the consuming module face first: print(Path('.evolution/config.yml').read_text())
+RED

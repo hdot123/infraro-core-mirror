@@ -1,0 +1,23 @@
+# 批1 diff 清单（git diff --name-status origin/main...HEAD）
+
+登记两 TOML＋契约测试（允许面）：
+- M docs/specs/modules.toml（+16 条 paths：15 件＋report-workdir-size/ 目录；头注中间态「前门/cli 待批」）
+- M docs/specs/module-capabilities.toml（entry 2 处执法必需＋治理可见性补齐；zones 10→8：删 SYS-SUBSTRATE/SYS-LIBRARY、缩 SYS-GITHUB-OPS/SYS-SCRIPTS 前缀表；SYS-EVIDENCE prefixes＋termination-record 精确条目；六存续区五要素 charter description）
+- M tests/test_module_capabilities_contract.py（批1 断言 6 例＋多 zone 情形负对照 1 例；既有常量零变更）
+- M tests/test_hardening_baseline_contract.py（SNAPSHOT_DIR 重锚至 evidence/step3-modularization/baseline-fingerprints/；seal 测试显式 --output-dir 对齐活锚；docstring 同步）
+
+退役（git rm）：
+- D scripts/owner-merge-pr-420-bypass-droid.sh
+- D .github/pr-420-owner-unblock.md
+
+治理：
+- M docs/governance/gate-ledger.md（§2 追加 boundary-add＋retirement 两行）
+
+取证（新增）：
+- A evidence/step3-modularization/baseline-fingerprints/（活锚快照 17 件，--ref HEAD=登记 commit）
+- A evidence/step3-modularization/batch1/（01-07 取证件）
+
+零改动面自证：
+- 零 workflow 文件本体（.github/workflows/**、.github/actions/** 内容 diff 为空）
+- 零脚本逻辑改动（scripts/** 仅删 1 退役件；check_module_wall.py/hardening_baseline.py 本体零 diff）
+- 零 architecture.md、零 key-registry.toml、零 ARC 配置

@@ -1,0 +1,63 @@
+{
+  "module": "M-PUB",
+  "paths": [
+    "src/infra_core/engine/droid_review/publish_findings.py",
+    "actions/droid-review-aggregate/",
+    "scripts/droid_review/",
+    ".github/workflows/droid-review.yml",
+    "scripts/kick_after_qg_empty_envelope.sh",
+    "scripts/check_droid_review_provenance.sh"
+  ],
+  "file_count": 10,
+  "files": [
+    {
+      "path": ".github/workflows/droid-review.yml",
+      "sha256": "7ef6ac0b13baa71ab024addee001b1db23b8344d5a5b4386aafd475b5992ce72"
+    },
+    {
+      "path": "actions/droid-review-aggregate/action.yml",
+      "sha256": "6de8cc7255ed9691334d9cf10f91088c10e2276f625953cd1c9064514d1bba3f"
+    },
+    {
+      "path": "actions/droid-review-aggregate/publish_findings.py",
+      "sha256": "1021554f98c37578276aa081214c5a2798737595302911dbd229794d729deea6"
+    },
+    {
+      "path": "scripts/check_droid_review_provenance.sh",
+      "sha256": "9a5793a25ded7b386711be8a812323670232bbc6471e87d552e9aca5862b7b1c"
+    },
+    {
+      "path": "scripts/droid_review/adapt_validated.py",
+      "sha256": "5ac6d690e4c8b38774048ac823de507f9f581709f2960be7785ad541301da8c2"
+    },
+    {
+      "path": "scripts/droid_review/adjudicated_findings.json",
+      "sha256": "294f3c14e862c64947ed66ffa9910aa8161b9859323bb634ff42e49b3048b11d"
+    },
+    {
+      "path": "scripts/droid_review/cross_module_findings.json",
+      "sha256": "ae0fd98344773a8e6ecf5b51591fabf8dd63883c5c3ec8c5341ccab8087cf510"
+    },
+    {
+      "path": "scripts/droid_review/publish_findings.py",
+      "sha256": "c1f468b5938c40d2936dfbc732765b29d7e166d9829626e3bd0f5fba416ae64e"
+    },
+    {
+      "path": "scripts/kick_after_qg_empty_envelope.sh",
+      "sha256": "fd6cd1e4b0cca5f3a9e788d45ae77667c2bb01cdfd1eb64079a8ca8a17e9701a"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/publish_findings.py",
+      "sha256": "1021554f98c37578276aa081214c5a2798737595302911dbd229794d729deea6"
+    }
+  ],
+  "sha256_of_files_payload": "f5291dc98f2edf5eaa43eec997480764ea9b9b238c6810c7c03f8c45dccd8133",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

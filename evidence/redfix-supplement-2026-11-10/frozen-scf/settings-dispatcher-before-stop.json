@@ -1,0 +1,115 @@
+{
+    "Response": {
+        "Qualifier": "$LATEST",
+        "Description": "helloworld 空白模板函数",
+        "Timeout": 300,
+        "InitTimeout": 65,
+        "MemorySize": 128,
+        "Runtime": "Nodejs18.15",
+        "VpcConfig": {
+            "VpcId": "",
+            "SubnetId": ""
+        },
+        "Environment": {
+            "Variables": [
+                {
+                    "Key": "COS_BUCKET",
+                    "Value": "webhook-events-1253677650"
+                },
+                {
+                    "Key": "COS_REGION",
+                    "Value": "ap-tokyo"
+                },
+                {
+                    "Key": "DISPATCH_DRY_RUN",
+                    "Value": "0"
+                },
+                {
+                    "Key": "LINEAR_TEAM_MAP",
+                    "Value": "{\"6f378ffa-2cc9-4c5d-a131-efc7fba06485\":\"基础层\",\"c15efe2f-5395-4e47-b47b-e4c08c631829\":\"消费层\",\"da1c53fb-c6bf-4ba0-a787-4d93a947fa71\":\"任务中心\",\"62318e54-d65f-42bd-8d31-7a1f0e146cae\":\"演示\",\"c5365a72-2574-4cc3-bd9e-0c9bd997e844\":\"消费层\",\"dc119020-eadb-481b-bb33-1d14cbab94cc\":\"消费层\",\"902a5712-f15c-4029-a6a6-20021b265a3f\":\"消费层\",\"d6a14b6a-de8c-4741-9780-b7e6f6466422\":\"消费层\",\"d20e6832-b701-48a3-9247-b3e5060a0787\":\"消费层\",\"fc58274d-ca68-4fe9-871a-070db3b71076\":\"演示\"}"
+                }
+            ]
+        },
+        "Handler": "index.main_handler",
+        "UseGpu": "FALSE",
+        "Role": "SCF_WebhookReceiver",
+        "CodeSize": 0,
+        "FunctionVersion": "$LATEST",
+        "FunctionName": "webhook-dispatcher",
+        "Namespace": "default",
+        "InstallDependency": "FALSE",
+        "Status": "Active",
+        "AvailableStatus": "Available",
+        "StatusDesc": "",
+        "FunctionId": "lam-n8fu707a",
+        "L5Enable": "FALSE",
+        "DnsCache": "FALSE",
+        "EipConfig": {
+            "EipFixed": "FALSE",
+            "Eips": []
+        },
+        "ModTime": "2026-10-24 10:41:18",
+        "AddTime": "2026-10-23 22:46:54",
+        "Layers": [],
+        "DeadLetterConfig": {
+            "Type": "",
+            "Name": "",
+            "FilterType": ""
+        },
+        "OnsEnable": "FALSE",
+        "NodeType": "CPU",
+        "NodeSpec": "",
+        "SFType": null,
+        "PublicNetConfig": {
+            "PublicNetStatus": "ENABLE",
+            "EipConfig": {
+                "EipStatus": "DISABLE",
+                "EipAddress": []
+            }
+        },
+        "DeployMode": "code",
+        "ProtocolType": "",
+        "ApmConfig": null,
+        "OverClockConfig": {
+            "TimeOut": 0
+        },
+        "DiskSize": 512,
+        "CpuSize": 0.1,
+        "Triggers": [],
+        "ResourceId": "scf-jp-n8fu707a",
+        "ClsLogsetId": "e1d44398-889a-4582-ab70-603413fe7f5d",
+        "ClsTopicId": "8a8a2715-837d-44b9-844e-f7f952a38f0d",
+        "LogFormat": "default",
+        "CodeInfo": "",
+        "CodeResult": "success",
+        "CodeError": "",
+        "ErrNo": 0,
+        "Tags": [],
+        "AccessInfo": {
+            "Host": "",
+            "Vip": ""
+        },
+        "Type": "Event",
+        "CfsConfig": {
+            "CfsInsList": []
+        },
+        "CosFsConfig": {
+            "CosFsInsList": []
+        },
+        "GooseFsConfigs": [],
+        "StatusReasons": [],
+        "AsyncRunEnable": "FALSE",
+        "TraceEnable": "FALSE",
+        "LogType": "stream",
+        "IgnoreSysLog": false,
+        "ProtocolParams": null,
+        "ImageConfig": null,
+        "InstanceConcurrencyConfig": null,
+        "IntranetConfig": {
+            "IpFixed": "DISABLE"
+        },
+        "Plugins": [],
+        "ClusterName": "ap-tokyo-cube-1",
+        "RequestId": "88154d88-3201-4d7f-adf6-dcf5459e7250"
+    }
+}

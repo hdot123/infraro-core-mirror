@@ -1,0 +1,6 @@
+mode=full-repo root=<repo-root> files=929 refs_scanned=440 resolved(module=189 syszone=740 unresolved=0) violations=0
+clean
+
+real	0m0.651s
+user	0m0.592s
+sys	0m0.052s

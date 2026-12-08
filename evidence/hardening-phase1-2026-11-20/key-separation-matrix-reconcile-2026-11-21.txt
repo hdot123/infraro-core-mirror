@@ -1,0 +1,167 @@
+# key-separation-matrix 对账输出（2026-11-21 · VAL-KEY-005 Evidence）
+# 基线 origin/main 7bdf40e · 命令与逐行机器输出（矩阵 §8 的留档）
+
+## 1. workflow 全量清单（git ls-tree origin/main .github/workflows/）
+.github/workflows/actions-budget-guard.yml
+.github/workflows/auto-merge-pipeline.yml
+.github/workflows/auto-merge.yml
+.github/workflows/board-sync.yml
+.github/workflows/branch-cleanup.yml
+.github/workflows/ci.yml
+.github/workflows/droid-frontdoor.yml
+.github/workflows/droid-review-lead.yml
+.github/workflows/droid-review-watchdog-handlers.yml
+.github/workflows/droid-review-watchdog.yml
+.github/workflows/droid-review.yml
+.github/workflows/droid-task.yml
+.github/workflows/engine-consumer-audit.yml
+.github/workflows/evolution-governance.yml
+.github/workflows/evolution-heartbeat.yml
+.github/workflows/evolution-scan.yml
+.github/workflows/exception-catcher.yml
+.github/workflows/gate2-cross-repo-inspection.yml
+.github/workflows/merge-board.yml
+.github/workflows/pr-queue-controller.yml
+.github/workflows/publish-pypi.yml
+.github/workflows/qa.yml
+.github/workflows/quality-gate.yml
+.github/workflows/release-please.yml
+.github/workflows/runner-image-pin-sentinel.yml
+.github/workflows/selfheal-bootstrap.yml
+.github/workflows/setup-labels.yml
+# count = 27 ↔ 矩阵 27 行，一一对应零缺漏
+
+## 2. grep 命令与行数
+# git grep -n -o -E 'secrets\.[A-Za-z_][A-Za-z0-9_]*' origin/main -- '.github/workflows'
+total_lines = 110
+true_refs   = 109
+false_positive_lines:
+  .github/workflows/droid-review-lead.yml:408  secrets.sh   # 贪名误报：redact_secrets.sh 路径字面（非 secrets 上下文）
+
+## 3. per-file per-secret 逐行计数（awk uniq 输出，矩阵 §3 引用列的行级依据）
+   6 .github/workflows/board-sync.yml	BOARD_TOKEN
+   2 .github/workflows/runner-image-pin-sentinel.yml	CCR_READER_TOKEN
+   1 .github/workflows/droid-frontdoor.yml	DISPATCH_STAMP_KEY
+   2 .github/workflows/droid-task.yml	DISPATCH_STAMP_KEY
+   2 .github/workflows/evolution-heartbeat.yml	dispatch_token
+   2 .github/workflows/evolution-scan.yml	dispatch_token
+   4 .github/workflows/auto-merge-pipeline.yml	dispatch_token
+   1 .github/workflows/actions-budget-guard.yml	DISPATCH_TOKEN
+   1 .github/workflows/auto-merge-pipeline.yml	DISPATCH_TOKEN
+   1 .github/workflows/auto-merge.yml	DISPATCH_TOKEN
+   1 .github/workflows/branch-cleanup.yml	DISPATCH_TOKEN
+   1 .github/workflows/engine-consumer-audit.yml	DISPATCH_TOKEN
+   1 .github/workflows/pr-queue-controller.yml	DISPATCH_TOKEN
+   1 .github/workflows/runner-image-pin-sentinel.yml	DISPATCH_TOKEN
+   2 .github/workflows/merge-board.yml	DISPATCH_TOKEN
+   2 .github/workflows/release-please.yml	DISPATCH_TOKEN
+   3 .github/workflows/exception-catcher.yml	DISPATCH_TOKEN
+   5 .github/workflows/droid-frontdoor.yml	DISPATCH_TOKEN
+   6 .github/workflows/droid-task.yml	DISPATCH_TOKEN
+   1 .github/workflows/droid-review.yml	DROID_REVIEW_RESOLVE_PAT
+   3 .github/workflows/droid-review-lead.yml	factory_api_key
+   1 .github/workflows/droid-review.yml	FACTORY_API_KEY
+   1 .github/workflows/droid-task.yml	FACTORY_API_KEY
+   1 .github/workflows/evolution-governance.yml	GITHUB_TOKEN
+   1 .github/workflows/gate2-cross-repo-inspection.yml	GITHUB_TOKEN
+   1 .github/workflows/pr-queue-controller.yml	GITHUB_TOKEN
+   1 .github/workflows/runner-image-pin-sentinel.yml	GITHUB_TOKEN
+   1 .github/workflows/selfheal-bootstrap.yml	GITHUB_TOKEN
+   2 .github/workflows/auto-merge-pipeline.yml	GITHUB_TOKEN
+   2 .github/workflows/droid-review-lead.yml	GITHUB_TOKEN
+   2 .github/workflows/droid-review-watchdog-handlers.yml	GITHUB_TOKEN
+   2 .github/workflows/merge-board.yml	GITHUB_TOKEN
+   3 .github/workflows/droid-review.yml	GITHUB_TOKEN
+   3 .github/workflows/exception-catcher.yml	GITHUB_TOKEN
+   4 .github/workflows/ci.yml	GITHUB_TOKEN
+   4 .github/workflows/quality-gate.yml	GITHUB_TOKEN
+   6 .github/workflows/droid-review-watchdog.yml	GITHUB_TOKEN
+   7 .github/workflows/board-sync.yml	GITHUB_TOKEN
+   2 .github/workflows/droid-review-lead.yml	go_github_run_token
+   1 .github/workflows/droid-review.yml	GO_GITHUB_RUN_TOKEN
+   1 .github/workflows/droid-task.yml	GO_GITHUB_RUN_TOKEN
+   1 .github/workflows/evolution-scan.yml	linear_api_key
+   1 .github/workflows/branch-cleanup.yml	LINEAR_API_KEY
+   1 .github/workflows/droid-review-watchdog.yml	LINEAR_API_KEY
+   1 .github/workflows/droid-task.yml	LINEAR_API_KEY
+   3 .github/workflows/selfheal-bootstrap.yml	MERGE_TOKEN
+   4 .github/workflows/board-sync.yml	MERGE_TOKEN
+   2 .github/workflows/droid-review-lead.yml	worker_ci_key
+   1 .github/workflows/droid-review.yml	WORKER_CI_KEY
+   1 .github/workflows/droid-task.yml	WORKER_CI_KEY
+
+## 4. per-key 族合计（大写直引＋snake 同值接口形态）
+DISPATCH 族（DISPATCH_TOKEN 25 + dispatch_token 8）   = 33
+GITHUB_TOKEN                                          = 40
+BOARD_TOKEN                                           = 6
+MERGE_TOKEN                                           = 7
+FACTORY 族（FACTORY_API_KEY 2 + factory_api_key 3）   = 5
+GO_GITHUB 族（GO_GITHUB_RUN_TOKEN 2 + go_github_run_token 2） = 4
+WORKER 族（WORKER_CI_KEY 2 + worker_ci_key 2）        = 4
+LINEAR 族（LINEAR_API_KEY 3 + linear_api_key 1）      = 4
+CCR_READER_TOKEN                                      = 2
+DISPATCH_STAMP_KEY                                    = 3
+DROID_REVIEW_RESOLVE_PAT                              = 1
+GATEWAY_GW_TOKEN                                      = 0
+# 合计 = 33+40+6+7+5+4+4+4+2+3+1 = 109 ↔ true_refs=109 ✓
+# 孤儿名（grep 有而矩阵无）= 0 · 幽灵名（矩阵有而 grep 无）= 0
+
+## 5. gh secret list 实测（2026-11-21，矩阵 §8 在册对账）
+BOARD_TOKEN	2026-11-07T00:34:13Z
+CCR_READER_TOKEN	2026-11-12T04:14:20Z
+DISPATCH_STAMP_KEY	2026-11-12T06:32:21Z
+DISPATCH_TOKEN	2026-11-08T16:08:27Z
+DROID_REVIEW_RESOLVE_PAT	2026-10-02T12:23:30Z
+FACTORY_API_KEY	2026-09-12T20:49:45Z
+GATEWAY_GW_TOKEN	2026-09-29T13:15:12Z	# 仍在位=0 消费（删除=zombie-revocations 授权面）
+GO_GITHUB_RUN_TOKEN	2026-09-21T05:21:50Z
+LINEAR_API_KEY	2026-10-06T23:31:10Z
+MERGE_TOKEN	2026-11-08T16:01:21Z
+WORKER_CI_KEY	2026-10-12T21:09:28Z
+# count = 11 ↔ 矩阵 §8 在册 11 名 ✓
+
+## 6. workflow_call secrets 接口与 caller 同值映射（矩阵 §4 依据）
+auto-merge-pipeline.yml:53 workflow_call: secrets.dispatch_token(required)
+  caller: auto-merge.yml:146-148  dispatch_token: ${{ secrets.DISPATCH_TOKEN }}
+droid-review-lead.yml:95-106 workflow_call: secrets.factory_api_key(required)/go_github_run_token(required)/worker_ci_key(required:false 有意)
+  caller: droid-review.yml:369-372  factory_api_key/go_github_run_token/worker_ci_key 三键同值传入
+evolution-scan.yml:70-77 workflow_call: secrets.dispatch_token(required)/linear_api_key(optional)
+  caller: 本仓零（消费仓薄 caller 面；hdot123/memory 仓 secret 在册实测）
+evolution-heartbeat.yml:43 workflow_call: 仅 inputs（无 secrets 接口；直触腿用本仓 dispatch_token）
+droid-review-watchdog-handlers.yml:31 workflow_call: 仅 inputs（handler 消费 secrets.GITHUB_TOKEN）
+setup-labels.yml:11 workflow_call: 仅 inputs
+
+## 7. 现役门实值（gh variable list 2026-11-21，矩阵 §3/§6 例外门列依据）
+BOARD_SYNC_ENABLED=enabled            # E1 board-sync R2 现役唯一合并器
+SELFHEAL_BOOTSTRAP_ENABLED=enabled    # E5（workflow_dispatch-only，锁 on 准现役）
+PIN_SENTINEL_ENABLED=enabled          # runner-image-pin-sentinel 现役
+FRONTDOOR_TEAM_ACTORS=hdot123         # droid-frontdoor 现役
+MERGE_BOARD_ENABLED=disabled          # E6 停机
+PR_QUEUE_KILL_SWITCH=enabled(=停)     # E6 停机
+XC_KILL_SWITCH=enabled(=停)           # E7 exception-catcher 停机
+WATCHDOG_KILL_SWITCH=enabled(=停)     # E7 watchdog 停机
+AUTO_MERGE_ENABLED=unset(=停)         # E4 auto-merge 停机
+DROID_REVIEW_ENABLED=unset(=停)       # E7 review 家族停机
+EVOLUTION_HEARTBEAT_ENABLED=unset     # E7 停机
+EVOLUTION_SCAN_ENABLED=unset          # E7 停机
+EVOLUTION_GOVERNANCE_ENABLED=unset    # E7 governance 停机（A5 呈裁项）
+
+## 8. 多仓 pin 实测（gh secret list 逐仓扫描，矩阵 §7.1 依据）
+hdot123/infraro-core  DISPATCH_TOKEN 2026-11-08T16:08:27Z
+hdot123/memory        DISPATCH_TOKEN 2026-10-13T06:45:07Z   # 消费 6 workflow（code search 实测）
+hdot123/infraro       DISPATCH_TOKEN 2026-09-18T22:22:38Z   # 最老；消费 2 workflow caller
+其余 17 仓             零 pin
+# 1P 条目名（1password-connect MCP 只读，vault sever ozqqpvh5yvvxvyu64npq62a3ti，171 条目）：
+#   GitHub-PAT-dispatch-token-automerge   (vpwoong4ahjacupiathciplpha, 2026-10-13T06:39Z)
+#   GitHub-PAT-dispatch-infraro-core      (zqedhjcjwmfmono7rwnxqszbkm, 2026-09-13T04:18Z)
+#   GitHub-Actions-DISPATCH-STAMP_KEY-infraro-core (serhfd7m6…, 2026-11-12T06:33Z)
+# 同值性未验证（零取值纪律；验证=R0-③ 大哥授权面）
+
+## 9. 非 workflow 面 grep 孤儿排查（矩阵 §1 口径依据）
+# 扫描面 scripts/src/substrate/actions/.github-actions/webhook-scripts/docs/cf/tests/library
+scripts/board_sync_parse.py:1235,1238,1243    # 板面 docstring/取数文案（非运行时消费）
+scripts/livetruth_probes.py:601,606           # 探针对 lead 契约字面的断言（非运行时消费）
+src/infra_core/engine/droid_review/*          # secrets.sh 命中全为 redact_secrets.sh 文件名子串误报
+tests/*                                        # 契约测试断言字面（锁载体，非消费）
+docs/* library/*                               # 文档/治理散文（非消费）
+# 孤儿名（台账未登记的运行时消费名）= 0

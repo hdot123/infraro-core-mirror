@@ -1,0 +1,59 @@
+# 消费仓只读抽样 transcript（m1-consumer-repo-sampling，采样 2026-11-24）
+# 通道：gh workflow view --yaml / gh workflow list（只读）；gh 已登录 hdot123
+
+## gh auth status
+github.com
+  ✓ Logged in to github.com account hdot123 (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: (redacted——transcript 不留 token 字面，实测仅确认登录态)
+  - Token scopes: 'admin:org', 'delete_repo', 'gist', 'project', 'read:packages', 'repo', 'workflow'
+
+## memory workflow 全量清单（--all）
+Auto Merge | .github/workflows/auto-merge.yml | active
+Branch Cleanup | .github/workflows/branch-cleanup.yml | active
+CI | .github/workflows/ci.yml | active
+Droid Review Watchdog | .github/workflows/droid-review-watchdog.yml | active
+Droid Auto Review | .github/workflows/droid-review.yml | active
+Evolution Governance | .github/workflows/evolution-governance.yml | active
+Evolution Heartbeat | .github/workflows/evolution-heartbeat.yml | disabled_manually
+Evolution Scan | .github/workflows/evolution-scan.yml | disabled_manually
+QA | .github/workflows/qa.yml | active
+Release Pipeline | .github/workflows/release-and-dispatch.yml | active
+Release Please | .github/workflows/release-please.yml | active
+Self-hosted Runner Smoke | .github/workflows/selfhosted-smoke.yml | active
+Setup Labels | .github/workflows/setup-labels.yml | active
+Dependabot Updates | dynamic/dependabot/dependabot-updates | active
+
+## infraro workflow 全量清单（--all）
+Auto Merge | .github/workflows/auto-merge.yml | active
+Branch Cleanup | .github/workflows/branch-cleanup.yml | active
+CI | .github/workflows/ci.yml | active
+Droid Auto Review | .github/workflows/droid-review.yml | active
+Dependabot Updates | dynamic/dependabot/dependabot-updates | active
+CodeQL | dynamic/github-code-scanning/codeql | active
+
+## 逐 workflow view --yaml 拉取结果（memory）
+OK hdot123/memory auto-merge.yml (87 lines)
+OK hdot123/memory branch-cleanup.yml (51 lines)
+OK hdot123/memory ci.yml (459 lines)
+OK hdot123/memory droid-review.yml (115 lines)
+OK hdot123/memory droid-review-watchdog.yml (201 lines)
+OK hdot123/memory evolution-governance.yml (30 lines)
+OK hdot123/memory evolution-heartbeat.yml (41 lines)
+OK hdot123/memory evolution-scan.yml (50 lines)
+OK hdot123/memory qa.yml (302 lines)
+OK hdot123/memory release-and-dispatch.yml (178 lines)
+OK hdot123/memory release-please.yml (36 lines)
+OK hdot123/memory setup-labels.yml (17 lines)
+
+## 逐 workflow view --yaml 拉取结果（infraro）
+OK hdot123/infraro auto-merge.yml (89 lines)
+OK hdot123/infraro branch-cleanup.yml (53 lines)
+OK hdot123/infraro ci.yml (108 lines)
+OK hdot123/infraro droid-review.yml (111 lines)
+
+## 默认分支缺席面（登记在册但文件不在默认分支/动态托管）
+memory selfhosted-smoke.yml: gh workflow view --yaml → could not find workflow file selfhosted-smoke.yml
+infraro dynamic/dependabot/dependabot-updates.yml + dynamic/github-code-scanning/codeql.yml: HTTP 404 not found on default branch（GitHub 托管动态 workflow）
+memory dynamic/dependabot/dependabot-updates.yml: 同上 404

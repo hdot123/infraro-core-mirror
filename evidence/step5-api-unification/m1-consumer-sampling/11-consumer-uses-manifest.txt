@@ -1,0 +1,28 @@
+# 消费仓引擎引用 uses 行机械抽取（m1-consumer-repo-sampling，采样 2026-11-24）
+# 抽取规则：rg 'uses:' 全拉取 YAML，滤除 marketplace/第三方 action（actions/checkout、setup-python、codecov、reviewdog 等）后剩余引擎引用面
+
+## hdot123/memory
+memory-Auto_Merge.yml:70:    uses: hdot123/infraro-core-mirror/.github/workflows/auto-merge-pipeline.yml@v0.28.0
+memory-Branch_Cleanup.yml:42:        uses: hdot123/infraro-core-mirror/actions/branch-cleanup@v0.28.0
+memory-Droid_Auto_Review.yml:108:        uses: hdot123/infraro-core-mirror/actions/droid-review-aggregate@v0.28.0
+memory-Droid_Auto_Review.yml:57:    uses: hdot123/infraro-core-mirror/.github/workflows/droid-review-shards.yml@v0.28.0
+memory-Droid_Review_Watchdog.yml:107:    uses: hdot123/infraro-core-mirror/.github/workflows/droid-review-watchdog-handlers.yml@v0.28.0
+memory-Droid_Review_Watchdog.yml:74:    uses: hdot123/infraro-core-mirror/.github/workflows/droid-review-watchdog-handlers.yml@v0.28.0
+memory-Evolution_Governance.yml:25:        uses: hdot123/infraro-core-mirror/actions/governance-check@v0.28.0
+memory-evolution-heartbeat.yml:32:    uses: hdot123/infraro-core-mirror/.github/workflows/evolution-heartbeat.yml@v0.28.0
+memory-evolution-scan.yml:40:    uses: hdot123/infraro-core-mirror/.github/workflows/evolution-scan.yml@v0.28.0
+memory-Setup_Labels.yml:16:    uses: hdot123/infraro-core-mirror/.github/workflows/setup-labels.yml@v0.28.0
+
+## hdot123/infraro
+infraro-Auto_Merge.yml:87:    uses: hdot123/infraro-core-mirror/.github/workflows/auto-merge-pipeline.yml@v0.30.0
+infraro-Branch_Cleanup.yml:42:        uses: hdot123/infraro-core-mirror/actions/branch-cleanup@v0.30.0
+infraro-Droid_Auto_Review.yml:104:        uses: hdot123/infraro-core-mirror/actions/droid-review-aggregate@v0.30.0 # mirror tag (was SHA 3695445 pin v0.18.5, re-anchored to mirror)
+infraro-Droid_Auto_Review.yml:68:    uses: hdot123/infraro-core-mirror/.github/workflows/droid-review-shards.yml@v0.31.0
+
+## checkout 载体（repository pin，非 uses 面）
+infraro-CI.yml:65:          repository: hdot123/infraro-core-mirror
+
+## 统计
+memory 引擎 uses 行：10（其中 watchdog 同文件双 uses 行）
+infraro 引擎 uses 行：4
+引擎包消费（git+ pin）：memory pyproject.toml（本地策略拦，台账 L-EVO-2）

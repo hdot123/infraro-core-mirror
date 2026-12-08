@@ -1,0 +1,25 @@
+=== governance 字节孪生红绿探针（退役面：等价双写形态）===
+
+--- 绿探针 1：字节一致现状 → TestGovernanceActionByteTwin 须 PASS
+
+============================== 3 passed in 0.50s ===============================
+--- 绿探针 2：mirrors 豁免在册 → governance 对 DUPLICATE 零 finding 须 PASS
+
+============================== 1 passed in 0.07s ===============================
+
+--- 红探针 1：向 action 侧注入一行注释（模拟静默漂移）→ 字节锁须 FAIL
+=========================== short test summary info ============================
+FAILED tests/test_governance.py::TestGovernanceActionByteTwin::test_action_script_byte_identical_to_package_module
+============================== 1 failed in 0.08s ===============================
+
+--- 红探针 2：同漂移态 → mirrors 豁免恢复检测须 FAIL
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_hygiene_mirrors.py::TestRealRepoManifest::test_governance_pair_detection_skipped
+============================== 1 failed in 0.08s ===============================
+
+--- 恢复（git checkout）→ 绿探针复跑须 PASS
+7bccc182e1cc2c830fa4d7df72147bf4
+7bccc182e1cc2c830fa4d7df72147bf4
+
+============================== 4 passed in 0.50s ===============================

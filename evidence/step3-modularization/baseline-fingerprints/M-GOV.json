@@ -1,0 +1,221 @@
+{
+  "module": "M-GOV",
+  "paths": [
+    "src/infra_core/governance.py",
+    "src/infra_core/guard.py",
+    "GOVERNANCE.md",
+    "scripts/check_boundary.py",
+    "scripts/check_doc_classification.py",
+    "scripts/check_fix_has_test.py",
+    "scripts/check_pr_ref_consistency.py",
+    "scripts/guard_cli.py",
+    "actions/governance-check/",
+    ".github/workflows/evolution-governance.yml",
+    ".github/workflows/engine-consumer-audit.yml",
+    "docs/governance/",
+    "scripts/key_revoker.sh",
+    "library/closeout-rules.md",
+    "library/count-locks-discipline.md",
+    ".github/CODEOWNERS",
+    ".github/workflows/setup-labels.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "docs/architecture/hotfix-equivalence-verdict.md",
+    "docs/4a-channel-design.md",
+    "docs/emergency-channel.md",
+    "docs/rollback-plan.md",
+    "docs/readiness-exercise.md",
+    "docs/guides/cutover-autopsy-protocol.md",
+    "docs/roadmap/phase4-legacy-decisions.md",
+    "docs/onboarding/templates/evolution-governance.thin-caller.yml"
+  ],
+  "file_count": 44,
+  "files": [
+    {
+      "path": ".github/CODEOWNERS",
+      "sha256": "b89c8ef538511b19c5fb8b98d54660a0e5923208c90bc0d27a84cb9c4344bb73"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "sha256": "b846cf8715a85d980bb7e6bcb88ce6f856304f71d1286989233232e3e60ce284"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "sha256": "0881bb683083aad26e169c848bb11c84f30b7adc8741882eb3266b506ac19b86"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "sha256": "4501fcae051b6330306ff1de44f205cd53a01974a840a25da77e8dfc90c7e520"
+    },
+    {
+      "path": ".github/workflows/engine-consumer-audit.yml",
+      "sha256": "266e963ab1bf2fc625af34df482ea60a1df937f090824f640b57cf38d6dd3291"
+    },
+    {
+      "path": ".github/workflows/evolution-governance.yml",
+      "sha256": "bb6a7c091add4fe8673fa1d24d6f3a73cbaf04c3707e03bacb54a522c233019b"
+    },
+    {
+      "path": ".github/workflows/setup-labels.yml",
+      "sha256": "87d873ae1b08558cc44e67b2da60364d28ab5ab3d713c0a4b439bcf2383410a8"
+    },
+    {
+      "path": "GOVERNANCE.md",
+      "sha256": "4f72ec272a7edabebcff20ec053be4c056fe783fd1103e955aae52289a7b5ee8"
+    },
+    {
+      "path": "actions/governance-check/action.yml",
+      "sha256": "6ce0a0de02f7ed72e27d2625c26042e741bd9c203c74c2720a90bdf03ac4ea71"
+    },
+    {
+      "path": "actions/governance-check/governance_check.py",
+      "sha256": "bb53831b7dd0e0ab08e4a8ab725e182a3c333fbc2fb1b781ccb245926868328b"
+    },
+    {
+      "path": "docs/4a-channel-design.md",
+      "sha256": "1eafdb9eb6d190079e172bd081f9be80dda1def99a8d8a061cfdd407649dd3fd"
+    },
+    {
+      "path": "docs/architecture/hotfix-equivalence-verdict.md",
+      "sha256": "2477fc2a8a0c308b3d7a9b1477cc274a1e7d27f2a7297f43f6fefbba920ac32d"
+    },
+    {
+      "path": "docs/emergency-channel.md",
+      "sha256": "32c58cd2a6c80796ff856da1d6f093ddd4a85c31951b6f0709d198be1c38d5ef"
+    },
+    {
+      "path": "docs/governance/change-playbook.md",
+      "sha256": "567be804dafae448bfa2e826fbf1bad8de25409743b7ab6c1ff4cec414228105"
+    },
+    {
+      "path": "docs/governance/consumer-reconnect-plan.md",
+      "sha256": "912965f7f0d13e33990cccf98a0928f305d0dda3c672a0c99c4c056ae38553a8"
+    },
+    {
+      "path": "docs/governance/correction-plan.md",
+      "sha256": "8d4c919caa64f17fa3415d82bd8fe310e3309598f90129918d582a5b1a4c50a7"
+    },
+    {
+      "path": "docs/governance/droid-cli-upgrade-runbook.md",
+      "sha256": "7d6a53a16334cd925c6caca4eda1444025dff504c8132fb09a0a4c7182c61ba7"
+    },
+    {
+      "path": "docs/governance/droid-runner-pilot-byok-record.md",
+      "sha256": "f2a586f6adaa07a855dde3fc0189ecc61e2d8b55e36f41b21fc0ec7ec81d2ae0"
+    },
+    {
+      "path": "docs/governance/engine-packaging-decision.md",
+      "sha256": "277a8d500670812771759eefd5db7d552c98dff4dee82bd694fd3612d7fdfb16"
+    },
+    {
+      "path": "docs/governance/external-parts-registry.md",
+      "sha256": "4d5092b7fc88d46fc43e49c1e1f634773ab91fd62b7460f5d6a7608e5e0eef57"
+    },
+    {
+      "path": "docs/governance/gate-ledger.md",
+      "sha256": "9f71898e8e58badd6f8b32d536dac7219a5ed21ede117a6cb0926dbc568495b5"
+    },
+    {
+      "path": "docs/governance/org-governance-spec.md",
+      "sha256": "68ae669ed559dc7c653d15d2c0046e2b5108136fdd3ec151b975700cee0ea910"
+    },
+    {
+      "path": "docs/governance/review-selfheal.md",
+      "sha256": "01cd87489132643c43480a968259a87f8df22488176000092e4c1e477b354932"
+    },
+    {
+      "path": "docs/governance/source-of-truth.md",
+      "sha256": "bb9de3f383ef217b69155ff82f432a1c6de7714e3577b2f6db97993a7e679d30"
+    },
+    {
+      "path": "docs/governance/templates/CODEOWNERS",
+      "sha256": "3680e08cc30104576d8079d8ddb9686ef8620d7debe8fdea743824cf9240d966"
+    },
+    {
+      "path": "docs/governance/templates/README.md",
+      "sha256": "4694b3ba7740e5383700d74f79b91ca10f59209e5da8acb85c40f7e5345a4341"
+    },
+    {
+      "path": "docs/governance/templates/dependabot.yml",
+      "sha256": "0dfdbd88f2dd3837a773ff9c497f5966783aa345950dcd842fde7a700fcf3deb"
+    },
+    {
+      "path": "docs/governance/templates/ruleset.json",
+      "sha256": "78ba1a4fcfe96c7722b81d365d6bc629f4be962a35b8572dfaeedc6fadaa07a9"
+    },
+    {
+      "path": "docs/governance/weekly-reviews/2026-10-20.md",
+      "sha256": "f56c897df7ced4c3b32759674d4609ecec7909b37591a39a7d1b1a20c62b9524"
+    },
+    {
+      "path": "docs/guides/cutover-autopsy-protocol.md",
+      "sha256": "fdf4dc0e113fa2624a0826a9d02dab8fd1e53c375db8ed1f9eff0054ddb56047"
+    },
+    {
+      "path": "docs/onboarding/templates/evolution-governance.thin-caller.yml",
+      "sha256": "71d3e46951dc026ca4dad51ca848531aeab118dbca693b0a0090cb55eee08568"
+    },
+    {
+      "path": "docs/readiness-exercise.md",
+      "sha256": "a8f4cedaa2f1385687a15df900a63184b7a803a858141062be350d8bb5012628"
+    },
+    {
+      "path": "docs/roadmap/phase4-legacy-decisions.md",
+      "sha256": "61b6bb02519b18b6fd5d0d0996d10126b82cc2304a55c398de3e3ef3bfa4254a"
+    },
+    {
+      "path": "docs/rollback-plan.md",
+      "sha256": "bf88df52cafa56ce95b771b6ea17422fe4311f580bad184ec2e580f576f0bb4d"
+    },
+    {
+      "path": "library/closeout-rules.md",
+      "sha256": "058e07415422b3a6c76110763acb967ba40d6188427771a15c004a4cad0ec1a4"
+    },
+    {
+      "path": "library/count-locks-discipline.md",
+      "sha256": "54d6a7d1949204b2f3fccfcd94ccd9a661e0e018953fb30a7264bd38d519d1f6"
+    },
+    {
+      "path": "scripts/check_boundary.py",
+      "sha256": "fcc271961c89e2e82f342204ba3412d03343e02285f6576075c8caaf0ea85b9d"
+    },
+    {
+      "path": "scripts/check_doc_classification.py",
+      "sha256": "cab4b619e6a21160932ce4fa446c73ff0f854e788fb3e7e2aadf9fa579ed2917"
+    },
+    {
+      "path": "scripts/check_fix_has_test.py",
+      "sha256": "796218caf952c60aafeea305993269ed7f2ec0eb4a33505edff4d6269009976b"
+    },
+    {
+      "path": "scripts/check_pr_ref_consistency.py",
+      "sha256": "842e173e86c39ebcc7e1a1a7e4ee28aedd9369fcb74e8165de5dce7c608597dc"
+    },
+    {
+      "path": "scripts/guard_cli.py",
+      "sha256": "777c92731f5a6a569ae871348490999cec1987f1dece39c5fdf39c9b133e1643"
+    },
+    {
+      "path": "scripts/key_revoker.sh",
+      "sha256": "c693373ee04fd157f090ece34fc3f7f5b507f622b8602d357788e4ac359e764b"
+    },
+    {
+      "path": "src/infra_core/governance.py",
+      "sha256": "bb53831b7dd0e0ab08e4a8ab725e182a3c333fbc2fb1b781ccb245926868328b"
+    },
+    {
+      "path": "src/infra_core/guard.py",
+      "sha256": "2bc0e4ee23ffdeb8b9dfbefc8e1bac89291fb053546d9527666e5b7392a39f8b"
+    }
+  ],
+  "sha256_of_files_payload": "105d2050c5715471a3cc8263d6a7a588a55a8baa3bef5de43a7f2980fb2a7ff7",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

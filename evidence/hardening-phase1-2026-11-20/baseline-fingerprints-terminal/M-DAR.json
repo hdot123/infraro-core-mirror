@@ -1,0 +1,72 @@
+{
+  "module": "M-DAR",
+  "paths": [
+    "src/infra_core/engine/droid_review/",
+    ".github/workflows/droid-review-lead.yml",
+    ".github/review/"
+  ],
+  "file_count": 13,
+  "files": [
+    {
+      "path": ".github/review/droids/security-reviewer.md",
+      "sha256": "7f874f313489b234e7db4eff03ebbee5ee6234b29f0a03ad205d161d34867b04"
+    },
+    {
+      "path": ".github/review/lead-review-prompt.md",
+      "sha256": "2de81b80d9d8cebfa7aa5798b1fb9f03f033d9481904e2aa03f64fdcfda18b0c"
+    },
+    {
+      "path": ".github/review/validator-prompt.md",
+      "sha256": "c5a9c2f575dbf98a651dfea99578814f4543a8342d1ef7556bb512c047ebfebf"
+    },
+    {
+      "path": ".github/workflows/droid-review-lead.yml",
+      "sha256": "63360e11c75aa84deab28224e3fd3eb11b03519c54ed33413e5846f1393c9f4e"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/__init__.py",
+      "sha256": "ce43925089dcb466202233117858120baa7425d9abf599b90f5844f45dd10ea8"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/adapt_validated.py",
+      "sha256": "15a8a45f3a45f026393df04abe68eaa5b5fe4ce2726e1a5d8ea4d9068d6bc325"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/capture_host_log.sh",
+      "sha256": "dcf3e22dd37f345e24d3a0c35b0b89eb977ce9b8728ba557ed13cb299a5c74ef"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/classify_shard_failure.sh",
+      "sha256": "de3d6d25fed7f266befe96e4329da8130f3fa639f01781616ddcbc8c4086afa3"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/recover_lead_findings.sh",
+      "sha256": "115c2f08081a55b7711b75ef29ba0cfd20abc4ea141878e63b32731a19b72906"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/redact_secrets.sh",
+      "sha256": "a5d8417b43d578f6a37622e34a5e1bea8ccf6b9d588a2c08add379f85d29ed8b"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/repair_shard_findings.py",
+      "sha256": "6bafeaf1bc4d5b79540ef26b9a85e5737df95910bd7a4e5e512a299f1490b0bf"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/run_lead.sh",
+      "sha256": "e8db4fdfb241c60ec27eec9eb216d6f71aee9e3f2beb7120091424a8b1748db3"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/run_validator.sh",
+      "sha256": "872f3be2fe05a20a9d95ab6e24975017988499e9b8cacf57c1a747ffd6d2d7f7"
+    }
+  ],
+  "sha256_of_files_payload": "13af57ce846424d5650e3dfbbcbb42aa447abb528ba02471e043e21f7d0540b8",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

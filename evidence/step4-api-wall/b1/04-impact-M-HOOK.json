@@ -1,0 +1,1 @@
+{"mode": "impact", "root": "/Users/[USER]/infraro-core", "target": "M-HOOK", "consumers": [{"module": "M-CAP", "capabilities": [{"kind": "api", "path": "src/infra_core/engine/extract_anchor.py", "face": "symbols-level api"}]}]}

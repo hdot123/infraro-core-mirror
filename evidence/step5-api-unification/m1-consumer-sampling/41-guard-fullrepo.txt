@@ -1,0 +1,4 @@
+# 守卫 --full-repo（本批改后实跑，2026-11-24）
+mode=full-repo root=/Users/[USER]/infraro-core files=1066 refs_scanned=448 resolved(module=216 syszone=850 unresolved=0) violations=0
+clean
+exit: 0

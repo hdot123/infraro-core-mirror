@@ -1,0 +1,27 @@
+{
+  "module": "M-PREP",
+  "paths": [
+    "src/infra_core/engine/droid_review/prepare_lead.sh",
+    "src/infra_core/engine/droid_review/pack_lead_diff.py"
+  ],
+  "file_count": 2,
+  "files": [
+    {
+      "path": "src/infra_core/engine/droid_review/pack_lead_diff.py",
+      "sha256": "1c14a2bc2618841c716f80776c6638d097985e75ee1bd34b8e59a70f3b165d53"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/prepare_lead.sh",
+      "sha256": "38bdefafbbc407201a73e76c05de043c355660493b6e8889eb57465ac41b004f"
+    }
+  ],
+  "sha256_of_files_payload": "4b98c72e5d29a1cb90374a5128266c5d763267a58c3be7c13f91e2e250aff647",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

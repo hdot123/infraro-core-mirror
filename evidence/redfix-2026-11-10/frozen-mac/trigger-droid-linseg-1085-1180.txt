@@ -1,0 +1,96 @@
+                log "Integrity manifest re-signed for $p_ref"
+            else
+                log "WARN: Integrity re-sign failed for $p_ref (continuing anyway)"
+            fi
+        fi
+        # Clean stale "planning" state missions for this working directory.
+        # Crashed --mission exec attempts leave orphaned mission dirs that never
+        # progressed past planning; these accumulate and can interfere with new sessions.
+        for _mission_sf in "${HOME}"/.factory/missions/*/state.json; do
+            [ -f "$_mission_sf" ] || continue
+            if python3 -c "
+import json,sys
+d=json.load(open(sys.argv[1]))
+exit(0 if d.get('state')=='planning' and d.get('workingDirectory')==sys.argv[2] else 1)
+" "$_mission_sf" "$p_repo_path" 2>/dev/null; then
+                rm -rf "$(dirname "$_mission_sf")"
+                log "Cleaned stale planning mission: $(basename "$(dirname "$_mission_sf")")"
+            fi
+        done
+
+        # Run droid exec
+        local p_droid_exit=0
+        local p_droid_output
+
+        if [ "$ACTION" = "resume" ] && [ -n "${RESUME_SESSION_ID:-}" ]; then
+            # Resume mode: continue a previously interrupted Droid session
+            log "RESUME MODE: Resuming session ${RESUME_SESSION_ID} for ${p_ref}"
+            if [ "${ECHO_DROID:-0}" = "1" ]; then
+                echo "[ECHO_DROID] Would run: droid exec -s ${RESUME_SESSION_ID} --auto high ... for $p_ref (team=$p_team)" >> "$LOG_FILE"
+                p_droid_output='{"type":"result","session_id":"'"${RESUME_SESSION_ID}"'","result":"dry-run ok (resume)"}'
+            else
+                # C6: droid exec wrapped with 3600s timeout
+                p_droid_output=$(with_timeout 3600 "${DROID_BIN:-$(command -v droid || echo /usr/local/bin/droid)}" exec \
+                    -s "$RESUME_SESSION_ID" \
+                    --auto high \
+                    --output-format json \
+                    --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+                    "继续处理 Linear Issue ${p_ref}。这是之前中断的任务，请检查之前的进度并继续。" 2>&1) || p_droid_exit=$?
+            fi
+        else
+            # Start/default branch
+            if [ "${ECHO_DROID:-0}" = "1" ]; then
+                echo "[ECHO_DROID] Would run: droid exec --auto high ... for $p_ref (team=$p_team)" >> "$LOG_FILE"
+                p_droid_output='{"type":"result","session_id":"dry-run-session","result":"dry-run ok (start)"}'
+            else
+                # C6: droid exec wrapped with 3600s timeout
+                p_droid_output=$(with_timeout 3600 "${DROID_BIN:-$(command -v droid || echo /usr/local/bin/droid)}" exec \
+                    --auto high \
+                    --output-format json \
+                    --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+                    "$p_prompt" 2>&1) || p_droid_exit=$?
+            fi
+        fi
+
+        # Extract session_id from JSON output
+        local p_session_id
+        p_session_id=$(echo "$p_droid_output" | /opt/homebrew/bin/python3 -c "
+import json, sys
+try:
+    for line in sys.stdin:
+        line = line.strip()
+        if not line: continue
+        d = json.loads(line)
+        if d.get('type') == 'result' and 'session_id' in d:
+            print(d['session_id'])
+            break
+except: pass
+" 2>/dev/null)
+
+        log "droid exec finished for $p_ref: exit=$p_droid_exit, session=${p_session_id:-unknown}"
+
+        # === Retry on crash: mission init failures (exit=1, no session_id) ===
+        # droid exec --mission can crash during orchestrator init if memory
+        # integrity drifts between repair and session start, or due to transient
+        # issues. Retry once with a fresh memory repair.
+        if [ "$p_droid_exit" -ne 0 ] && [ -z "${p_session_id:-}" ] && [ "$ACTION" != "resume" ] && [ "${ECHO_DROID:-0}" != "1" ]; then
+            log "First exec crashed (exit=$p_droid_exit, no session) — retrying with integrity re-sign..."
+            if [ -d "$p_repo_path/memory/system" ]; then
+                python3 -m memory_core.tools.memory_integrity_resign \
+                    --project-root "$p_repo_path" \
+                    --reason "retry re-sign for ${p_ref}" \
+                    --force >/dev/null 2>&1 || true
+            fi
+            p_droid_exit=0
+            p_droid_output=$(with_timeout 3600 "${DROID_BIN:-$(command -v droid || echo /usr/local/bin/droid)}" exec \
+                --auto high \
+                --output-format json \
+                --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+                "$p_prompt" 2>&1) || p_droid_exit=$?
+            # Re-extract session_id from retry output
+            p_session_id=$(echo "$p_droid_output" | /opt/homebrew/bin/python3 -c "
+import json, sys
+try:
+    for line in sys.stdin:
+        line = line.strip()
+        if not line: continue

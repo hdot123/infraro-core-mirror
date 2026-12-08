@@ -1,0 +1,44 @@
+# 86 号件——集成终态一致性面（tree=e19767d main 本尊＋同 commit worktree 双跑）
+date: 2026-11-26T00:45Z
+
+背景：80 号件一致性帧属 pre-integration union 树（a27362e@a938fce）。
+本件在集成终态 main@e19767d 直跑全绿；scrutiny 轮2 问询的「树本态」帧以此为准。
+
+== main 本尊直跑（/Users/[USER]/infraro-core @ e19767d，探针注入前基线帧）==
+guard --full-repo:
+mode=full-repo root=/Users/[USER]/infraro-core files=1143 refs_scanned=450 resolved(module=216 syszone=927 unresolved=0) violations=0
+GUARD-EXIT=0
+
+crosswalk verify:
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+VERIFY-EXIT=0
+
+crosswalk selftest:
+selftest[verification-cell-tamper]: CAUGHT（真 verify 路径对篡改 exit 1）
+selftest: PASS — 全部已知坏 fixture 经真 verify 路径捕获（CAUGHT）＋clean 对照通过
+SELFTEST-EXIT=0
+
+seal verify:
+verify: OK（16 模块管辖面指纹＋汇总与落盘快照全部一致）
+SEAL-VERIFY-EXIT=0
+
+计数锁五文件集（test_module_wall＋b3＋capabilities＋modules＋symbol 五文件）:
+218 passed in 88.76s
+COUNTLOCKS-EXIT=0
+
+九契约门禁集（symbol/collab/b3/scrutiny_fix/adv_r1/capabilities/modules/wall_ci_wiring/documentation 九文件）:
+303 passed in 136.02s
+NINE-CONTRACTS-EXIT=0
+
+== worktree 同 commit 复跑（探针终态复验帧，/tmp/m3b1-r2-wt @ e19767d）==
+VERIFY-EXIT=0（crosswalk verify OK，逐字节一致）
+SELFTEST-EXIT=0（六族 CAUGHT＋clean 对照）
+SEAL-VERIFY-EXIT=0（16 模块指纹＋汇总一致）
+COUNTLOCKS-EXIT=0（218 passed in 82.50s）
+NINE-CONTRACTS-EXIT=0（303 passed in 120.67s）
+
+结论：集成终态 main@e19767d 三方一致成立——表（crosswalk verify/selftest）、
+登记（计数锁五文件 218 例＋九契约 303 例）、代码（seal verify 16 模块指纹）
+全部 exit 0；与 80 号件 union 帧（211/300）相比计数自然推进（207→218、
+300→303，#853-#858 批测试件增集），零漂移零缺位。三门禁（guard/seal/
+crosswalk）在证据批提交前后零漂移承诺的本态锚帧即此。

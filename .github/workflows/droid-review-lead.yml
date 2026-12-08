@@ -1,0 +1,928 @@
+# Droid Review Lead — 班长制两段式 reusable（分片模式换装，lead-workflow-wiring）
+#
+# 双路消费（B-1 同款收敛形态）：
+#   - 自仓壳 droid-review.yml：./.github/ 本地调用（按 main 当前 commit 解析）
+#   - 跨仓 thin caller（memory-core 等）：mirror tag pin（能力出口发新 tag，
+#     旧 shards tag 抛弃——单 tag 姿态，见 docs/onboarding/consumer-onboarding.md）
+#
+# 三个契约（NEVER break）：
+#   1. Workflow 名 "Droid Auto Review"（caller 侧；本文件只承接两段式流水线）
+#   2. Artifact 前缀 "droid-review-debug-"（watchdog quota-sweep 依赖，本文件上传，
+#      lead 工件名 = droid-review-debug-<run_id>-lead）
+#   3. 聚合 job key `droid-review`（caller 本地 job，绝不进本文件——reusable
+#      内部 job 的 check 名是 `外层/内层` 嵌套格式，VAL-GATE-103）
+#
+# 内部结构（architecture.md §2.1）：
+#   setup   — fork/分支守卫 + PR 上下文解析（单源，壳零内联守卫）
+#   pass-1  — 备料（prepare_lead.sh）+ 班长单会话（run_lead.sh）：
+#             Task 派代码审查子代理 + security-reviewer 安全子代理（同轮并行），
+#             enabled-tools 白名单禁发帖（工具层卡死 + 提示词层双重禁令）
+#   pass-2  — validator 单会话（run_validator.sh）：同模型新会话、
+#             环境剥 GITHUB_TOKEN/GH_TOKEN（缩提示注入可达面）
+#             产物 review_validated.json
+#   upload  — droid-review-debug-<run_id>-lead 工件（candidates/diff/prompts/
+#             心跳/哨兵/脱敏诊断面）；pass-2 产物（validated/findings-lead-0）
+#             只进 -lead-validator 工件（round-5 P1：防共享 runner 陈旧副本
+#             混入 pass-1 工件，污染聚合完整性双标记判定）
+#
+# 脚本取源（与 shards 单一形态纪律一致）：prepare_lead.sh / run_lead.sh /
+# run_validator.sh 一律取自 engine checkout（engine/src/infra_core/engine/
+# droid_review/），自仓 ./.github/ 本地调用与跨仓 thin caller 两路同形。
+# LLM 链路配置属基础设施：head-src 带新版时由「升 pin」路径接入（round-10
+# P1 起 head→engine 覆盖已整体废除；本文件单源 engine pin 版本）。
+#
+# 预算参数由 caller 以 inputs 显式转发（自仓壳读 vars.* 后传递；显式传递
+# 避免隐式依赖）。软超时链：LEAD_SOFT_TIMEOUT_SEC = lead_timeout−400s、
+# LEAD_VALIDATOR_SOFT_TIMEOUT_SEC = validator_timeout−400s（margin 400s
+# 保证哨兵先于 GitHub 硬杀，与分片版同源公式）。
+name: Droid Review Lead
+
+# 禁止顶层 concurrency（INFRA-626）：reusable 携带顶层 concurrency 会与 caller
+# 顶层组名组合触发 GitHub run 级自死锁检测（INFRA-626 分片时代先例）。
+# per-repo 串行化/去重归 caller 顶层 concurrency。通用禁令由 test_naming_contract.py
+# TestReusableNoTopLevelConcurrency 对全部 workflow_call 文件锁定。
+
+on:
+  workflow_call:
+    inputs:
+      engine_ref:
+        description: 'infra-core ref for engine scripts (prepare_lead.sh / run_lead.sh / run_validator.sh); default = empty → job.workflow_sha (caller pin anchor)'
+        required: false
+        type: string
+        default: ''
+      pr_number:
+        description: 'PR number (workflow_dispatch passthrough; empty for pull_request_target)'
+        required: false
+        type: string
+        default: ''
+      head_sha:
+        description: 'Head SHA override (workflow_dispatch passthrough)'
+        required: false
+        type: string
+        default: ''
+      lead_timeout_minutes:
+        description: 'Layer 1: pass-1 job timeout in minutes (caller 转发 vars.LEAD_TIMEOUT_MINUTES)'
+        required: false
+        type: string
+        default: '60'
+      validator_timeout_minutes:
+        description: 'Layer 1b: pass-2 job timeout in minutes (caller 转发 vars.VALIDATOR_TIMEOUT_MINUTES)'
+        required: false
+        type: string
+        default: '40'
+      lead_max_turns:
+        description: 'Layer 1.5: pass-1 assistant-turn cap (LEAD_MAX_TURNS，哨兵判定读数)'
+        required: false
+        type: string
+        default: '100'
+      validator_max_turns:
+        description: 'Layer 1.5: pass-2 assistant-turn cap (VALIDATOR_MAX_TURNS)'
+        required: false
+        type: string
+        default: '40'
+    outputs:
+      pr_number:
+        description: 'Resolved PR number'
+        value: ${{ jobs.setup.outputs.pr_number }}
+      base_sha:
+        description: 'PR base SHA'
+        value: ${{ jobs.setup.outputs.base_sha }}
+      head_sha:
+        description: 'PR head SHA'
+        value: ${{ jobs.setup.outputs.head_sha }}
+      draft:
+        description: 'PR draft flag (resolved by setup)'
+        value: ${{ jobs.setup.outputs.draft }}
+    secrets:
+      factory_api_key:
+        description: 'Factory API key（droid exec 凭证）'
+        required: true
+      go_github_run_token:
+        description: 'go-github AI Gateway run token（cf-aig-authorization 认证）'
+        required: true
+      worker_ci_key:
+        description: 'droid-review-gateway Worker CI_KEY（x-ci-key 门禁头）。required: false 是有意的——门禁单一真源在 Worker（缺失即 401 fail-closed），声明面不做二次判定，避免 tag 落后的 caller 在 bump pin 时直接 startup_failure。'
+        required: false
+
+# F4/INFRA-688: 显式最小权限基线——全部 job 均带 job 级声明；顶层基线兜底
+# 未来新增 job 忘记声明时回落到只读（而非仓库默认权限）。
+permissions:
+  contents: read
+
+jobs:
+  # ── Job 0: 引擎消费授权门（m6-engine-authorization-gate 同款内联单源）──
+  # 判定脚本与既有载体（auto-merge-pipeline / branch-cleanup /
+  # branch-cleanup.thin-caller 模板）字节级同源（INFRA-1317
+  # 契约：判定脚本内联，第五份拷贝即红——test_repo_wide_no_fifth_copy）。
+  # 本文件是第五载体：拷贝判定脚本时必须与既有四载体逐字节一致（含注释）。
+  authorization-gate:
+    name: authorization-gate
+    runs-on: [pve-linux]
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    steps:
+      - name: Verify engine consumer authorization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.event.repository.full_name || github.repository }}
+          VARS_VALUE: ${{ vars.ENGINE_CONSUMERS || '' }}
+        run: |
+          set -euo pipefail
+
+          # 引擎授权门（engine authorization gate）——消费仓未授权时在管线入口
+          # fail-loud，不静默跳过。判定链：
+          #   ① 引擎仓自身豁免（默认 hdot123/infraro-core-mirror）
+          #   ② 优先用 vars 上下文值（caller 仓 repo variable，零权限、零 API 调用）
+          #   ③ 回退 gh api 读 repo variable（需 token 具备 Variables 读权限；
+          #      GITHUB_TOKEN 实测无该权限 → 403，故仅作回退/诊断路径）
+          #   ④ 未授权 / 读取失败 → 失败（fail-closed，不静默放行）
+          REPO="${REPO:-${GITHUB_REPOSITORY:-}}"
+          VARS_VALUE="${VARS_VALUE:-}"
+          VARIABLE_NAME="${ENGINE_AUTHORIZATION_VARIABLE:-ENGINE_CONSUMERS}"
+          AUTHORIZED_TOKEN="${ENGINE_AUTHORIZATION_TOKEN:-authorized}"
+          EXEMPT_REPOS="${ENGINE_AUTHORIZATION_EXEMPT_REPOS:-hdot123/infraro-core-mirror}"
+          ALERT="未授权消费引擎，走授权流程"
+
+          if [ -z "${REPO}" ]; then
+            echo "::error::${ALERT}：无法解析本仓 full_name（REPO / GITHUB_REPOSITORY 均为空）"
+            exit 1
+          fi
+
+          for exempt in ${EXEMPT_REPOS}; do
+            if [ "${REPO}" = "${exempt}" ]; then
+              echo "Authorization gate: ${REPO} 是引擎仓自身，豁免授权检查（exempt）"
+              exit 0
+            fi
+          done
+
+          matches_token() {
+            IFS=',' read -r -a TOKENS <<<"$1" || true
+            for token in "${TOKENS[@]:-}"; do
+              if [ "$(printf '%s' "${token}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')" = "${AUTHORIZED_TOKEN}" ]; then
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          if matches_token "${VARS_VALUE}"; then
+            echo "Authorization gate: ${REPO} authorized（${VARIABLE_NAME}=${VARS_VALUE} @vars）"
+            exit 0
+          fi
+
+          RAW="$(mktemp)"
+          rc=0
+          gh api "repos/${REPO}/actions/variables/${VARIABLE_NAME}" >"${RAW}" 2>&1 || rc=$?
+          if [ "${rc}" -eq 0 ]; then
+            VALUE="$(jq -r '.value // ""' <"${RAW}")"
+            rm -f "${RAW}"
+            if matches_token "${VALUE}"; then
+              echo "Authorization gate: ${REPO} authorized（${VARIABLE_NAME}=${VALUE} @api）"
+              exit 0
+            fi
+            echo "::error::${ALERT}：${REPO} 的 ${VARIABLE_NAME} 当前值为 '${VALUE}'，未包含授权令牌 '${AUTHORIZED_TOKEN}'"
+            exit 1
+          fi
+
+          if grep -q "404" "${RAW}"; then
+            echo "::error::${ALERT}：${REPO} 未设置 repo variable ${VARIABLE_NAME}（vars 上下文值亦为空；授权四步：variable → PAT → runner → 6 阶段验收）"
+          else
+            echo "::error::${ALERT}：${REPO} 授权状态不可读（vars 上下文值为空，rc=${rc}）：$(head -c 400 "${RAW}")"
+          fi
+          rm -f "${RAW}"
+          exit 1
+
+  # ── Job 1: setup — fork/分支守卫 + PR 上下文解析（单源）──
+  setup:
+    needs: authorization-gate
+    permissions:
+      contents: read
+      # workflow_dispatch 路径的 PR 上下文解析（gh api pulls/…）需要
+      # pull-requests: read；reusable 内部声明的有效面 = caller 授予 ∩
+      # 本声明，缺此键时 manual dispatch 将以 403 fail-closed。
+      pull-requests: read
+    runs-on: [pve-linux]
+    outputs:
+      pr_number: ${{ steps.resolve.outputs.pr_number }}
+      base_sha: ${{ steps.resolve.outputs.base_sha }}
+      head_sha: ${{ steps.resolve.outputs.head_sha }}
+      draft: ${{ steps.resolve.outputs.draft }}
+    steps:
+      - name: Resolve PR context
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # Fork guard (fail-closed): reject pull_request(_target) from forks.
+          # pull_request_target / pull_request check out PR head on self-hosted
+          # runners with API keys in env — fork authors could manipulate review
+          # via malicious AGENTS.md. Empty head.repo also rejected (fail-closed).
+          if [ "${{ github.event_name }}" = "pull_request_target" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
+            if [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+              echo "::error::fork PR rejected by droid-review fork guard (head=${{ github.event.pull_request.head.repo.full_name }}, repo=${{ github.repository }})"
+              exit 1
+            fi
+          fi
+
+          # Dispatch branch whitelist guard (fail-closed, step level).
+          # workflow_dispatch from non-whitelisted branches must fail with
+          # exit 1. 白名单：main / hotfix/* / feature/* / cursor/*。
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            BRANCH="${{ github.ref }}"
+            case "$BRANCH" in
+              refs/heads/main|refs/heads/hotfix/*|refs/heads/feature/*|refs/heads/cursor/*)
+                echo "Dispatch branch $BRANCH is whitelisted"
+                ;;
+              *)
+                echo "::error::workflow_dispatch rejected by droid-review dispatch guard (ref=${BRANCH})"
+                exit 1
+                ;;
+            esac
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request_target" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
+            {
+              echo "pr_number=${{ github.event.pull_request.number }}"
+              echo "base_sha=${{ github.event.pull_request.base.sha }}"
+              echo "head_sha=${{ github.event.pull_request.head.sha }}"
+              echo "draft=${{ github.event.pull_request.draft }}"
+            } >> "$GITHUB_OUTPUT"
+            echo "Resolved PR context from ${{ github.event_name }} event"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PR_NUMBER="${{ inputs.pr_number }}"
+            if [ -z "$PR_NUMBER" ] || [ "$PR_NUMBER" = "null" ]; then
+              echo "::error::workflow_dispatch requires pr_number"
+              exit 1
+            fi
+            PR_DATA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")
+            BASE_SHA=$(echo "$PR_DATA" | jq -r '.base.sha')
+            HEAD_SHA="${{ inputs.head_sha }}"
+            if [ -z "$HEAD_SHA" ] || [ "$HEAD_SHA" = "null" ]; then
+              HEAD_SHA=$(echo "$PR_DATA" | jq -r '.head.sha')
+            fi
+            DRAFT=$(echo "$PR_DATA" | jq -r '.draft')
+            {
+              echo "pr_number=$PR_NUMBER"
+              echo "base_sha=$BASE_SHA"
+              echo "head_sha=$HEAD_SHA"
+              echo "draft=$DRAFT"
+            } >> "$GITHUB_OUTPUT"
+            echo "Resolved PR context from workflow_dispatch (PR #$PR_NUMBER, head=$HEAD_SHA)"
+          else
+            echo "::error::Unsupported event name: ${{ github.event_name }}"
+            exit 1
+          fi
+
+  # ── Job 2: pass-1 — 备料 + 班长单会话（Task 派子代理）──
+  pass-1:
+    name: pass-1
+    needs: setup
+    permissions:
+      contents: read
+      actions: write
+      # prepare_lead.sh 备料消费 gh api pulls/issues comments（既有评论采集
+      # 面）；缺此权限时 caller∩callee 交集 403 → 备料 fail-closed，整条
+      # lead 审查在备料步即红（shard-2 P1 实证：effective perms 取交集）。
+      pull-requests: read
+      issues: read
+    runs-on: [pve-linux]
+    timeout-minutes: ${{ fromJSON(inputs.lead_timeout_minutes) }}
+    steps:
+      - name: Workspace guard (sparse residue detox)
+        run: |
+          set -euo pipefail
+          # 共享持久 _work 残留排毒（分片时代同款探针：.github/workflows）
+          if [ -e "$GITHUB_WORKSPACE/.git" ]; then
+            SPARSE_FLAG=$(git -C "$GITHUB_WORKSPACE" config --type=bool --get core.sparseCheckout 2>/dev/null || echo false)
+            if [ "$SPARSE_FLAG" = "true" ] || [ ! -d "$GITHUB_WORKSPACE/.github/workflows" ]; then
+              echo "::warning::Workspace has sparse/prune residue; removing .git for a clean re-clone"
+              rm -rf "$GITHUB_WORKSPACE/.git"
+            fi
+          fi
+
+      - name: Checkout repository (BASE)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.setup.outputs.base_sha }}
+          fetch-depth: 0
+
+      - name: Checkout PR head (HEAD → head-src/)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.setup.outputs.head_sha }}
+          fetch-depth: 0
+          path: head-src
+
+      - name: Checkout engine (infraro-core)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: hdot123/infraro-core-mirror
+          # SHA 真源模型（与分片时代引擎安装步同构）：job.workflow_sha
+          # 在 workflow_call 下恒有值且 = caller uses@tag 解析出的本 reusable 文件
+          # commit；末尾 github.sha 是响亮失败兜底——上游两值意外皆空时消费仓
+          # commit 在 infraro-core 不存在 → checkout 硬错，防止 ref 空串 +
+          # 异仓 checkout 静默回落默认分支。
+          ref: ${{ inputs.engine_ref || job.workflow_sha || github.sha }}
+          fetch-depth: 1
+          path: engine
+
+      - name: Sync BYOM action from PR head
+        # engine checkout ref = workflow_sha（main pin）。round-6 P1（评审裁决
+        # 收紧）：action 接收 go_github_run_token/worker_ci_key 凭证输入——head
+        # 覆盖 = 被审 PR 供码领密钥（exfil 向量，与「security 基础设施不可被
+        # head 换装」 posture 矛盾）。action 恒用 engine pin 版本；head 新增
+        # action 时 main pin 尚无 → fail-closed 显式红（提示消费方先升 pin）。
+        # 兼容窗口说明：本 PR 自身（新增 action 的切换批）由 main 旧管线审，
+        # pass-2 的 action 在合并后即存在于 pin 面；消费仓升级 pin 后同 理。
+        run: |
+          set -euo pipefail
+          if [ ! -f engine/.github/actions/setup-byom-go-github/action.yml ]; then
+            echo "::error::engine pin (.github/actions/setup-byom-go-github) missing — action 领取 secrets，拒绝 head 版本覆盖；请升级消费 pin 后重跑"
+            exit 1
+          fi
+          echo "BYOM action: using engine pin version (secrets-bearing infrastructure is not head-overridable)"
+
+      - name: Setup BYOM (go-github / DeepSeek V4.1 Flash)
+        # 凭证只经 action inputs（用户裁定 2026-09-21：BYOM 配置收敛 composite
+        # action，不允许 job env 携带凭证）。链路详情见 action.yml 头注。
+        # reusable 场景 engine checkout 在 engine/，action 从 engine 副本取
+        # （与脚本同源同版本，防 pin 漂移）。
+        uses: ./engine/.github/actions/setup-byom-go-github
+        with:
+          # CF 路由模式（2026-10-18）：上游凭证由 CF AI Gateway provider 存储
+          # credential 承担，CI 不再携带 opencode key（Worker 一律剥离客户端
+          # Authorization）。
+          go-github-run-token: ${{ secrets.go_github_run_token }}
+          # Worker 层 CI_KEY 门禁头（2026-09-27 F2）：REQUIRE_CI_KEY=true 后
+          # x-ci-key 为过 droid-review-gateway Worker 的唯一通行证。
+          worker-ci-key: ${{ secrets.worker_ci_key }}
+
+      - name: Pre-check credentials
+        env:
+          FACTORY_API_KEY: ${{ secrets.factory_api_key }}
+        run: |
+          set -euo pipefail
+          echo "Verifying Factory API credentials before review..."
+          if [ -z "$FACTORY_API_KEY" ]; then
+            echo "::error::FACTORY_API_KEY secret is empty or not configured."
+            exit 1
+          fi
+          echo "Secret is present (length: ${#FACTORY_API_KEY} chars)."
+
+      - name: Copy security-reviewer droid into runner droids dir
+        # VAL-PIPE-005 尾句：安全子代理定义在 droid exec 前拷入 runner droids
+        # 目录。droid CLI 项目路径 = <repo>/.factory/droids/（同名时项目定义
+        # 优先于 ~/.factory/droids 个人路径），droid exec --cwd 指向 head-src，
+        # 即拷入 head-src/.factory/droids/。
+        # 安全子代理定义属基础设施（非被评审内容）——恒以 engine（BASE/workflow
+        # pin）版本拷入：head 侧若自带同名文件只会被覆盖。head 优先 = PR 可
+        # 换掉自己的安全审查员（shard-2 P1 伪造向量），单源 engine 版本封堵。
+        run: |
+          set -euo pipefail
+          SRC_DROID="engine/.github/review/droids/security-reviewer.md"
+          if [ -d head-src/.github/review/droids ]; then
+            echo "note: head-src carries its own droids dir — engine/BASE definition overrides (infrastructure, not review target)"
+          fi
+          if [ ! -f "$SRC_DROID" ]; then
+            echo "::error::security-reviewer.md missing at $SRC_DROID — fail-closed"
+            exit 1
+          fi
+          mkdir -p head-src/.factory/droids
+          cp "$SRC_DROID" head-src/.factory/droids/security-reviewer.md
+          echo "Security droid installed: head-src/.factory/droids/security-reviewer.md"
+
+      - name: Prepare lead inputs (diff + PR context + comments)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ needs.setup.outputs.base_sha }}
+          HEAD_SHA: ${{ needs.setup.outputs.head_sha }}
+          PR_NUMBER: ${{ needs.setup.outputs.pr_number }}
+          REPOSITORY: ${{ github.repository }}
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+          PR_BASE_REF_NAME: ${{ github.event.pull_request.base.ref || 'main' }}
+          LEAD_DIFF_MAX_BYTES: ${{ vars.LEAD_DIFF_MAX_BYTES || '2097152' }}
+          # REDACT_HELPER_PATH 死键删除（DAR-F-10）：全仓零消费方（锚行号守恒记账面）。
+        run: |
+          set -euo pipefail
+          cd head-src
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/head-src"
+          # merge-base 预计算：完整 fetch（禁 --depth=1——shallow 写 .git/shallow
+          # 会让 merge-base 在 base 前进的 PR 上返回空，分片时代同款纪律）
+          git fetch origin "$BASE_SHA" || {
+            echo "::error::Failed to fetch base SHA $BASE_SHA"
+            exit 1
+          }
+          MERGE_BASE=$(git merge-base HEAD "$BASE_SHA")
+          if [ -z "$MERGE_BASE" ]; then
+            echo "::error::Failed to compute merge-base between HEAD and $BASE_SHA"
+            exit 1
+          fi
+          # override-record R#1：merge-base 必须进本步骤进程的导出面——写入
+          # GITHUB_ENV 只对后续 step 生效，prepare_lead.sh（同一 step 内执行）
+          # 读不到，pass-1 在引擎守卫处全灭（PR #511 run 41187086756 实弹）。
+          export MERGE_BASE
+          echo "MERGE_BASE=$MERGE_BASE" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          # 引擎副本（engine checkout）；CWD 保持消费仓 BASE 工作区。
+          # prepare_lead.sh 从 CWD 读 head-src/ diff 上下文，备料产物写工作区根。
+          # round-10 P1（评审裁决彻底收紧）：head→engine 覆盖整体废除——head
+          # 供码脚本（prepare_lead.sh 带 GH_TOKEN 运行、run_lead.sh/run_validator.sh
+          # 带 FACTORY_API_KEY 运行）= PR 在评审完成前执行持密代码，engine pin
+          # 的 SHA 真源模型被旁路。脚本恒用 engine pin 版本；engine pin 与 head
+          # settings 失配的消费场景由「升 pin」路径解决（单 tag 姿态语义）。
+          bash engine/src/infra_core/engine/droid_review/prepare_lead.sh
+
+      - name: Install Droid CLI
+        run: |
+          set -euo pipefail
+          # 宿主候选择优（D1-c，分片时代同款）：扫描两条安装路径
+          # （/usr/local/bin/droid + ~/.local/bin/droid），语义化版本比较选最新。
+          # 候选非空零外网下载；双路径皆缺失时 fallback 原 curl 下载路径。
+          # DAR-F-08 版本查询单次化：候选阶段的 --version 输出缓存进
+          # CAND_VERSIONS（路径|文本 行格式），候选/解析份/生效位同值查询从
+          # 原 ≥4 次子进程收敛为 1 次；fallback 下载后缓存照常回填（B1：下载
+          # 份探测真值同批入缓存，防生效位查表 miss 打 unknown＋误发 floor
+          # warning）。
+          HOST_CANDIDATES="/usr/local/bin/droid $HOME/.local/bin/droid"
+          BEST_PATH=""
+          BEST_MAJOR=-1
+          BEST_MINOR=-1
+          CAND_VERSIONS=""
+          for CAND in $HOST_CANDIDATES; do
+            [ -x "$CAND" ] || continue
+            CAND_TEXT="$("$CAND" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+            CAND_VERSIONS="${CAND_VERSIONS}${CAND}|${CAND_TEXT}
+          "
+            CAND_MAJOR="${CAND_TEXT%%.*}"
+            case "$CAND_MAJOR" in ''|*[!0-9]*) CAND_MAJOR=0 ;; esac
+            CAND_MINOR="${CAND_TEXT#*.}"
+            CAND_MINOR="${CAND_MINOR%%.*}"
+            case "$CAND_MINOR" in ''|*[!0-9]*) CAND_MINOR=0 ;; esac
+            if [ "$CAND_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$CAND_MAJOR" -eq "$BEST_MAJOR" ] && [ "$CAND_MINOR" -gt "$BEST_MINOR" ]; }; then
+              BEST_PATH="$CAND"
+              BEST_MAJOR="$CAND_MAJOR"
+              BEST_MINOR="$CAND_MINOR"
+            fi
+          done
+          droid_cached_version() {
+            local want="$1" line
+            local IFS=$'\n'
+            for line in $CAND_VERSIONS; do
+              [ -n "$line" ] || continue
+              if [ "${line%%|*}" = "$want" ]; then
+                printf '%s' "${line#*|}"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          if [ -z "$BEST_PATH" ]; then
+            echo "::warning::droid not found on host, falling back to download"
+            # --max-time 300：INFRA-613 同款兜底（curl 无总超时会挂死到 runner
+            # shutdown；retry 只管连接级，max-time 兜底整条命令）。
+            curl --retry 5 --retry-delay 2 --retry-all-errors --max-time 300 -fsSL https://app.factory.ai/cli | sh
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            BEST_PATH="$HOME/.local/bin/droid"
+            FALLBACK_DOWNLOADED=1
+            # B1 fallback 探测回填（DAR-F-08 缓存闭环补）：下载份版本真值同批入
+            # 缓存——否则生效位查表 miss，EFFECTIVE_TEXT 打 unknown 且下限检查
+            # 对 unknown 误发 floor warning；回填后与候选份同值查询统一走表。
+            if ! droid_cached_version "$BEST_PATH" >/dev/null 2>&1; then
+              CAND_TEXT="$("$BEST_PATH" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+              CAND_VERSIONS="${CAND_VERSIONS}${BEST_PATH}|${CAND_TEXT}
+          "
+            fi
+          fi
+
+          # （D1-c 追加）选择支配执行：当前 PATH 的裸 droid 若未解析到被选二进制，
+          # 把选中目录前插 GITHUB_PATH。防降级守卫：PATH 解析到更新份时跳过写入
+          # （warn-only，与 D1-e 哲学一致：漂移可见、不静默降级）。
+          RESOLVED_DROID="$(command -v droid 2>/dev/null || true)"
+          PREPEND_SELECTION="true"
+          if [ -n "$RESOLVED_DROID" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then
+            RES_TEXT="$(droid_cached_version "$RESOLVED_DROID")" || {
+              RES_TEXT="$("$RESOLVED_DROID" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+            }
+            RES_MAJOR="${RES_TEXT%%.*}"
+            case "$RES_MAJOR" in ''|*[!0-9]*) RES_MAJOR=0 ;; esac
+            RES_MINOR="${RES_TEXT#*.}"
+            RES_MINOR="${RES_MINOR%%.*}"
+            case "$RES_MINOR" in ''|*[!0-9]*) RES_MINOR=0 ;; esac
+            if [ "$RES_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$RES_MAJOR" -eq "$BEST_MAJOR" ] && [ "$RES_MINOR" -gt "$BEST_MINOR" ]; }; then
+              PREPEND_SELECTION="false"
+              echo "::warning::PATH-resolved droid $RESOLVED_DROID ($RES_TEXT) newer than selected $BEST_PATH ($BEST_MAJOR.$BEST_MINOR) — skip GITHUB_PATH prepend (no downgrade)"
+            fi
+          fi
+          if [ -z "${FALLBACK_DOWNLOADED:-}" ] && [ "$PREPEND_SELECTION" = "true" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then
+            SEL_DIR="$(dirname "$BEST_PATH")"
+            echo "✓ Selection-dominant: prepending $SEL_DIR to GITHUB_PATH (bare droid → $BEST_PATH)"
+            echo "$SEL_DIR" >> "$GITHUB_PATH"
+          fi
+
+          EFFECTIVE_TEXT="$(droid_cached_version "$BEST_PATH")" || true
+          EFFECTIVE_TEXT="${EFFECTIVE_TEXT:-unknown}"
+          echo "✓ Effective droid CLI: $BEST_PATH (version $EFFECTIVE_TEXT)"
+          EFF_MAJOR="${EFFECTIVE_TEXT%%.*}"
+          case "$EFF_MAJOR" in ''|*[!0-9]*) EFF_MAJOR=0 ;; esac
+          EFF_MINOR="${EFFECTIVE_TEXT#*.}"
+          EFF_MINOR="${EFF_MINOR%%.*}"
+          case "$EFF_MINOR" in ''|*[!0-9]*) EFF_MINOR=0 ;; esac
+          if [ "$EFF_MAJOR" -gt 0 ] || [ "$EFF_MINOR" -ge 200 ]; then
+            : # floor satisfied
+          else
+            echo "::warning::host droid $EFFECTIVE_TEXT ($BEST_PATH) < 0.200 — warn-only, not blocking (D1-e)"
+          fi
+
+      - name: Run lead review
+        env:
+          FACTORY_API_KEY: ${{ secrets.factory_api_key }}
+          # round-8 P1（VAL-PIPE-004 对齐 pass-2）：lead 会话零 GitHub 面——
+          # run_lead.sh 不调 gh，token 是纯提示注入可达面（actions:write +
+          # PR 读）。PR 描述/评论采集由 prepare 步（上游、独立进程）完成。
+          GITHUB_TOKEN: ""
+          GH_TOKEN: ""
+          # override-record R#3（round-11 final blocking）：run id 显式注入
+          # run_lead.sh——会话抢救 marker（droid-review-lead-marker:<RUN_ID>-
+          # pass1）按 run 唯一；缺省 ${RUN_ID:-unknown} 会让共享持久 runner 上
+          # 所有运行的 marker 恒为 unknown，并发他 PR 会话可过 marker+mtime
+          # 双检，findings 跨 run 串扰。
+          RUN_ID: ${{ github.run_id }}
+          PR_NUMBER: ${{ needs.setup.outputs.pr_number }}
+          REPOSITORY: ${{ github.repository }}
+          BASE_SHA: ${{ needs.setup.outputs.base_sha }}
+          HEAD_SHA: ${{ needs.setup.outputs.head_sha }}
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+          PR_BASE_REF_NAME: ${{ github.event.pull_request.base.ref || 'main' }}
+          # Layer 1.5 (F3 同款): soft timeout derived from job timeout (margin 400s)
+          # so the sentinel always fires before GitHub's hard kill. Optional
+          # vars.LEAD_SOFT_TIMEOUT_SEC is clamped below job timeout — never
+          # hardcode a constant that drifts from inputs.lead_timeout_minutes.
+          LEAD_TIMEOUT_MINUTES: ${{ inputs.lead_timeout_minutes }}
+          LEAD_SOFT_TIMEOUT_SEC: ${{ vars.LEAD_SOFT_TIMEOUT_SEC }}
+          LEAD_MAX_TURNS: ${{ inputs.lead_max_turns }}
+          # VAL-PIPE-003（T2 锁定）：pass-1 工具白名单 workflow 侧显式注入——
+          # 含 Task（班长派代码审查/安全子代理），不含任何评论/发帖类工具。
+          # round-8 P1：Write/Edit 一并移除——lead 提示词内嵌不可信 PR diff，
+          # 注入可改写 head-src/.factory/droids/security-reviewer.md（Task
+          # spawn 前瘫痪安全子代理）或绝对路径覆盖 engine 审计脚本（失败路径
+          # 携密执行）。备料产物由 prepare 步落盘，会话内零写必要。
+          LEAD_ENABLED_TOOLS: "Read,Grep,Glob,LS,Task"
+        run: |
+          set -euo pipefail
+          JOB_TIMEOUT_SEC=$(( LEAD_TIMEOUT_MINUTES * 60 ))
+          MARGIN_SEC=400
+          DERIVED_SOFT=$(( JOB_TIMEOUT_SEC - MARGIN_SEC ))
+          if [ "$DERIVED_SOFT" -lt 60 ]; then
+            DERIVED_SOFT=60
+          fi
+          if [ -n "${LEAD_SOFT_TIMEOUT_SEC:-}" ]; then
+            if ! [[ "$LEAD_SOFT_TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::warning::LEAD_SOFT_TIMEOUT_SEC='${LEAD_SOFT_TIMEOUT_SEC}' invalid; using derived ${DERIVED_SOFT}s"
+              LEAD_SOFT_TIMEOUT_SEC=$DERIVED_SOFT
+            elif [ "$LEAD_SOFT_TIMEOUT_SEC" -ge "$JOB_TIMEOUT_SEC" ]; then
+              echo "::warning::LEAD_SOFT_TIMEOUT_SEC=${LEAD_SOFT_TIMEOUT_SEC} >= job ${JOB_TIMEOUT_SEC}s; clamping to ${DERIVED_SOFT}"
+              LEAD_SOFT_TIMEOUT_SEC=$DERIVED_SOFT
+            fi
+          else
+            LEAD_SOFT_TIMEOUT_SEC=$DERIVED_SOFT
+          fi
+          export LEAD_SOFT_TIMEOUT_SEC
+          echo "LEAD_SOFT_TIMEOUT_SEC=${LEAD_SOFT_TIMEOUT_SEC} (job=${JOB_TIMEOUT_SEC}s, margin=${MARGIN_SEC}s)"
+          bash engine/src/infra_core/engine/droid_review/run_lead.sh
+
+      - name: Upload lead debug artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # run_attempt 段防跨 attempt 撞名：watchdog/manual rerun 会创建同名
+          # 重复工件，pattern 下载（filter 语义、非最新语义）会捞到旧 attempt
+          # 的失败副本——本 PR 实证：聚合 job 把 attempt-4 的空 validator 工件
+          # 当成本轮产物，attempt-5 的成功 findings 被无视 → 假红。加段后每次
+          # attempt 独占自己的工件名，pattern 前缀锚（-lead*）依旧命中。
+          name: droid-review-debug-${{ github.run_id }}-lead-${{ github.run_attempt }}
+          # 暴露面收敛（h1-classify-capture 同款）：artifact 只携带脱敏内容——
+          # 未脱敏 stderr（lead-exec-error.log）与 session jsonl 不上传。失败
+          # 诊断由 run_lead.sh 失败出口产的 error-classification.txt +
+          # droid-host-log-redacted.txt 承担。前缀契约不变（droid-review-debug-，
+          # watchdog quota-sweep 消费）；lead 段 = droid-review-debug-<run_id>-lead。
+          # round-5 P1 + round-11 P1：本工件只携带 pass-1 产物——pass-2 产物
+          # （review_validated.json / findings-lead-0.json / validator-prompt.md /
+          # droid-exec-validator-stdout.json / lead-validator-heartbeat.log）列入
+          # 本单会让共享 runner 上一轮的陈旧副本混进本工件（陈旧哨兵/陈旧
+          # stdout 被误归本 run 的 lead 诊断面）。lead-terminated.reason 保留
+          # （run_lead.sh 在 pass-1 job 内也会写哨兵）。
+          path: |
+            review_candidates.json
+            lead-full.diff
+            lead-pr-context.md
+            lead-comments.json
+            lead-diff-truncated.marker
+            lead-env.log
+            prompt.md
+            droid-exec-lead-stdout.json
+            lead-heartbeat.log
+            lead-terminated.reason
+            error-classification.txt
+            droid-host-log-redacted.txt
+          retention-days: 7
+
+  # ── Job 3: pass-2 — validator 单会话（同模型新会话、无 GitHub token）──
+  pass-2:
+    name: pass-2
+    needs: [setup, pass-1]
+    permissions:
+      contents: read
+      actions: write
+    runs-on: [pve-linux]
+    timeout-minutes: ${{ fromJSON(inputs.validator_timeout_minutes) }}
+    env:
+      # VAL-PIPE-004（T2 锁定）：Pass 2 环境剥离 GITHUB_TOKEN/GH_TOKEN——
+      # 显式置空阻断 workflow 默认注入；run_validator.sh 内部还有 unset +
+      # 运行时护栏双重校验。
+      GITHUB_TOKEN: ""
+      GH_TOKEN: ""
+    steps:
+      - name: Workspace guard (sparse residue detox)
+        run: |
+          set -euo pipefail
+          if [ -e "$GITHUB_WORKSPACE/.git" ]; then
+            SPARSE_FLAG=$(git -C "$GITHUB_WORKSPACE" config --type=bool --get core.sparseCheckout 2>/dev/null || echo false)
+            if [ "$SPARSE_FLAG" = "true" ] || [ ! -d "$GITHUB_WORKSPACE/.github/workflows" ]; then
+              echo "::warning::Workspace has sparse/prune residue; removing .git for a clean re-clone"
+              rm -rf "$GITHUB_WORKSPACE/.git"
+            fi
+          fi
+
+      - name: Checkout repository (BASE)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.setup.outputs.base_sha }}
+          fetch-depth: 0
+
+      - name: Checkout PR head (HEAD → head-src/)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.setup.outputs.head_sha }}
+          fetch-depth: 0
+          path: head-src
+
+      - name: Checkout engine (infraro-core)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: hdot123/infraro-core-mirror
+          ref: ${{ inputs.engine_ref || job.workflow_sha || github.sha }}
+          fetch-depth: 1
+          path: engine
+
+      - name: Sync BYOM action from PR head
+        # round-6 P1：与 pass-1 同名步同语义——action 领取 secrets（见 pass-1
+        # 同名步注释），恒用 engine pin 版本；head 覆盖 = 被审 PR 供码领密钥。
+        # pin 面缺 action → fail-closed 显式红。
+        run: |
+          set -euo pipefail
+          if [ ! -f engine/.github/actions/setup-byom-go-github/action.yml ]; then
+            echo "::error::engine pin (.github/actions/setup-byom-go-github) missing — action 领取 secrets，拒绝 head 版本覆盖；请升级消费 pin 后重跑"
+            exit 1
+          fi
+          echo "BYOM action: using engine pin version (secrets-bearing infrastructure is not head-overridable)"
+
+      - name: Restore pass-1 artifacts (candidates + diff)
+        # r11-final P1：partial rerun（re-run failed jobs）下只有失败腿以新
+        # attempt 号重跑，成功腿保留旧 attempt 的上传名——exact-name 下载
+        # `...-lead-<新attempt>` 404，pass-2 永远转红（长管线 flaky pass-2 的
+        # 标准
+        # 恢复路径被堵死）。恒走 pattern（任意 attempt 段），materialize 步
+        # 按 review_candidates.json 定位 pass-1 工件目录并扁平搬运——
+        # candidates 只存在于 pass-1 工件，validator 工件天然被排除；
+        # 找不到 marker 即显式红（fail-closed，无吞错路径）。
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: droid-review-debug-${{ github.run_id }}-lead*
+          path: pass1-staging
+
+      - name: Materialize pass-1 files (attempt-agnostic)
+        run: |
+          set -euo pipefail
+          # 多 artifact 落嵌套布局（pass1-staging/<artifact-name>/...）。取
+          # 含 review_candidates.json 的目录（pass-1 工件独有 marker）。选择
+          # 必须 deterministic（r14-final P1）：full re-run 下新旧 attempt 的
+          # pass-1 工件都在 pattern 面内，readdir 顺序不可靠且 -lead-10 会排
+          # 在 -lead-2 前——sort -V 取数值最大 attempt（本 run 最新腿），
+          # 零 marker 即 fail-closed。搬入工作区前先清同名残留（mv 无防覆盖）。
+          BEST_DIR="$(find pass1-staging -name review_candidates.json -print0 | xargs -0 -I{} dirname {} | sort -V | tail -1)"
+          if [ -z "$BEST_DIR" ] || [ ! -f "$BEST_DIR/review_candidates.json" ]; then
+            echo "::error::pass-1 artifact (review_candidates.json) not found under any attempt name — fail-closed"
+            exit 1
+          fi
+          rm -f review_candidates.json lead-full.diff lead-pr-context.md lead-comments.json lead-env.log prompt.md droid-exec-lead-stdout.json lead-heartbeat.log lead-diff-truncated.marker
+          find "$BEST_DIR" -type f -exec mv {} ./ \;
+          rm -rf pass1-staging
+          echo "pass-1 artifacts restored from: $BEST_DIR"
+
+      - name: Purge pass-1-owned diagnostics (stale-attribution guard)
+        # override-record R#10（round-11 final blocking）：pass-2 工件上传清单
+        # 与 pass-1 工件同名撞面（lead-terminated.reason /
+        # error-classification.txt / droid-host-log-redacted.txt）。run_validator
+        # 若在这些文件被重写之前退出/被硬杀（如 MERGE_BASE fail-closed、GitHub
+        # 硬杀），下载步刚恢复的 pass-1 副本会被冒充为本 run 的 validator 诊断
+        # 产物上传——round-11 修过的 stale-file 类问题反向复发。下载后先清除
+        # 全部 pass-1 属主诊断文件：validator 只发布本 pass 真正写出的文件。
+        run: |
+          set -euo pipefail
+          for f in lead-terminated.reason error-classification.txt droid-host-log-redacted.txt; do
+            if [ -f "$f" ]; then
+              rm -f "$f"
+              echo "purged pass-1-owned diagnostic: $f"
+            fi
+          done
+
+      - name: Setup BYOM (go-github / DeepSeek V4.1 Flash)
+        uses: ./engine/.github/actions/setup-byom-go-github
+        with:
+          go-github-run-token: ${{ secrets.go_github_run_token }}
+          worker-ci-key: ${{ secrets.worker_ci_key }}
+
+      - name: Copy security-reviewer droid into runner droids dir
+        # validator 工具面无 Task，但保持 droids 目录与 pass-1 同形（一致性，
+        # 防 validator 提示词引用子代理时静默缺定义）。恒以 engine 版本拷入
+        # （安全基础设施非被评审内容，head 不可换自己的安全审查员）。
+        run: |
+          set -euo pipefail
+          SRC_DROID="engine/.github/review/droids/security-reviewer.md"
+          if [ ! -f "$SRC_DROID" ]; then
+            echo "::error::security-reviewer.md missing at $SRC_DROID — fail-closed"
+            exit 1
+          fi
+          mkdir -p head-src/.factory/droids
+          cp "$SRC_DROID" head-src/.factory/droids/security-reviewer.md
+          echo "Security droid installed (pass-2 mirror)"
+
+      - name: Install Droid CLI
+        run: |
+          set -euo pipefail
+          # 宿主候选择优（D1-c，分片时代同款）：扫描两条安装路径
+          # （/usr/local/bin/droid + ~/.local/bin/droid），语义化版本比较选最新。
+          # 候选非空零外网下载；双路径皆缺失时 fallback 原 curl 下载路径。
+          # DAR-F-08 版本查询单次化：候选阶段的 --version 输出缓存进
+          # CAND_VERSIONS（路径|文本 行格式），候选/解析份/生效位同值查询从
+          # 原 ≥4 次子进程收敛为 1 次；fallback 下载后缓存照常回填（B1：下载
+          # 份探测真值同批入缓存，防生效位查表 miss 打 unknown＋误发 floor
+          # warning）。
+          HOST_CANDIDATES="/usr/local/bin/droid $HOME/.local/bin/droid"
+          BEST_PATH=""
+          BEST_MAJOR=-1
+          BEST_MINOR=-1
+          CAND_VERSIONS=""
+          for CAND in $HOST_CANDIDATES; do
+            [ -x "$CAND" ] || continue
+            CAND_TEXT="$("$CAND" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+            CAND_VERSIONS="${CAND_VERSIONS}${CAND}|${CAND_TEXT}
+          "
+            CAND_MAJOR="${CAND_TEXT%%.*}"
+            case "$CAND_MAJOR" in ''|*[!0-9]*) CAND_MAJOR=0 ;; esac
+            CAND_MINOR="${CAND_TEXT#*.}"
+            CAND_MINOR="${CAND_MINOR%%.*}"
+            case "$CAND_MINOR" in ''|*[!0-9]*) CAND_MINOR=0 ;; esac
+            if [ "$CAND_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$CAND_MAJOR" -eq "$BEST_MAJOR" ] && [ "$CAND_MINOR" -gt "$BEST_MINOR" ]; }; then
+              BEST_PATH="$CAND"
+              BEST_MAJOR="$CAND_MAJOR"
+              BEST_MINOR="$CAND_MINOR"
+            fi
+          done
+          droid_cached_version() {
+            local want="$1" line
+            local IFS=$'\n'
+            for line in $CAND_VERSIONS; do
+              [ -n "$line" ] || continue
+              if [ "${line%%|*}" = "$want" ]; then
+                printf '%s' "${line#*|}"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          if [ -z "$BEST_PATH" ]; then
+            echo "::warning::droid not found on host, falling back to download"
+            # --max-time 300：INFRA-613 同款兜底（curl 无总超时会挂死到 runner
+            # shutdown；retry 只管连接级，max-time 兜底整条命令）。
+            curl --retry 5 --retry-delay 2 --retry-all-errors --max-time 300 -fsSL https://app.factory.ai/cli | sh
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            BEST_PATH="$HOME/.local/bin/droid"
+            FALLBACK_DOWNLOADED=1
+            # B1 fallback 探测回填（DAR-F-08 缓存闭环补）：下载份版本真值同批入
+            # 缓存——否则生效位查表 miss，EFFECTIVE_TEXT 打 unknown 且下限检查
+            # 对 unknown 误发 floor warning；回填后与候选份同值查询统一走表。
+            if ! droid_cached_version "$BEST_PATH" >/dev/null 2>&1; then
+              CAND_TEXT="$("$BEST_PATH" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+              CAND_VERSIONS="${CAND_VERSIONS}${BEST_PATH}|${CAND_TEXT}
+          "
+            fi
+          fi
+
+          # （D1-c 追加）选择支配执行：当前 PATH 的裸 droid 若未解析到被选二进制，
+          # 把选中目录前插 GITHUB_PATH。防降级守卫：PATH 解析到更新份时跳过写入
+          # （warn-only，与 D1-e 哲学一致：漂移可见、不静默降级）。
+          RESOLVED_DROID="$(command -v droid 2>/dev/null || true)"
+          PREPEND_SELECTION="true"
+          if [ -n "$RESOLVED_DROID" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then
+            RES_TEXT="$(droid_cached_version "$RESOLVED_DROID")" || {
+              RES_TEXT="$("$RESOLVED_DROID" --version 2>/dev/null | head -1 | grep -oE '[0-9]+(\.[0-9]+)*' | head -1)" || true
+            }
+            RES_MAJOR="${RES_TEXT%%.*}"
+            case "$RES_MAJOR" in ''|*[!0-9]*) RES_MAJOR=0 ;; esac
+            RES_MINOR="${RES_TEXT#*.}"
+            RES_MINOR="${RES_MINOR%%.*}"
+            case "$RES_MINOR" in ''|*[!0-9]*) RES_MINOR=0 ;; esac
+            if [ "$RES_MAJOR" -gt "$BEST_MAJOR" ] || { [ "$RES_MAJOR" -eq "$BEST_MAJOR" ] && [ "$RES_MINOR" -gt "$BEST_MINOR" ]; }; then
+              PREPEND_SELECTION="false"
+              echo "::warning::PATH-resolved droid $RESOLVED_DROID ($RES_TEXT) newer than selected $BEST_PATH ($BEST_MAJOR.$BEST_MINOR) — skip GITHUB_PATH prepend (no downgrade)"
+            fi
+          fi
+          if [ -z "${FALLBACK_DOWNLOADED:-}" ] && [ "$PREPEND_SELECTION" = "true" ] && [ "$RESOLVED_DROID" != "$BEST_PATH" ]; then
+            SEL_DIR="$(dirname "$BEST_PATH")"
+            echo "✓ Selection-dominant: prepending $SEL_DIR to GITHUB_PATH (bare droid → $BEST_PATH)"
+            echo "$SEL_DIR" >> "$GITHUB_PATH"
+          fi
+
+          EFFECTIVE_TEXT="$(droid_cached_version "$BEST_PATH")" || true
+          EFFECTIVE_TEXT="${EFFECTIVE_TEXT:-unknown}"
+          echo "✓ Effective droid CLI: $BEST_PATH (version $EFFECTIVE_TEXT)"
+          EFF_MAJOR="${EFFECTIVE_TEXT%%.*}"
+          case "$EFF_MAJOR" in ''|*[!0-9]*) EFF_MAJOR=0 ;; esac
+          EFF_MINOR="${EFFECTIVE_TEXT#*.}"
+          EFF_MINOR="${EFF_MINOR%%.*}"
+          case "$EFF_MINOR" in ''|*[!0-9]*) EFF_MINOR=0 ;; esac
+          if [ "$EFF_MAJOR" -gt 0 ] || [ "$EFF_MINOR" -ge 200 ]; then
+            : # floor satisfied
+          else
+            echo "::warning::host droid $EFFECTIVE_TEXT ($BEST_PATH) < 0.200 — warn-only, not blocking (D1-e)"
+          fi
+
+      - name: Run validator review
+        env:
+          FACTORY_API_KEY: ${{ secrets.factory_api_key }}
+          # override-record R#3：同 pass-1——validator 会话抢救 marker 按 run
+          # id 唯一（droid-review-lead-marker:<RUN_ID>-pass2），封跨 run 串扰。
+          RUN_ID: ${{ github.run_id }}
+          PR_NUMBER: ${{ needs.setup.outputs.pr_number }}
+          REPOSITORY: ${{ github.repository }}
+          BASE_SHA: ${{ needs.setup.outputs.base_sha }}
+          HEAD_SHA: ${{ needs.setup.outputs.head_sha }}
+          # soft timeout = timeout−400s（VAL-PIPE-008 公式链；vars 可调、钳制
+          # 在 run_validator.sh 内完成）。GITHUB_TOKEN/GH_TOKEN 已在 job env
+          # 剥离，此处不再注入。
+          VALIDATOR_TIMEOUT_MINUTES: ${{ inputs.validator_timeout_minutes }}
+          LEAD_VALIDATOR_SOFT_TIMEOUT_SEC: ${{ vars.LEAD_VALIDATOR_SOFT_TIMEOUT_SEC }}
+          VALIDATOR_MAX_TURNS: ${{ inputs.validator_max_turns }}
+        run: |
+          set -euo pipefail
+          # validator 无 GitHub 面调用：合并基只从 pass-1 落盘的备料记录恢复
+          # （lead-env.log 由 prepare_lead.sh 写出，键值形态）。override-record
+          # R#13（round-11 P3）：GITHUB_ENV 不跨 job 传播——旧的 env.MERGE_BASE
+          # 首选通道恒为空，正确性静默依赖 log 兜底；dead 通道已移除，log 是
+          # 唯一真源（空值 fail-closed 在下两行）。
+          MERGE_BASE="$(sed -n 's/^MERGE_BASE=//p' lead-env.log | head -1 || true)"
+          if [ -z "${MERGE_BASE:-}" ]; then
+            echo "::error::validator cannot resolve MERGE_BASE (lead-env.log empty or missing) — fail-closed"
+            exit 1
+          fi
+          export MERGE_BASE
+          # 运行时冗余护栏（引擎侧 unset 之外的第二道）：显式清空再执行
+          unset GITHUB_TOKEN GH_TOKEN
+          bash engine/src/infra_core/engine/droid_review/run_validator.sh
+
+      - name: Adapt validated findings
+        # validator 产物 → findings 形状（publish_findings 消费契约）。
+        # 聚合 job 只认 findings-lead-*.json；本步是 pass-2 → 聚合的桥。
+        run: |
+          set -euo pipefail
+          python3 engine/src/infra_core/engine/droid_review/adapt_validated.py \
+            review_validated.json findings-lead-0.json
+
+      - name: Upload validator debug artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # 同 pass-1：run_attempt 段防 rerun 撞名（pattern 下载捞旧 attempt
+          # 副本 → 聚合消费陈旧产物，实弹假红；见 pass-1 上传名注释）。
+          name: droid-review-debug-${{ github.run_id }}-lead-validator-${{ github.run_attempt }}
+          # 同前缀契约（droid-review-debug-）；-lead-validator 段区分两段工件。
+          path: |
+            review_validated.json
+            findings-lead-0.json
+            validator-prompt.md
+            droid-exec-validator-stdout.json
+            lead-validator-heartbeat.log
+            lead-terminated.reason
+            error-classification.txt
+            droid-host-log-redacted.txt
+          retention-days: 7
+
+# DAR-F-10 记账面：REDACT_HELPER_PATH 死键删除（全仓零消费方），净行账由上方锚行号守恒注释补足。

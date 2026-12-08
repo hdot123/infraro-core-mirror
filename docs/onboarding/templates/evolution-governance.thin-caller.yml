@@ -1,0 +1,29 @@
+# Evolution Governance thin caller（消费仓模板）
+# 复制后保持 name: Evolution Governance 与 job 显示名
+# "Block non-owner governance modifications"（branch protection required check
+# 的精确名，字节级契约，NEVER break）。
+# protected-patterns 按消费仓实际治理面调整；默认含 .evolution/、scripts/、
+# evolution workflows 与 CODEOWNERS。
+# 接入后 pin 归消费仓主权：复制本模板时 pin 为快照基线，接入后由消费仓
+# 自行管理升级节奏（docs/onboarding/consumer-onboarding.md §6 升级分发）。
+
+name: Evolution Governance
+
+on:
+  pull_request_target:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    name: Block non-owner governance modifications
+    runs-on: [pve-linux]
+    steps:
+      - name: Governance check
+        uses: hdot123/infraro-core/actions/governance-check@f61346c47dc7e0356d17437c221e1e05c135c07d # G-1 两段式第二段（尾段重锚 main tip）：模板 pin 与 live workflow 双载体同值（锚 main tip #943 squash 合入帧；G-1 尾段重锚 #939/#871 先例）
+        with:
+          owner-login: hdot123
+          protected-patterns: '.evolution/**,scripts/**,.github/workflows/evolution-*.yml,.github/CODEOWNERS'
+          github-token: ${{ secrets.GITHUB_TOKEN }}

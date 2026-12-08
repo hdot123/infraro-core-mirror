@@ -1,0 +1,5 @@
+selftest[count-cell-drift]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[event-carrier-fake-anchor]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[seam-direction-reversal]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest: PASS — 全部已知坏 fixture 被结构性捕获（verify 对其 exit 1）
+SELFTEST EXIT: 0

@@ -1,0 +1,3 @@
+exit=1
+RED unregistered-event-consumption: .github/workflows/ci.yml: workflow_run listens to producer 'Ghost Producer' not registered in events_consumed of M-TIERS; workflow_run events are granted by the default-branch workflow list — register the producer in events_consumed.producers first (or file a wildcard exception with five elements); unregistered consumption is red
+RED

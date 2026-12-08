@@ -1,0 +1,362 @@
+diff --git a/scripts/check_module_wall.py b/scripts/check_module_wall.py
+index 2dbd1de..dc48739 100644
+--- a/scripts/check_module_wall.py
++++ b/scripts/check_module_wall.py
+@@ -274,15 +274,73 @@ def _require_str_list(value: Any, ctx: str) -> tuple[str, ...]:
+     return tuple(value)
+ 
+ 
++_THREE_KEY_CALLER_FACES = ("internal", "external", "workflow")
++_THREE_KEY_AUTH_FACES = ("governance_face", "audit_face", "token_scope")
++
++
++def _validate_three_keys(mid: str, cap: dict[str, Any]) -> None:
++    """schema v5 三键读校验（M1 · VAL-M1-001；fail-loud 环境错误）。
++
++    callers/authorization/verification 三键逐模块强制在场且形状合法；守卫只做
++    读校验（存在性/形状），不做三键值语义判定（值真伪由契约测试与探针承载）
++    ——执法面只增不改，既有九判词语义零变更。
++    """
++    for key in ("callers", "authorization", "verification"):
++        if key not in cap:
++            raise EnvironmentError_(
++                f"rule source out of guard vocabulary: {CAPABILITIES_TOML} {mid} missing "
++                f"schema v5 key {key!r}"
++            )
++    callers = cap["callers"]
++    if not isinstance(callers, dict) or set(callers.keys()) != set(_THREE_KEY_CALLER_FACES):
++        raise EnvironmentError_(
++            f"rule source malformed: {CAPABILITIES_TOML} {mid} callers must be a table with "
++            f"exactly {_THREE_KEY_CALLER_FACES}"
++        )
++    for face in _THREE_KEY_CALLER_FACES:
++        _require_str_list(callers[face], f"{CAPABILITIES_TOML} {mid} callers.{face}")
++    auth = cap["authorization"]
++    if not isinstance(auth, dict) or set(auth.keys()) != set(_THREE_KEY_AUTH_FACES):
++        raise EnvironmentError_(
++            f"rule source malformed: {CAPABILITIES_TOML} {mid} authorization must be a table "
++            f"with exactly {_THREE_KEY_AUTH_FACES}"
++        )
++    for face in _THREE_KEY_AUTH_FACES:
++        value = auth[face]
++        if not isinstance(value, str) or not value.strip():
++            raise EnvironmentError_(
++                f"rule source malformed: {CAPABILITIES_TOML} {mid} authorization.{face} "
++                "must be a non-empty string"
++            )
++    ver = cap["verification"]
++    if (
++        not isinstance(ver, dict)
++        or not isinstance(ver.get("contract_tests"), list)
++        or not all(isinstance(x, str) and x.strip() for x in ver["contract_tests"])
++        or not ver["contract_tests"]
++    ):
++        raise EnvironmentError_(
++            f"rule source malformed: {CAPABILITIES_TOML} {mid} verification.contract_tests "
++            "must be a non-empty list of non-empty strings"
++        )
++    for key in ("probes", "probe_notes"):
++        value = ver.get(key)
++        if not isinstance(value, str) or not value.strip():
++            raise EnvironmentError_(
++                f"rule source malformed: {CAPABILITIES_TOML} {mid} verification.{key} "
++                "must be a non-empty string"
++            )
++
++
+ def load_rules(root: Path) -> Rules:
+     modules = _load_toml(root / MODULES_TOML)
+     caps = _load_toml(root / CAPABILITIES_TOML)
+ 
+     version = caps.get("schema_version")
+-    if version != 4:
++    if version != 5:
+         raise EnvironmentError_(
+             f"rule source out of guard vocabulary: {CAPABILITIES_TOML} "
+-            f"schema_version={version!r}, guard requires 4"
++            f"schema_version={version!r}, guard requires 5"
+         )
+ 
+     module_rows = modules.get("module")
+@@ -347,6 +405,7 @@ def load_rules(root: Path) -> Rules:
+     for mid, cap in module_caps.items():
+         if not isinstance(cap, dict):
+             raise EnvironmentError_(f"rule source malformed: {CAPABILITIES_TOML} {mid} caps")
++        _validate_three_keys(mid, cap)
+         entries[mid] = frozenset(
+             _require_str_list(cap.get("entry"), f"{CAPABILITIES_TOML} {mid} entry")
+         )
+@@ -612,10 +671,10 @@ def _validate_capabilities(data: dict[str, Any], root: Path | None = None) -> No
+     root 提供时追加在树存在性核验（符号路径、符号名定义、owner paths、事件
+     名词表、制品载体、状态读归属、本地 uses 路径）。
+     """
+-    if data.get("schema_version") != 4:
++    if data.get("schema_version") != 5:
+         raise ValueError(
+-            f"schema_version must be 4 (dual-form api + collab contract v4), "
+-            f"got {data.get('schema_version')!r}"
++            f"schema_version must be 5 (dual-form api + collab contract v4 + three-key "
++            f"unification v5), got {data.get('schema_version')!r}"
+         )
+     modules = data.get("module")
+     if not isinstance(modules, dict) or not modules:
+@@ -624,6 +683,10 @@ def _validate_capabilities(data: dict[str, Any], root: Path | None = None) -> No
+     for mid, cap in modules.items():
+         if not isinstance(cap, dict):
+             raise ValueError(f"[module.{mid}] caps must be a table")
++        try:
++            _validate_three_keys(mid, cap)
++        except EnvironmentError_ as exc:
++            raise ValueError(str(exc)) from exc
+         entry = cap.get("entry")
+         if not isinstance(entry, list) or not all(isinstance(p, str) for p in entry):
+             raise ValueError(f"[module.{mid}] entry must be a list of strings")
+diff --git a/tests/test_api_collab_contract.py b/tests/test_api_collab_contract.py
+index 8cdd54d..501d35e 100644
+--- a/tests/test_api_collab_contract.py
++++ b/tests/test_api_collab_contract.py
+@@ -1111,13 +1111,14 @@ def _validate_caps(data: dict) -> None:
+     _GUARD._validate_capabilities(data, REPO_ROOT)
+ 
+ 
+-def test_schema_version_is_four():
+-    assert _load_caps()["schema_version"] == 4
++def test_schema_version_is_five():
++    """schema v5（M1 · VAL-M1-001）：登记正本与守卫词表同批推进。"""
++    assert _load_caps()["schema_version"] == 5
+ 
+ 
+-def test_guard_rejects_stale_schema_v3():
++def test_guard_rejects_stale_schema_v4():
+     data = _load_caps()
+-    data["schema_version"] = 3
++    data["schema_version"] = 4
+     with pytest.raises(ValueError):
+         _validate_caps(data)
+ 
+diff --git a/tests/test_api_symbol_contract.py b/tests/test_api_symbol_contract.py
+index e7c85d9..4b5ab18 100644
+--- a/tests/test_api_symbol_contract.py
++++ b/tests/test_api_symbol_contract.py
+@@ -892,15 +892,16 @@ def test_impact_mutually_exclusive_with_full_repo():
+ # ---------------------------------------------------------------------------
+ 
+ 
+-def test_schema_version_is_four():
++def test_schema_version_is_five():
++    """schema v5（M1 · VAL-M1-001）：登记正本与守卫词表同批推进。"""
+     caps = _load_caps()
+-    assert caps["schema_version"] == 4
++    assert caps["schema_version"] == 5
+ 
+ 
+ def test_guard_rejects_stale_schema():
+-    """schema_version≠4 → 守卫加载规则源直接环境错误（fail-loud）。"""
++    """schema_version≠5 → 守卫加载规则源直接环境错误（fail-loud）。"""
+     data = _load_caps()
+-    data["schema_version"] = 3
++    data["schema_version"] = 4
+     with pytest.raises(ValueError):
+         _validate_caps(_GUARD, data)
+ 
+diff --git a/tests/test_module_capabilities_contract.py b/tests/test_module_capabilities_contract.py
+index bab992b..75f105d 100644
+--- a/tests/test_module_capabilities_contract.py
++++ b/tests/test_module_capabilities_contract.py
+@@ -48,6 +48,9 @@ OWNER_KEYS = {"paths"}
+ # schema v4 协作契约面（B2）：module 段新七键（events_produced＝生产侧对照
+ # 登记；probes＝存在性/内容探针；其余见 docs/specs/module-capabilities.toml
+ # 头注。全部可选键——缺省＝空集＝执法（登记缺席即红））。
++# schema v5 统一收口三键（M1 · VAL-M1-001，与登记同批）：callers（内外调用
++# 矩阵）/authorization（授权面）/verification（验证载体）。三键为逐能力
++# 结构化登记（非散文），锚点形态锁见 _assert_three_keys。
+ MODULE_KEYS = {
+     "entry",
+     "api",
+@@ -58,6 +61,9 @@ MODULE_KEYS = {
+     "state_reads",
+     "local_uses",
+     "probes",
++    "callers",
++    "authorization",
++    "verification",
+ }
+ DIRECT_KEYS = {"id", "from_module", "to_module", "verdict", "reason", "evidence"}
+ VERDICTS = {"admit", "rejudge"}
+@@ -67,7 +73,7 @@ ZONE_OPTIONAL_KEYS = {"categories"}
+ ZONE_KEYS = ZONE_REQUIRED_KEYS | ZONE_OPTIONAL_KEYS
+ ZONE_RULES = {"dir", "root"}
+ ZONE_ROOT_CATEGORIES = {"docs"}
+-SCHEMA_VERSION = 4
++SCHEMA_VERSION = 5
+ 
+ EXPECTED_MODULES = [
+     "M-SPEC",
+@@ -209,6 +215,61 @@ def _assert_collab_faces(data: dict[str, Any]) -> None:
+         assert set(item.keys()) == {"form", "reason"}, "未覆盖条目键集漂移"
+ 
+ 
++CALLERS_KEYS = {"internal", "external", "workflow"}
++AUTHORIZATION_KEYS = {"governance_face", "audit_face", "token_scope"}
++VERIFICATION_KEYS = {"contract_tests", "probes", "probe_notes"}
++_CALLER_ANCHOR_RE = r"^[\w./-]+:(\d+)$"
++
++
++def _assert_three_keys(data: dict[str, Any]) -> None:
++    """schema v5 三键结构锁（M1 · VAL-M1-001）：16 模块逐能力三键齐备＋形态。
++
++    callers = {internal, external, workflow} 字符串清单（清单可为空＝零调用者
++    也是登记答案，但三键本身必须显式在场）；条目形态＝真实调用点锚或点名
++    （「无」形登记）；authorization = 五要素表（governance_face/audit_face/
++    token_scope 必填且非空——授权面缺席＝红，禁散文套话）；verification =
++    三键表（contract_tests/probes/probe_notes，contract_tests 必填非空）。
++    """
++    for module_id, cap in data["module"].items():
++        for key in ("callers", "authorization", "verification"):
++            assert key in cap, f"[module.{module_id}] 缺 schema v5 键 {key}"
++        callers = cap["callers"]
++        assert isinstance(callers, dict), f"[module.{module_id}] callers 必须是表"
++        assert set(callers.keys()) == CALLERS_KEYS, (
++            f"[module.{module_id}] callers 键集漂移: {sorted(callers.keys())}"
++        )
++        for face in ("internal", "external", "workflow"):
++            value = callers[face]
++            assert isinstance(value, list) and all(isinstance(x, str) for x in value), (
++                f"[module.{module_id}] callers.{face} 必须是字符串清单"
++            )
++        auth = cap["authorization"]
++        assert isinstance(auth, dict), f"[module.{module_id}] authorization 必须是表"
++        assert AUTHORIZATION_KEYS <= set(auth.keys()) <= AUTHORIZATION_KEYS, (
++            f"[module.{module_id}] authorization 键集漂移: {sorted(auth.keys())}"
++        )
++        for key in AUTHORIZATION_KEYS:
++            assert isinstance(auth[key], str) and auth[key].strip(), (
++                f"[module.{module_id}] authorization.{key} 缺登记（散文套话/空串＝红）"
++            )
++        ver = cap["verification"]
++        assert isinstance(ver, dict), f"[module.{module_id}] verification 必须是表"
++        assert VERIFICATION_KEYS <= set(ver.keys()) <= VERIFICATION_KEYS, (
++            f"[module.{module_id}] verification 键集漂移: {sorted(ver.keys())}"
++        )
++        assert isinstance(ver["contract_tests"], list) and ver["contract_tests"], (
++            f"[module.{module_id}] verification.contract_tests 缺登记（空＝红）"
++        )
++        assert all(isinstance(x, str) and x.strip() for x in ver["contract_tests"]), (
++            f"[module.{module_id}] verification.contract_tests 条目须非空字符串"
++        )
++        for key in ("probes", "probe_notes"):
++            value = ver[key]
++            assert isinstance(value, str) and value.strip(), (
++                f"[module.{module_id}] verification.{key} 缺登记（空＝红）"
++            )
++
++
+ def _assert_api_dual_shape(data: dict[str, Any]) -> None:
+     """api 键双形态（schema v3 起，v4 延续）：str=模块级整面；[path]=[symbols]=符号级。"""
+     for module_id, cap in data["module"].items():
+@@ -320,6 +381,7 @@ def _assert_evidence_anchors_exist(data: dict[str, Any]) -> None:
+ 
+ def _validate(data: dict[str, Any], modules_data: dict[str, Any] | None = None) -> None:
+     _assert_schema(data)
++    _assert_three_keys(data)
+     _assert_modules(data, modules_data if modules_data is not None else _load_modules_toml())
+     _assert_direct_connections(
+         data, modules_data if modules_data is not None else _load_modules_toml()
+@@ -696,8 +758,8 @@ def test_negative_bad_zone_rule_rejected():
+ 
+ 
+ def test_negative_stale_schema_version_rejected():
+-    """schema_version 漂移（≠3）即红（v2 登记遇 v3 契约拒绝）。"""
+-    _negative(lambda d: d.update({"schema_version": 2}))
++    """schema_version 漂移（≠5）即红（v4 登记遇 v5 契约拒绝）。"""
++    _negative(lambda d: d.update({"schema_version": 4}))
+ 
+ 
+ def test_negative_owner_table_missing_rejected():
+@@ -748,3 +810,86 @@ def test_negative_dangling_symbol_name_rejected():
+ def test_negative_module_level_api_path_form_rejected():
+     """api 模块级条目不得写成路径形态（路径授权走 entry；双形态词表封死）。"""
+     _negative(lambda d: d["module"]["M-CAP"]["api"].append("src/infra_core/engine/inflight_cap.py"))
++
++
++# ---------------------------------------------------------------------------
++# schema v5 三键契约（M1 · VAL-M1-001，与登记同批）
++# ---------------------------------------------------------------------------
++
++
++def test_schema_version_is_five():
++    """schema_version=5 生效（登记正本与契约锁同批推进）。"""
++    data = _load_capabilities()
++    assert data["schema_version"] == 5
++
++
++def test_v5_three_keys_complete():
++    """16 模块逐能力三键齐备（callers/authorization/verification 显式在场）。"""
++    data = _load_capabilities()
++    _assert_three_keys(data)
++
++
++def test_v5_callers_anchors_resolve_on_tree():
++    """callers 条目中 file:line 形态的锚真实在树且行号不越界（防悬空锚登记）。"""
++    import re
++
++    data = _load_capabilities()
++    checked = 0
++    for module_id, cap in data["module"].items():
++        for face in ("internal", "external", "workflow"):
++            for item in cap["callers"][face]:
++                m = re.match(_CALLER_ANCHOR_RE, item)
++                if m is None:
++                    continue
++                path_part, _, line_part = item.rpartition(":")
++                fpath = REPO_ROOT / path_part
++                assert fpath.is_file(), f"[module.{module_id}] callers.{face} 锚文件不在树: {item}"
++                total = sum(1 for _ in open(fpath, encoding="utf-8", errors="replace"))
++                assert 1 <= int(line_part) <= total, f"锚行号越界: {item}"
++                checked += 1
++    assert checked >= 30, f"file:line 锚覆盖面异常收缩（≥30 预期）: {checked}"
++
++
++def test_negative_v5_missing_callers_key_rejected():
++    """模块缺 callers 键（v5 三键缺席）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"].pop("callers"))
++
++
++def test_negative_v5_missing_authorization_key_rejected():
++    """模块缺 authorization 键即红。"""
++    _negative(lambda d: d["module"]["M-FIX"].pop("authorization"))
++
++
++def test_negative_v5_missing_verification_key_rejected():
++    """模块缺 verification 键即红。"""
++    _negative(lambda d: d["module"]["M-FIX"].pop("verification"))
++
++
++def test_negative_v5_callers_face_drift_rejected():
++    """callers 三面键集漂移（internal/external/workflow 缺一面）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"]["callers"].pop("external"))
++
++
++def test_negative_v5_callers_anchor_dangling_rejected():
++    """callers 锚行号越界（漂移）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"]["callers"]["external"].append("docs/no_such.md:1"))
++
++
++def test_negative_v5_authorization_missing_face_rejected():
++    """authorization 缺授权面键（governance_face/audit_face/token_scope）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"]["authorization"].pop("audit_face"))
++
++
++def test_negative_v5_authorization_empty_face_rejected():
++    """authorization 授权面空串（散文套话占位）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"]["authorization"].update({"governance_face": " "}))
++
++
++def test_negative_v5_verification_empty_contract_tests_rejected():
++    """verification.contract_tests 空清单（零验证载体）即红。"""
++    _negative(lambda d: d["module"]["M-FIX"]["verification"].update({"contract_tests": []}))
++
++
++def test_negative_v5_only_existing_keys_deleted_rejected():
++    """「只增不改」反向锁：既有 v4 键（probes）被删即红（登记面禁缩）。"""
++    _negative(lambda d: d["module"]["M-TIERS"].pop("probes"))

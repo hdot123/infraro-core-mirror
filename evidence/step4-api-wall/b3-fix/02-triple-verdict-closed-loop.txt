@@ -1,0 +1,41 @@
+# 三合一连贯闭环 transcript（VAL-CROSS-003 证据面 · fix-scrutiny-r1-wall-gaps 2026-11-23）
+# 单次守卫运行同时红三类判词（未登记符号＋未登记事件＋未登记状态读），原因含模块归属 → 还原 → 绿 → mission 套绿
+# 断言验证权在 user-testing validator（本 feature 不 claim）；本件为归属证据补齐（红输出逐判词含消费方/提供方模块 id）
+
+## 态0：真树基线（干净）
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=0
+clean
+exit=0
+
+## 探针注入（真树三文件，git add 持窗口）
+# 1. scripts/check_boundary.py 追加：from infra_core.engine.extract_anchor import _probe_triple_unregistered_symbol
+# 2. .github/workflows/ci.yml on: 注入 workflow_run workflows: ["Ghost Triple Producer"]（inline 形态）
+# 3. scripts/check_boundary.py 追加：print(Path(".evolution/config.yml").read_text())
+# 注入窗口持 .wall-e2e-probe.lock（跨套件竞态纪律）
+
+## 态1：探针红（单次运行三类判词）
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=3
+RED unregistered-event-consumption: .github/workflows/ci.yml: workflow_run listens to producer 'Ghost Triple Producer' not registered in events_consumed of M-TIERS; workflow_run events are granted by the default-branch workflow list — register the producer in events_consumed.producers first (or file a wildcard exception with five elements); unregistered consumption is red
+RED non-whitelisted-direct-import: scripts/check_boundary.py: from infra_core.engine.extract_anchor import _probe_triple_unregistered_symbol resolves to src/infra_core/engine/extract_anchor.py owned by M-HOOK; consumer M-GOV; symbol(s) _probe_triple_unregistered_symbol not on M-HOOK public API face — registered symbols on this face: ['extract_linkback_anchor', 'fetch_comments']; no whitelist seam M-GOV->M-HOOK
+RED unregistered-state-read: scripts/check_boundary.py: reads another module's state tree '.evolution/config.yml' owned by M-EVO not registered in state_reads of M-GOV; register the read (path + semantics) on the consuming module face first: print(Path(".evolution/config.yml").read_text(encoding="utf-8"))
+RED
+exit=1
+
+## 还原（移除探针）
+
+## 态2：还原绿
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=0
+clean
+exit=0
+
+## 态3：真树 git 状态核验（零探针残留）
+## step4-fix-scrutiny-r1-wall-gaps
+ M scripts/check_module_wall.py
+?? .mission-research/
+?? .wall-e2e-probe.lock
+?? evidence/m-b3/
+?? evidence/step4-api-wall/b3-fix/
+?? tests/test_api_scrutiny_fix_contract.py

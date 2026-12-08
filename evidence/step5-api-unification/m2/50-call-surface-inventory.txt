@@ -1,0 +1,58 @@
+droid-review 家族调用面全量核验（VAL-M2-005 裁定输入，2026-11-25）
+分支 step5-m2-droid-review-call-surface @ 堆叠链 10ded82（origin/main 之上 #846..#849）
+================================================================
+
+§1 调用链分解（lead / publish_findings / aggregate 三链）
+
+链 A lead 引擎链（M-DAR＋M-PREP）：
+  .github/workflows/droid-review-lead.yml
+    :437  bash engine/.../prepare_lead.sh        （登记于 M-DAR workflow / M-PREP workflow，M1 既有）
+    :567  bash engine/.../run_lead.sh            （同上既有）
+    :839  bash engine/.../run_validator.sh       （同上既有）
+    :846  python3 engine/.../adapt_validated.py  （同上既有）
+  prepare_lead.sh → redact_secrets.sh          :86 装载/:202 首调用  【本批新增登记】
+  prepare_lead.sh → pack_lead_diff.py          :95 装载/:103 首调用  【本批新增登记（M-PREP）】
+  run_lead.sh     → recover/redact/capture     :183-185 装载/:357/358 首调用【本批新增】
+  run_lead.sh     → classify_shard_failure.sh  :360 首调用              【本批新增】
+  run_lead.sh     → recover_lead_findings.sh   :416 首调用              【本批新增】
+  run_validator.sh→ recover/redact/capture     :201-203 装载/:352/353 首调用【本批新增】
+  run_validator.sh→ classify_shard_failure.sh  :355 首调用              【本批新增】
+  run_validator.sh→ recover_lead_findings.sh   :405 首调用              【本批新增】
+  run_validator.sh→ repair_shard_findings.py   :448 inline import       （M1 既有锚）
+  scripts/droid_review/adapt_validated.py:14 → engine 同名转发壳        （M1 既有锚）
+链 B publish/aggregate 链（M-PUB）：
+  .github/workflows/droid-review.yml:361 uses ./.github/workflows/droid-review-lead.yml（M1 既有）
+  droid-review.yml:154  bash scripts/kick_after_qg_empty_envelope.sh       【本批新增登记】
+  droid-review.yml:312  bash scripts/check_droid_review_provenance.sh     【本批新增登记】
+  droid-review.yml:561  python3 scripts/droid_review/publish_findings.py  （M1 既有）
+  action.yml:164        python3 GITHUB_ACTION_PATH/publish_findings.py    （M1 既有）
+  scripts/droid_review/publish_findings.py:9 → engine 同名转发壳          （M1 既有锚）
+链 C 登记正本消费边（M-SPEC）：
+  publish_findings.py 双载体 :110 DEFAULT_MODULES_TOML_PATH ＋ :41 resolve_delegating import
+  （M1 原锚 :31 在 #846 获批重构后行号漂移——原行内容 from pathlib import Path，
+   已不承载 M-SPEC 消费语义；实际消费点随重构移至 :110/:41）【本批换真锚】
+  check_module_wall.py:62/63、hardening_baseline.py:44、ci.yml:429（M1 既有，语义在树核验通过）
+
+§2 零活体/零遗漏核验（rg 全域，排除取证目录/暂存/记忆/文档/测试）
+
+  【dated correction 2026-11-25 UT-R1 修复批】本节标题「零遗漏」随批成立后
+  被复核推翻：run_lead.sh:458（validator :448 同款 repair inline import）、
+  capture_host_log.sh:57 与 pack_lead_diff.py:615（对 redact_secrets.sh 的
+  两处次级消费）三条真实调用边当时未登记——「零遗漏」口径对本批清单不成立，
+  已由 UT-R1 修复批补登记（M-DAR.internal 11→14 锚＋契约锁扩 32→37 例）。
+  本节正文保留原样（取证档不篡改），登记面以补登记后为准。
+
+  - 11 个 engine/droid_review 执行件逐一 rg 调用面：production 调用点全部落在
+    上述三链；无其他工作流/脚本/Python 引用面。
+  - watchdog/frontdoor/droid-task 工作流零 droid_review engine 调用
+    （唯一命中为 droid-task.yml:652 注释行提及 run_lead.sh，非调用）。
+  - scripts/droid_review/ 转发壳消费面：零仓内 import（消费方是 droid-review.yml:561
+    与 action.yml:164 的 python3 直调，已登记）。
+  - check_droid_review_provenance.sh / kick_after_qg_empty_envelope.sh 生产调用点：
+    仅 droid-review.yml:312/:154（其余命中为登记/测试/文档面）。
+
+§3 结论
+
+  三链调用边全部登记（「调用面登记齐备且与实际调用链一致」）；engine/droid_review/
+  内部业务文件工作树零 diff（登记批只动 docs/specs/module-capabilities.toml＋
+  evidence/step4-api-wall/closeout/11-crosswalk-table.md＋tests/ 新契约锁件）。

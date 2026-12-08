@@ -1,0 +1,26 @@
+# 多行 flow 探针 transcript（VAL-EVT-001 修复主证 · exception-catcher 同形态）
+# 形态 A（exception-catcher 实证型）：键行悬空 → flow 序列跨行闭合
+# 形态 B（inline 首项型）：types: [ 首行 → 逐行项 → ]
+
+## 注入形态 A+B（ci.yml，M-TIERS 面）
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=2
+RED unregistered-event-consumption: .github/workflows/ci.yml: workflow_run listens to producer 'Ghost Flow Producer' not registered in events_consumed of M-TIERS; workflow_run events are granted by the default-branch workflow list — register the producer in events_consumed.producers first (or file a wildcard exception with five elements); unregistered consumption is red
+RED unregistered-event-consumption: .github/workflows/ci.yml: repository_dispatch consumes event 'ghost-dispatch-event' not registered in events_consumed.dispatch of M-TIERS; register the event name on the consuming module face first
+RED
+exit=1
+
+## 还原
+$ python3 scripts/check_module_wall.py --full-repo
+mode=full-repo root=<repo> files=969 refs_scanned=443 resolved(module=216 syszone=753 unresolved=0) violations=0
+clean
+exit=0
+
+## git 状态核验（ci.yml 零残留）
+## step4-fix-scrutiny-r1-wall-gaps
+ M scripts/check_module_wall.py
+?? .mission-research/
+?? .wall-e2e-probe.lock
+?? evidence/m-b3/
+?? evidence/step4-api-wall/b3-fix/
+?? tests/test_api_scrutiny_fix_contract.py

@@ -1,0 +1,101 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
+rootdir: <repo>
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, xdist-3.8.0, timeout-2.4.0
+collected 5570 items / 4199 deselected / 1371 selected
+
+tests/test_audit_telemetry_coverage.py ..                                [  0%]
+tests/test_auto_merge_pipeline_hardening.py ............................ [  2%]
+...........                                                              [  2%]
+tests/test_boundary_guard.py ........                                    [  3%]
+tests/test_branch_cleanup_action_copies.py .......                       [  4%]
+tests/test_cancel_on_pr_closed.py ............................           [  6%]
+tests/test_capture_host_log.py .......                                   [  6%]
+tests/test_cheap_gates_green.py ...                                      [  6%]
+tests/test_ci_health_check.py ..                                         [  7%]
+tests/test_core_delivery_import_contract.py ...........................  [  8%]
+tests/test_daily_audit_facade_contract.py .........                      [  9%]
+tests/test_dar_second_phase_characterization.py ........................ [ 11%]
+.                                                                        [ 11%]
+tests/test_doc_classification_guard.py ............                      [ 12%]
+tests/test_doc_lane.py ................................................. [ 15%]
+....................                                                     [ 17%]
+tests/test_droid_absence_sentinel.py ..........                          [ 18%]
+tests/test_droid_absence_tick_contract.py ......                         [ 18%]
+tests/test_droid_review_aggregate_action.py ...........................  [ 20%]
+tests/test_droid_review_fork_guard.py .........                          [ 21%]
+tests/test_droid_review_lead_workflow.py ............................... [ 23%]
+......................................                                   [ 26%]
+tests/test_droid_review_pr_rollup_contract.py ...                        [ 26%]
+tests/test_droid_review_provenance_gate.py .................             [ 27%]
+tests/test_droid_review_publish_wrapper.py .....                         [ 28%]
+tests/test_droid_review_shell_contract.py ..........................     [ 29%]
+tests/test_droid_review_watchdog_contract.py ........................... [ 31%]
+.........                                                                [ 32%]
+tests/test_droid_review_watchdog_handlers_workflow.py .................. [ 33%]
+..........                                                               [ 34%]
+tests/test_fifo_trust_gates.py ....................                      [ 36%]
+tests/test_fix_has_test_guard.py ..............                          [ 37%]
+tests/test_gate0_coverage.py ................                            [ 38%]
+tests/test_gate1_fail_closed.py ..........                               [ 38%]
+tests/test_gate2_api_retry.py ........                                   [ 39%]
+tests/test_gate2_home_permission.py ....                                 [ 39%]
+tests/test_gate3_release_window.py ..........                            [ 40%]
+tests/test_gate4_timing_bootstrap.py .........                           [ 41%]
+tests/test_governance.py ........................                        [ 42%]
+tests/test_governance_constitution_integrity.py .............            [ 43%]
+tests/test_governance_paths_contract.py ....                             [ 44%]
+tests/test_guard.py .............                                        [ 45%]
+tests/test_hardening_baseline_contract.py ............................   [ 47%]
+tests/test_heal_probe_tls_hardening.py ...................               [ 48%]
+tests/test_key_registry_contract.py ...............                      [ 49%]
+tests/test_key_revoker_contract.py .....................                 [ 51%]
+tests/test_kick_shell_call_segment.py ........                           [ 51%]
+tests/test_l0_noise_contract.py ........................................ [ 54%]
+...                                                                      [ 54%]
+tests/test_lead_engine.py ........                                       [ 55%]
+tests/test_merge_board.py ...........................................    [ 58%]
+tests/test_merge_dependency_dag_contract.py ............................ [ 60%]
+...................                                                      [ 62%]
+tests/test_module_capabilities_contract.py .....................         [ 63%]
+tests/test_module_wall.py ...........................................    [ 66%]
+tests/test_module_wall_ci_wiring.py .......                              [ 67%]
+tests/test_modules_toml_contract.py ..........................           [ 69%]
+tests/test_mpub_retirement_characterization.py ......................... [ 70%]
+                                                                         [ 70%]
+tests/test_naming_contract.py .......................................... [ 74%]
+.....................................                                    [ 76%]
+tests/test_p8_t1_file_locks_contract.py ...........                      [ 77%]
+tests/test_pr_queue_controller.py ............                           [ 78%]
+tests/test_pr_ref_consistency_guard.py .................                 [ 79%]
+tests/test_publish_findings_disclosure_ledger.py ....................... [ 81%]
+..............                                                           [ 82%]
+tests/test_publish_pypi_contract.py ...............                      [ 83%]
+tests/test_pypi_dist_name_contract.py .......                            [ 83%]
+tests/test_qg_unlock_rerun.py ...................................        [ 86%]
+tests/test_release_please_credential_guard.py ........                   [ 87%]
+tests/test_repo_health_check.py .............                            [ 88%]
+tests/test_retire_shards_contract.py ................................... [ 90%]
+......................                                                   [ 92%]
+tests/test_review_failure_classification.py ..............               [ 93%]
+tests/test_review_summary_contract.py .............                      [ 94%]
+tests/test_runner_toolchain_contract.py ..................               [ 95%]
+tests/test_version_sync.py ..................                            [ 96%]
+tests/test_version_sync_lock_constants.py ......                         [ 97%]
+tests/test_watchdog_g7_probe_guard.py ...........                        [ 98%]
+tests/test_workflow_fqdn_guard.py .....................                  [ 99%]
+tests/test_zero_red_mirror_consistency.py ......                         [100%]
+
+=============================== warnings summary ===============================
+tests/test_qg_unlock_rerun.py::TestWorkflowSurface::test_triggers_untouched
+  <repo>/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========= 1371 passed, 4199 deselected, 1 warning in 145.25s (0:02:25) =========

@@ -1,0 +1,42 @@
+{
+  "module": "M-HEAL",
+  "paths": [
+    ".github/workflows/droid-review-watchdog.yml",
+    ".github/workflows/droid-review-watchdog-handlers.yml",
+    "scripts/droid_absence_sentinel.sh",
+    "docs/guides/cancel-on-pr-closed.md",
+    "docs/security/prt-surface-audit.md"
+  ],
+  "file_count": 5,
+  "files": [
+    {
+      "path": ".github/workflows/droid-review-watchdog-handlers.yml",
+      "sha256": "37d376eb10f7f724fa4bf6eeb39b188a86bef863a60f0d80d75e487b502dbbcf"
+    },
+    {
+      "path": ".github/workflows/droid-review-watchdog.yml",
+      "sha256": "7ed3bb7816873b37029ec1e1df60f5a07d08664d5a96abff27b5cfb1041c217d"
+    },
+    {
+      "path": "docs/guides/cancel-on-pr-closed.md",
+      "sha256": "d4a852facd29947ccd142efbf795aa1fff4e97edde596bf9f038492b5cd3ae9d"
+    },
+    {
+      "path": "docs/security/prt-surface-audit.md",
+      "sha256": "6bcd9338b4e4db3a333b741126eaa1d8eac9e37d59dff3a4dcc4cd6029c85525"
+    },
+    {
+      "path": "scripts/droid_absence_sentinel.sh",
+      "sha256": "eb736f99d03cebe447c507e72bae4cfadf99efe078540156afe0bdc25d89c096"
+    }
+  ],
+  "sha256_of_files_payload": "808923102002b0295d93d3cdf1592432510f0c7b25e9940d42ddd752ce8aecb2",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

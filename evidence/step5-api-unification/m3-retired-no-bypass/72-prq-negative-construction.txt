@@ -1,0 +1,49 @@
+# 72 号件——prq 旧路径构造调用探针（复活注入＝必红；直调＝必败）
+date: 2026-11-25T09:31Z
+
+== PRQ3-B: 退役脚本直接调用（本体已删，调用必失败）==
+bash: scripts/pr_queue_controller.sh: No such file or directory
+bash-exit=127 (≠0 预期)
+sh: scripts/pr_queue_controller.sh: No such file or directory
+sh-exit=127 (≠0 预期)
+
+== PRQ3-A: 复活注入负探针（stub workflow 带非注释调用行，git add 使双域可见）==
+stub 形态: schedule 腿 + 非注释 run 行 bash scripts/pr_queue_controller.sh tick（已 git add 入 index）
+== 守卫实跑（stub 在场）==
+mode=full-repo root=/private/tmp/step5-union-prb files=1127 refs_scanned=451 resolved(module=216 syszone=910 unresolved=1) violations=1
+RED unregistered-new-file: .github/workflows/pr-queue-controller.yml: file resolves to no module path or system zone
+RED
+GUARD-EXIT=1 (≠0 红预期)
+== prq 退役哨定向实跑（stub 在场）==
+E   AssertionError: workflow 树四针活引用残留（注释行属历史注记不计；非注释行命中即红）：['pr-queue-controller.yml: pr_queue_controller.sh', 'pr-queue-controller.yml: scripts/pr_queue_controller.sh tick']
+E   assert not ['pr-queue-controller.yml: pr_queue_controller.sh', 'pr-queue-controller.yml: scripts/pr_queue_controller.sh tick']
+_ TestFourNeedleZeroLiveReference.test_domain2_tracked_repo_zero_live_reference _
+tests/test_prq_retirement.py:176: in test_domain2_tracked_repo_zero_live_reference
+    assert not offenders, (
+E   AssertionError: 四针活引用残留于非排除/白名单面（命中须落登记面，或属清理面施工）：['.github/workflows/pr-queue-controller.yml: pr_queue_controller.sh', '.github/workflows/pr-queue-controller.yml: scripts/pr_queue_controller.sh tick']
+E   assert not ['.github/workflows/pr-queue-controller.yml: pr_queue_controller.sh', '.github/workflows/pr-queue-controller.yml: scripts/pr_queue_controller.sh tick']
+=========================== short test summary info ============================
+FAILED tests/test_prq_retirement.py::TestPrqControllerRetired::test_workflow_file_absent
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain1_workflow_tree_zero_live_reference
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain2_tracked_repo_zero_live_reference
+========================= 3 failed, 7 passed in 0.24s ==========================
+SENTINEL-EXIT=0 (≠0 红预期)
+
+== 还原（探针撤桩）==
+
+============================== 10 passed in 0.17s ==============================
+RESTORED-EXIT=0 (0 绿预期)
+
+== Dated correction（同日）：上段 SENTINEL-EXIT 经管道 tail 捕获失真（掩蔽为 0）——按验证卫生纪律重跑本段，退出码直取 ==
+SENTINEL-EXIT=1 (≠0 红预期)
+=========================== short test summary info ============================
+FAILED tests/test_prq_retirement.py::TestPrqControllerRetired::test_workflow_file_absent
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain1_workflow_tree_zero_live_reference
+FAILED tests/test_prq_retirement.py::TestFourNeedleZeroLiveReference::test_domain2_tracked_repo_zero_live_reference
+========================= 3 failed, 7 passed in 0.21s ==========================
+RESTORED-EXIT=0 (0 绿预期)
+
+============================== 10 passed in 0.17s ==============================
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

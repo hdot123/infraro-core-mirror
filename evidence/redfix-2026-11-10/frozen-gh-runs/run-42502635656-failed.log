@@ -1,0 +1,115 @@
+Execute droid task	UNKNOWN STEP	﻿2026-11-08T16:59:31.2162477Z Current runner version: '2.338.0'
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2174863Z Runner name: 'arc-pve-02-runner-rbmmf'
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2176268Z Runner group name: 'Default'
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2177825Z Machine name: 'arc-pve-02-runner-rbmmf'
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2184576Z ##[group]GITHUB_TOKEN Permissions
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2188035Z Contents: read
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2189149Z Issues: read
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2189946Z Metadata: read
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2191199Z ##[endgroup]
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2195380Z Secret source: Actions
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2196598Z Cache mode: write
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2197674Z Prepare workflow directory
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2879756Z Prepare all required actions
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:31.2959573Z Getting action download info
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:32.3120731Z Download action repository 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.5382251Z Complete job name: Execute droid task
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7122043Z ##[group]Run set -euo pipefail
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7124157Z [36;1mset -euo pipefail[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7125799Z [36;1m# 验证必需字段（值经 env: 传入，脚本零内联表达式）[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7127486Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7129296Z [36;1mif [[ -z "$KIND" || -z "$TASK_ID" || -z "$REPO" ]]; then[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7132306Z [36;1m  echo "::error::Missing required payload fields (kind/task_id/repo)"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7135001Z [36;1m  exit 1[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7136350Z [36;1mfi[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7137598Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7139318Z [36;1m# 刀0.6 切换点（直狠版裁定 2026-11-06）：白名单仅 github-frontdoor。[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7143306Z [36;1m# 老 kind（linear-gateway/error-gateway）在此拒收——老链断的第一道闸，[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7145997Z [36;1m# 拒绝面单一（本步 fail-closed），Gate A 的 linear-gateway 条件与 inflight[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7148438Z [36;1m# 帽闸的 linear-gateway 条件对新链天然不命中（无老 kind 单可进闸）。[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7151663Z [36;1mif [[ "$KIND" != "github-frontdoor" ]]; then[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7155744Z [36;1m  echo "::error::Invalid kind: $KIND (only github-frontdoor is accepted; linear-gateway/error-gateway retired at the knife06 cutover)"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7159941Z [36;1m  exit 1[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7161734Z [36;1mfi[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7163032Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7164716Z [36;1m# P8-M2 铸造口校验：repository_dispatch 铸造通道必须有 cast-stamp[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7167130Z [36;1m# （HMAC-SHA256，键=DISPATCH_TOKEN 值，msg=payload 规范形 JSON）。[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7169960Z [36;1m# 只有前门（droid-frontdoor Prepare 步）与空位放行（inflight_cap[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7172843Z [36;1m# dispatch_droid_task）两个持 DISPATCH_TOKEN 的合法铸单方能算出——[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7175309Z [36;1m# 任何绕过前门六道闸直接铸造 github-frontdoor 的 token（无 stamp/[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7177436Z [36;1m# 错 stamp）在此 fail-closed 拒收，身份链强度不再等于最弱的可派发[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7180021Z [36;1m# token。payload 规范形由事件文件（GITHUB_EVENT_PATH）重读，stamp[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7182544Z [36;1m# 键本身从规范形剔除后再计算（铸单侧同构）。[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7184498Z [36;1mpython3 - <<'PY'[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7186255Z [36;1mimport hashlib, hmac, json, os, sys[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7188045Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7189678Z [36;1mtry:[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7192139Z [36;1m    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7195023Z [36;1m        payload = json.load(fh).get("client_payload") or {}[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7197889Z [36;1mexcept Exception as exc:[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7202449Z [36;1m    print(f"::error::cast-stamp: unreadable event payload ({exc})")[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7207007Z [36;1m    sys.exit(1)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7210817Z [36;1mexpected = os.environ.get("P_CAST_STAMP") or ""[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7215201Z [36;1mkey = os.environ.get("P_CAST_KEY") or ""[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7219060Z [36;1mstamp_face = dict(payload)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7222737Z [36;1mstamp_face.pop("cast_stamp", None)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7228024Z [36;1mcanonical = json.dumps(stamp_face, sort_keys=True, separators=(",", ":"))[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7233899Z [36;1mcomputed = hmac.new(key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7237039Z [36;1mif not expected:[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7241125Z [36;1m    print("::error::cast-stamp: missing cast_stamp — direct casts bypassing the frontdoor gates are rejected (P8-M2)")[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7244618Z [36;1m    sys.exit(1)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7246232Z [36;1mif not key:[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7249051Z [36;1m    print("::error::cast-stamp: DISPATCH_TOKEN unavailable — cannot verify cast authorization")[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7253133Z [36;1m    sys.exit(1)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7255015Z [36;1mif not hmac.compare_digest(computed, expected):[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7258457Z [36;1m    print("::error::cast-stamp: HMAC mismatch — cast not authorized by the DISPATCH_TOKEN holder (P8-M2)")[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7262442Z [36;1m    sys.exit(1)[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7264867Z [36;1mprint("✓ cast-stamp verified (P8-M2 铸造口校验通过)")[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7266993Z [36;1mPY[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7268392Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7270123Z [36;1m# 验证 kind-specific context 字段[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7272647Z [36;1mif [[ "$KIND" == "github-frontdoor" ]]; then[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7274724Z [36;1m  # 前门单必带 role（原案 §3.3；执行器侧纵深校验，前门已先验一轮）[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7276896Z [36;1m  if [[ -z "${P_ROLE:-}" ]]; then[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7279493Z [36;1m    echo "::error::github-frontdoor requires payload.role"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7281914Z [36;1m    exit 1[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7283291Z [36;1m  fi[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7284553Z [36;1mfi[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7285784Z [36;1m[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7287917Z [36;1mecho "✓ Payload validated: kind=$KIND task_id=$TASK_ID repo=$REPO"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7324005Z shell: /usr/bin/bash -e {0}
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7326661Z env:
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7327947Z   KIND: linear-gateway
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7329872Z   TASK_ID: INFRA-1588
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7331880Z   REPO: hdot123/infraro-core
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7333684Z   P_ROLE: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7335168Z   P_ERROR_TYPE: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7336443Z   P_METHOD: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7337839Z   P_FAILED_EVENT: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7339664Z   P_IDENTIFIER: INFRA-1588
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7341453Z   P_TEAM_KEY: INFRA
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7343905Z   P_TITLE: [自愈链] board-sync 直合 403：绿 PR 久不合 ×10（#585 #584 #582 #581 #580 #579 #578 #577 #575 #574——补权规格呈大哥一键批准）
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7346510Z   P_CAST_STAMP: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7350153Z   P_CAST_KEY: ***
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7351759Z ##[endgroup]
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7665023Z ##[error]Invalid kind: linear-gateway (only github-frontdoor is accepted; linear-gateway/error-gateway retired at the knife06 cutover)
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.7713652Z ##[error]Process completed with exit code 1.
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8269020Z ##[group]Run set -euo pipefail
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8271276Z [36;1mset -euo pipefail[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8273088Z [36;1m# 显式判定契约：仅两闸的显式 skip=true 拦停（Gate A completed 短路 /[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8275332Z [36;1m# 帽闸 defer 满帽）。空串或 false = 闸未适用或闸放行——不再让下游依赖[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8277329Z [36;1m# 空串 != 'true' 的偶然真值。判定结果四态自述，缺省输出显式落 false。[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8279937Z [36;1mif [ "${LINEAR_SKIP:-}" = "true" ] || [ "${INFLIGHT_SKIP:-}" = "true" ]; then[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8282718Z [36;1m  echo "go=false" >> "$GITHUB_OUTPUT"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8286456Z [36;1m  echo "✗ Gate verdict: gate skip=true (linear=${LINEAR_SKIP:-<unset>} inflight=${INFLIGHT_SKIP:-<unset>}) — task not admitted"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8290004Z [36;1m  exit 0[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8291595Z [36;1mfi[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8292966Z [36;1mecho "go=true" >> "$GITHUB_OUTPUT"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8296431Z [36;1mecho "✓ Gate verdict: no gate skipped (linear=${LINEAR_SKIP:-<unset>} inflight=${INFLIGHT_SKIP:-<unset>}) — go"[0m
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8323948Z shell: /usr/bin/bash -e {0}
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8325835Z env:
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8327447Z   LINEAR_SKIP: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8329020Z   INFLIGHT_SKIP: 
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8331461Z ##[endgroup]
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8421281Z ✓ Gate verdict: no gate skipped (linear=<unset> inflight=<unset>) — go
+Execute droid task	UNKNOWN STEP	2026-11-08T16:59:33.8995273Z Cleaning up orphan processes

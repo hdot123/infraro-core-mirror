@@ -1,0 +1,3 @@
+exit=1
+RED unregistered-event-consumption: .github/workflows/droid-task.yml: repository_dispatch consumes event 'wall-probe-event' not registered in events_consumed.dispatch of M-CAP; register the event name on the consuming module face first
+RED

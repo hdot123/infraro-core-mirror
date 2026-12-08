@@ -1,0 +1,45 @@
+# 83 号件——governance/mpub 字节孪生＋governance 双向 dry-run（tree=e19767d 集成终态）
+date: 2026-11-26T00:20Z
+tree: e19767d（/tmp 临时 worktree 同 commit；只读探针零树变更）
+
+背景：71 号件哈希对、78 号件双向 dry-run 均属 pre-integration union 树。
+本件在集成终态 main 直跑，哈希与 union 帧逐字节同值＝孪生吸收态连续性实证。
+
+== governance 字节孪生 sha256 双侧 ==
+a993352ceed1821bab80ee3f9bb354d980f23cf640583bfcb5e24f0db997898b  actions/governance-check/governance_check.py
+a993352ceed1821bab80ee3f9bb354d980f23cf640583bfcb5e24f0db997898b  src/infra_core/governance.py
+（两行一致＝判定体字节孪生在集成终态保持；与 71 号件 union 帧同值 a993352c…）
+
+== mpub module_resolution 字节孪生 sha256 双侧 ==
+dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e  actions/droid-review-aggregate/module_resolution.py
+dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e  scripts/module_resolution.py
+（两行一致＝共享解析器分发平铺副本一致；与 71 号件 union 帧同值 dfc70165…）
+
+== governance 双向 dry-run（包面＋action 分发副本同参）==
+NEG1: 非 owner 改受保护路径（包面，预期 exit 1）
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+❌ 非 owner（some-contributor）修改受保护路径，只有 hdot123 可以修改：src/infra_core/engine/**
+NEG1-EXIT=1
+
+NEG2: 同参 action 分发副本（孪生同语义，预期 exit 1）
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+❌ 非 owner（some-contributor）修改受保护路径，只有 hdot123 可以修改：src/infra_core/engine/**
+NEG2-EXIT=1
+
+POS1: owner 登录名口径（预期 exit 0）
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+✓ owner（hdot123）修改受保护路径，放行
+POS1-EXIT=0
+
+POS2: owner 同参孪生（预期 exit 0）
+受保护路径变更：src/infra_core/engine/inflight_cap.py
+✓ owner（hdot123）修改受保护路径，放行
+POS2-EXIT=0
+
+POS3: owner 改 docs/ 非保护路径（放行普适性，预期 exit 0）
+✓ 未触碰受保护路径，放行
+POS3-EXIT=0
+
+结论：集成终态 main@e19767d 上 governance/mpub 双载体字节孪生吸收态保持
+（sha256 与 union 帧、78 号件语义帧三方同值）；双向判定行为不退化
+（非 owner 双载体同拒 exit 1×2，owner 三形态同放 exit 0×3）。

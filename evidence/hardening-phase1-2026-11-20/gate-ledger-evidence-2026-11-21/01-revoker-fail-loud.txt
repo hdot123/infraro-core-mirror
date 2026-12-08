@@ -1,0 +1,7 @@
+== 01 fail-loud: absent secret (exit 4 expected) ==
+== [secret] REVOCATION_TEST_KEY 作废开始 2026-11-21T05:51:19Z ==
+FAIL-LOUD: REVOCATION_TEST_KEY 不在 9 把在册名单中——无对象可作废（退出码 4）
+exit=4
+== guard-list refusal (exit 3 expected) ==
+REFUSED: MERGE_TOKEN 在役改能力/使用钥匙（guard list，只盘不动）——作废须大哥现批
+exit=3

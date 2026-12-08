@@ -1,0 +1,169 @@
+name: 'Droid Review Aggregate'
+description: >-
+  Aggregate droid-review lead (two-pass) findings and publish to the PR.
+  必须在 caller 仓库的本地 `droid-review` job 内运行（composite 不改 check 名），
+  这是 check 名 `droid-review` 精确契约的承载体——绝不改为 reusable workflow 调用
+  （那会产生 `droid-review / <inner>` 嵌套 check 名，杀死 check_droid_review.sh /
+  ci-ok / branch protection 的精确名匹配）。
+
+inputs:
+  github-token:
+    description: 'GitHub token for PR comments（composite 内 secrets context 不可用，由 caller 显式传入）'
+    required: true
+  pr-number:
+    description: 'PR number（来自 lead 调用 job 输出）'
+    required: true
+  head-sha:
+    description: 'PR head SHA（inline comment 的 commit_id）'
+    required: true
+  docs-only:
+    description: "'true' 当 PR 只改 *.md（跳过发布，check 仍 success）"
+    required: true
+  lead-pipeline-result:
+    description: "lead 调用 job 的 needs 结果（success/failure/...；非 success/skipped → fail-closed）"
+    required: true
+  base-sha:
+    description: 'PR base SHA（lead reusable 的 base_sha 输出；缺省回落 PR 事件 base sha）'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Check lead results
+      id: check_results
+      shell: bash
+      env:
+        DOCS_ONLY: ${{ inputs.docs-only }}
+        LEAD_RESULT: ${{ inputs.lead-pipeline-result }}
+      run: |
+        set -euo pipefail
+
+        if [ "$DOCS_ONLY" = "true" ]; then
+          echo "docs-only PR — skipping aggregation"
+          echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # Check if the lead two-pass pipeline failed（caller 传入 needs.<call-job>.result）
+        if [ "$LEAD_RESULT" != "success" ] && [ "$LEAD_RESULT" != "skipped" ]; then
+          echo "::error::lead pipeline failed ($LEAD_RESULT) — fail-closed"
+          exit 1
+        fi
+
+        echo "should_publish=true" >> "$GITHUB_OUTPUT"
+
+    - name: Clear stale findings workspace
+      # round-6 P1（与自仓聚合 job 同款，round-11 sh3 P1 同因）：共享自托管
+      # runner 的上一轮 findings-lead-*.json 残留会并入本次下载，残留的他仓
+      # PR findings 会被当成本轮产物发布并据其判门禁。
+      if: steps.check_results.outputs.should_publish == 'true'
+      shell: bash
+      run: rm -rf findings && mkdir -p findings
+
+    - name: Download findings artifacts
+      if: steps.check_results.outputs.should_publish == 'true'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        # artifact 前缀契约：droid-review-debug-（watchdog quota-sweep startswith 消费）；
+        # lead 段 = droid-review-debug-<run_id>-lead（pass-2 侧 -lead-validator 一并覆盖）。
+        # r14-final P1（翻 r9 的 attempt 锚）：partial rerun（re-run failed jobs）下
+        # 只有聚合腿以新 attempt 重跑，lead/validator 腿保留旧 attempt 上传名——
+        # attempt 锚 pattern 零命中，零工件 fail-closed 再红一次，flaky 腿标准恢复
+        # 路径永不可能转绿。attempt 无关 pattern + 上传名带 attempt 段同时满足两面；
+        # 全量 rerun 的同 head 陈旧副本由 findings 去重/轮次语义消化。
+        # r15 P1：pattern 须对称引号（round-15 P1：YAML plain scalar 里尾随的
+        # 孤立 `"` 是字面 glob 字符，恒零命中 → 消费仓聚合全红；对齐自仓
+        # droid-review.yml 两次出现的对称引号形态）。
+        pattern: "droid-review-debug-${{ github.run_id }}-lead*"
+        path: findings/
+
+    - name: Validate findings download (zero-artifact fail-closed)
+      # round-6 P1（与自仓聚合 job 同款）：pinned download-artifact pattern 零
+      # 匹配不报错——lead 成功但 findings-lead-* 零落盘（上传/留存/瞬时失败，
+      # 或 watchdog quota-sweep 清走工件）时 publish_findings「No findings to
+      # publish」exit 0 → 消费仓 check 假绿 + 既有 blocking bot 线程被误
+      # auto-resolve。零命中显式红（fail-closed 对齐自仓 droid-review.yml 的
+      # 同名守卫步）。
+      if: steps.check_results.outputs.should_publish == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        DOWNLOADED=$(find findings -type f -name 'findings-lead-*.json' 2>/dev/null | wc -l | tr -d ' ' || true)
+        DOWNLOADED=${DOWNLOADED:-0}
+        if [ "$DOWNLOADED" -eq 0 ]; then
+          echo "::error::zero findings-lead-* artifacts downloaded while lead succeeded — fail-closed (upload/retention/transient failure); refusing green-empty publish"
+          exit 1
+        fi
+        echo "findings download verified: ${DOWNLOADED} findings-lead file(s)"
+
+    - name: Resolve BASE ref (server-controlled)
+      id: resolve_base_ref
+      if: steps.check_results.outputs.should_publish == 'true'
+      shell: bash
+      env:
+        BASE_SHA_INPUT: ${{ inputs.base-sha }}
+        EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+        # 基线信任边界（round-2 P1）：基线条目只认服务端解析的 BASE sha。
+        # 解析顺序：caller 透传的 lead reusable base_sha 输出（SHA 级真源，
+        # dispatch 事件无 PR 上下文时的唯一通道）→ pull_request 事件上下文
+        # （服务端解析）；workflow_dispatch 无事件上下文 → 空。GITHUB_BASE_REF
+        # 仅作分支名兜底提示，不参与 sha 解析——PR 分支上的任何 checkout/文件
+        # 都不作为条目信任源。取不到 sha → 空 BASELINE_REF → 发布器空 ref=
+        # 不抑制（fail-closed，绝不回落工作区）。
+        # override-record R#6（round-11 final blocking）：caller 透传值不再是
+        # 无条件第一优先——先过 40-hex 格式校验，且与事件 base sha 交叉核验
+        # （两者都在但不一致 = 信任事件面、透传值弃用 + 警告）。同仓 PR 分支
+        # 可改 workflow `with:` 映射，未校验的 head SHA 之类值会把全部当前
+        # findings 标成 baseline 抑制、静默击穿审查门。
+        BASELINE_REF="${BASE_SHA_INPUT:-}"
+        if [ -n "$BASELINE_REF" ]; then
+          if ! printf '%s' "$BASELINE_REF" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::warning::caller base-sha '$BASELINE_REF' is not a 40-hex SHA — rejected, falling back to event base"
+            BASELINE_REF=""
+          elif [ -n "$EVENT_BASE_SHA" ] && [ "$BASELINE_REF" != "$EVENT_BASE_SHA" ]; then
+            echo "::warning::caller base-sha ($BASELINE_REF) != event base SHA ($EVENT_BASE_SHA) — trusting server-resolved event SHA, caller value discarded"
+            BASELINE_REF="$EVENT_BASE_SHA"
+          fi
+        fi
+        if [ -n "$BASELINE_REF" ]; then
+          echo "Baseline trust anchor: lead base_sha $BASELINE_REF"
+        elif [ -n "$EVENT_BASE_SHA" ]; then
+          BASELINE_REF="$EVENT_BASE_SHA"
+          echo "Baseline trust anchor: BASE sha $EVENT_BASE_SHA"
+        else
+          echo "No base sha (non-PR context) — baseline suppression disabled (fail-closed)"
+        fi
+        echo "BASELINE_REF=$BASELINE_REF" >> "$GITHUB_OUTPUT"
+
+    - name: Publish findings
+      if: steps.check_results.outputs.should_publish == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ inputs.pr-number }}
+        REPOSITORY: ${{ github.repository }}
+        COMMIT_ID: ${{ inputs.head-sha }}
+        BASELINE_REF: ${{ steps.resolve_base_ref.outputs.BASELINE_REF }}
+      run: |
+        set -euo pipefail
+        # 自包含发布脚本（$GITHUB_ACTION_PATH 解析，禁止相对路径越出 action 目录）；
+        # 与 src/infra_core/engine/droid_review/publish_findings.py 字节一致
+        # （tests/test_droid_review_aggregate_action.py 锁定）。
+        # 基线信任边界（round-2 P1）：--baseline-ref 恒传（服务端 BASE sha 或
+        # 空串）；条目只从该 ref 经 gh api contents 加载，绝不读 PR 可影响的
+        # 工作区 checkout（PR 树自带伪造基线文件不得自灭 findings）；空 ref=
+        # 不抑制（fail-closed，绝不回落工作区路径）。--baseline 保留为本地/
+        # 测试语义的路径缺省载体。
+        # 递归 glob（PR #159 根因移植）：download-artifact 单 artifact 落扁平
+        # 布局 findings/findings-lead-0.json、多 artifact（lead + lead-validator）
+        # 才嵌套 findings/<artifact-name>/……`**` 两种布局同吃，`/*` 只匹配
+        # 后者（单工件 PR 发布静默为空，实证 #158 run 36284997045）。
+        python3 "$GITHUB_ACTION_PATH/publish_findings.py" \
+          --pattern "findings/**/findings-lead-*.json" \
+          --pr-number "$PR_NUMBER" \
+          --repository "$REPOSITORY" \
+          --commit-id "$COMMIT_ID" \
+          --baseline-ref "$BASELINE_REF"

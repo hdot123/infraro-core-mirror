@@ -1,0 +1,6 @@
+# wall-registry-change: true
+M\tdocs/specs/module-capabilities.toml
+M\t.evolution/mirrors.toml
+M\ttests/test_module_capabilities_contract.py
+M\tscripts/check_module_wall.py
+M\t.github/workflows/droid-review.yml

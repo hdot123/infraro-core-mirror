@@ -1,0 +1,52 @@
+# verification 键篡改负向探针×3（B2 真源化后，2026-11-24）
+# 口径：VAL-M1-003 负向——验证列已从 verification 键投影（47 号件前置 diff），
+# 键任一要素被人工改（改 contract_tests 指向不存在文件/probes 改/probe_notes 改）
+# 后 verify 必须 exit 1；恢复后 verify 必须 exit 0（真源零残留）。单键单处编辑，
+# 编辑后 TOML 保持可解析（tomllib 实测）。
+
+tampered M-SPEC verification.contract_tests (tomllib parses OK)
+## tamper: verification.contract_tests
+$ gen-crosswalk-table.py verify
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 5:
+    row cell count: table=7 render=7
+    first differing cell @ column 7:
+      table:  契约：tests/test_module_capabilities_contract.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：
+      render: 契约：tests/does_not_exist_scrutiny.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：consumers=
+verify-exit=1
+
+tampered M-SPEC verification.probes (tomllib parses OK)
+## tamper: verification.probes
+$ gen-crosswalk-table.py verify
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 5:
+    row cell count: table=7 render=7
+    first differing cell @ column 7:
+      table:  契约：tests/test_module_capabilities_contract.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：
+      render: 契约：tests/test_module_capabilities_contract.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫X--full-repo/--impact 全量面（--impact M-SPEC 实跑：
+verify-exit=1
+
+tampered M-SPEC verification.probe_notes (tomllib parses OK)
+## tamper: verification.probe_notes
+$ gen-crosswalk-table.py verify
+verify: MISMATCH — 11 号件生成段与渲染输出存在 diff（任一格篡改/真源漂移未重渲染）
+  first diff @ generated-block line 5:
+    row cell count: table=7 render=7
+    first differing cell @ column 7:
+      table:  契约：tests/test_module_capabilities_contract.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：
+      render: 契约：tests/test_module_capabilities_contract.py、tests/test_modules_toml_contract.py、tests/test_api_symbol_contract.py、tests/test_api_collab_contract.py；探针：守卫 --full-repo/--impact 全量面（--impact M-SPEC 实跑：
+verify-exit=1
+
+## restore
+$ verify (restored)
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+verify-exit=0
+
+## 附：内容对平复核实测命令形状（13 号件 N6 修正的数据来源，只读）
+# git fetch --no-tags https://github.com/hdot123/infraro-core-mirror.git refs/tags/<tag>
+# git rev-parse FETCH_HEAD；git rev-parse <tag>^{commit}（引擎本地）
+# git ls-tree -r <两侧 commit> 逐 path→blob 对比：
+#   actions/**：4 tag 全 9/9 blob_equal（mirror_only=0 engine_only=0 differ=0）
+#   .github/workflows/*.yml：mirror＝引擎内容＋仓名替换＋uses pin→tag 机械改写
+#   （v0.31.0/v0.34.0 逐件分类实测；v0.28.0/v0.30.0 旧快照差异未逐字重构，
+#    差异仍集中于仓名/pin 改写面）

@@ -1,0 +1,82 @@
+# TOML diff 只增行核验（m1-consumer-repo-sampling 批，2026-11-24）
+# 命令：git diff -- docs/specs/module-capabilities.toml
+# 口径：callers.external 清单追加（+22 行）；-3 行全部为被追加清单的原行重排（external 列表展开）——零既有键条目语义删改，逐行见下
+
+diff --git a/docs/specs/module-capabilities.toml b/docs/specs/module-capabilities.toml
+index 83996b9..d623ef3 100644
+--- a/docs/specs/module-capabilities.toml
++++ b/docs/specs/module-capabilities.toml
+@@ -178,7 +178,9 @@ internal = [
+     "scripts/droid_review/adapt_validated.py:14",
+ ]
+ external = [
+-    "无（lead 引擎面零仓外直连消费；对外轨道=镜像仓 thin-caller 模板 droid-review-lead.yml pin，docs/onboarding/consumer-onboarding.md:157）",
++    "无直连 lead 引擎面（消费仓 reusable 入口=M-PUB 聚合链；镜像仓 thin-caller 模板 droid-review-lead.yml pin，docs/onboarding/consumer-onboarding.md:157）",
++    "hdot123/memory@droid-review.yml:57（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/droid-review-shards.yml@v0.28.0，采样 2026-11-24；shards 已退役=旧用法台账项 L-DAR-1）",
++    "hdot123/infraro@droid-review.yml:68（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/droid-review-shards.yml@v0.31.0，采样 2026-11-24；shards 已退役=旧用法台账项 L-DAR-1）",
+ ]
+ workflow = [
+     ".github/workflows/droid-review-lead.yml:437",
+@@ -233,6 +235,8 @@ internal = [
+ ]
+ external = [
+     "无直连（聚合 action 自包含分发副本经镜像仓轨道，actions/droid-review-aggregate/action.yml:164）",
++    "hdot123/memory@droid-review.yml:108（消费仓 composite action uses 引用 hdot123/infraro-core-mirror/actions/droid-review-aggregate@v0.28.0，采样 2026-11-24）",
++    "hdot123/infraro@droid-review.yml:104（消费仓 composite action uses 引用 hdot123/infraro-core-mirror/actions/droid-review-aggregate@v0.30.0，采样 2026-11-24）",
+ ]
+ workflow = [
+     ".github/workflows/droid-review.yml:561",
+@@ -318,6 +322,8 @@ internal = [
+ ]
+ external = [
+     "docs/onboarding/templates/evolution-governance.thin-caller.yml:25（消费仓 composite action pin 87ab0ae）",
++    "hdot123/memory@evolution-governance.yml:25（消费仓 composite action uses 引用 hdot123/infraro-core-mirror/actions/governance-check@v0.28.0，采样 2026-11-24）",
++    "hdot123/memory@setup-labels.yml:16（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/setup-labels.yml@v0.28.0，采样 2026-11-24）",
+ ]
+ workflow = [
+     ".github/workflows/evolution-governance.yml:48",
+@@ -372,7 +378,11 @@ internal = [
+     ".github/workflows/publish-pypi.yml:77",
+     ".github/workflows/ci.yml:543",
+ ]
+-external = ["无（tier 面零仓外消费；对外轨道=消费仓 reusable workflow 另行登记）"]
++external = [
++    "无直接命名消费（tier 面载体=CI/QA reusable 分层面；对外轨道=消费仓 reusable workflow 另行登记）",
++    "hdot123/memory@ci.yml:192,qa.yml:37-151（消费仓 CI/QA 自建 workflow 面经 setup-venv 等价管道自管——未引用引擎 reusable，tier 登记面零 uses 命中，采样 2026-11-24 显式无引用答案）",
++    "hdot123/infraro@ci.yml:17,24（消费仓 CI 自建 workflow 面 reviewdog/markdownlint 第三方 action——未引用引擎 reusable，tier 登记面零 uses 命中，采样 2026-11-24 显式无引用答案）",
++]
+ workflow = [
+     ".github/workflows/ci.yml:139",
+     ".github/workflows/ci.yml:365",
+@@ -487,6 +497,10 @@ internal = [
+ ]
+ external = [
+     "docs/onboarding/templates/branch-cleanup.thin-caller.yml:134（消费仓 branch-cleanup action pin c1839f2）",
++    "hdot123/memory@auto-merge.yml:70（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/auto-merge-pipeline.yml@v0.28.0，采样 2026-11-24）",
++    "hdot123/memory@branch-cleanup.yml:42（消费仓 composite action uses 引用 hdot123/infraro-core-mirror/actions/branch-cleanup@v0.28.0，采样 2026-11-24）",
++    "hdot123/infraro@auto-merge.yml:87（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/auto-merge-pipeline.yml@v0.30.0，采样 2026-11-24）",
++    "hdot123/infraro@branch-cleanup.yml:42（消费仓 composite action uses 引用 hdot123/infraro-core-mirror/actions/branch-cleanup@v0.30.0，采样 2026-11-24）",
+ ]
+ workflow = [
+     ".github/workflows/auto-merge.yml:75",
+@@ -587,7 +601,9 @@ events_consumed = { producers = ["CI", "Droid Auto Review"] }
+ # schema v5 三键（M1）：看护自愈面（watchdog＋absence sentinel）。
+ [module.M-HEAL.callers]
+ internal = [".github/workflows/droid-review-watchdog.yml:950"]
+-external = ["无（看护面零仓外消费）"]
++external = [
++    "hdot123/memory@droid-review-watchdog.yml:74,107（消费仓 watchdog uses 引用 hdot123/infraro-core-mirror/.github/workflows/droid-review-watchdog-handlers.yml@v0.28.0，采样 2026-11-24；双调用点同文件两 uses 行）",
++]
+ workflow = [".github/workflows/droid-review-watchdog.yml:117"]
+ 
+ [module.M-HEAL.authorization]
+@@ -667,6 +683,9 @@ external = [
+     "docs/onboarding/templates/evolution-scan.thin-caller.yml:25（pin 7fe49b0）",
+     "docs/onboarding/templates/evolution-heartbeat.thin-caller.yml:23（pin 7fe49b0）",
+     "docs/onboarding/consumer-onboarding.md:138（git+ v0.18.4 示例——旧 pin 台账，M3 修正）",
++    "hdot123/memory@evolution-scan.yml:40（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/evolution-scan.yml@v0.28.0，采样 2026-11-24；仓内 disabled_manually 待用形态）",
++    "hdot123/memory@evolution-heartbeat.yml:32（消费仓 reusable workflow uses 引用 hdot123/infraro-core-mirror/.github/workflows/evolution-heartbeat.yml@v0.28.0，采样 2026-11-24；仓内 disabled_manually 待用形态）",
++    "hdot123/memory@pyproject.toml（消费仓引擎包消费面 git+ pin=v0.28.0 口径——pyproject 载荷被本地策略拦未直读，pin 口径据 workflow 头注「pyproject 引擎 pin 同版本双写」契约与 uses v0.28.0 同步推断，采样 2026-11-24；台账项 L-EVO-2 待直读复核）",
+ ]
+ workflow = [
+     ".github/workflows/evolution-scan.yml:228",

@@ -1,0 +1,219 @@
+{
+  "servers": {
+    "srv-a": {
+      "host": "[REDACTED-IP]",
+      "ssh_ok": true,
+      "containers": {
+        "nginx": "Up 2 days",
+        "redis": "Restarting (1) 40s ago",
+        "postgres": "DOWN"
+      },
+      "ports": {
+        "22": true,
+        "80": true,
+        "443": false,
+        "9100": true
+      },
+      "http_endpoints": {
+        "web": {
+          "status": 200,
+          "expected": 200,
+          "ok": true
+        },
+        "es": {
+          "status": 500,
+          "expected": 200,
+          "ok": false
+        },
+        "kibana": {
+          "status": 302,
+          "expected": 302,
+          "ok": true
+        }
+      },
+      "disk_space": {
+        "/": {
+          "size": "50G",
+          "used": "47G",
+          "avail": "3G",
+          "use_pct": 95,
+          "status": "critical"
+        }
+      },
+      "violations": [
+        {
+          "type": "container_down",
+          "severity": "warning",
+          "file": "srv-a/redis",
+          "detail": "容器状态异常：redis -> Restarting (1) 40s ago"
+        },
+        {
+          "type": "container_down",
+          "severity": "critical",
+          "file": "srv-a/postgres",
+          "detail": "期望容器未运行：postgres"
+        },
+        {
+          "type": "service_down",
+          "severity": "warning",
+          "file": "srv-a/mysql",
+          "detail": "systemd 服务 mysql 未安装（LoadState=not-found）"
+        },
+        {
+          "type": "disk_full",
+          "severity": "critical",
+          "file": "srv-a:/",
+          "detail": "磁盘空间严重不足：/ 使用 95% (>=90%)，剩余 3G，总量 50G（MySQL/Docker 有写入失败风险）"
+        },
+        {
+          "type": "port_closed",
+          "severity": "critical",
+          "file": "[REDACTED-IP]:443",
+          "detail": "端口 443 不可达（TCP connect 失败）"
+        },
+        {
+          "type": "http_error",
+          "severity": "warning",
+          "file": "http://[REDACTED-IP]:9200",
+          "detail": "HTTP 状态码 500 != 期望 200：es"
+        }
+      ],
+      "systemd_services": {
+        "nginx": "running",
+        "mysql": "not-found"
+      }
+    },
+    "srv-b": {
+      "host": "[REDACTED-IP]",
+      "ssh_ok": true,
+      "containers": {},
+      "ports": {
+        "22": true,
+        "6379": true
+      },
+      "http_endpoints": {
+        "redis": {
+          "status": 0,
+          "expected": 200,
+          "ok": false
+        }
+      },
+      "disk_space": {},
+      "violations": [
+        {
+          "type": "http_error",
+          "severity": "critical",
+          "file": "http://[REDACTED-IP]:6379",
+          "detail": "HTTP 端点连接失败：redis"
+        }
+      ]
+    },
+    "srv-c": {
+      "host": "[REDACTED-IP]",
+      "ssh_ok": null,
+      "containers": {},
+      "ports": {
+        "8080": false
+      },
+      "http_endpoints": {},
+      "disk_space": {},
+      "violations": [
+        {
+          "type": "server_unreachable",
+          "severity": "critical",
+          "file": "srv-c",
+          "detail": "checks.ssh=true 但缺少 ssh_alias 字段"
+        },
+        {
+          "type": "port_closed",
+          "severity": "critical",
+          "file": "[REDACTED-IP]:8080",
+          "detail": "端口 8080 不可达（TCP connect 失败）"
+        }
+      ]
+    }
+  },
+  "databases": {
+    "db-main": {
+      "host": "[REDACTED-IP]",
+      "port": 3306,
+      "connect_ok": true,
+      "violations": []
+    },
+    "db-replica": {
+      "host": "[REDACTED-IP]",
+      "port": 5432,
+      "connect_ok": false,
+      "violations": [
+        {
+          "type": "db_unreachable",
+          "severity": "critical",
+          "file": "[REDACTED-IP]:5432",
+          "detail": "数据库不可达：db-replica ([REDACTED-IP]:5432) TCP connect 失败"
+        }
+      ]
+    }
+  },
+  "violations": [
+    {
+      "type": "container_down",
+      "severity": "warning",
+      "file": "srv-a/redis",
+      "detail": "容器状态异常：redis -> Restarting (1) 40s ago"
+    },
+    {
+      "type": "container_down",
+      "severity": "critical",
+      "file": "srv-a/postgres",
+      "detail": "期望容器未运行：postgres"
+    },
+    {
+      "type": "service_down",
+      "severity": "warning",
+      "file": "srv-a/mysql",
+      "detail": "systemd 服务 mysql 未安装（LoadState=not-found）"
+    },
+    {
+      "type": "disk_full",
+      "severity": "critical",
+      "file": "srv-a:/",
+      "detail": "磁盘空间严重不足：/ 使用 95% (>=90%)，剩余 3G，总量 50G（MySQL/Docker 有写入失败风险）"
+    },
+    {
+      "type": "port_closed",
+      "severity": "critical",
+      "file": "[REDACTED-IP]:443",
+      "detail": "端口 443 不可达（TCP connect 失败）"
+    },
+    {
+      "type": "http_error",
+      "severity": "warning",
+      "file": "http://[REDACTED-IP]:9200",
+      "detail": "HTTP 状态码 500 != 期望 200：es"
+    },
+    {
+      "type": "http_error",
+      "severity": "critical",
+      "file": "http://[REDACTED-IP]:6379",
+      "detail": "HTTP 端点连接失败：redis"
+    },
+    {
+      "type": "server_unreachable",
+      "severity": "critical",
+      "file": "srv-c",
+      "detail": "checks.ssh=true 但缺少 ssh_alias 字段"
+    },
+    {
+      "type": "port_closed",
+      "severity": "critical",
+      "file": "[REDACTED-IP]:8080",
+      "detail": "端口 8080 不可达（TCP connect 失败）"
+    },
+    {
+      "type": "db_unreachable",
+      "severity": "critical",
+      "file": "[REDACTED-IP]:5432",
+      "detail": "数据库不可达：db-replica ([REDACTED-IP]:5432) TCP connect 失败"
+    }
+  ]
+}

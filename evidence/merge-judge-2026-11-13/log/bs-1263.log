@@ -1,0 +1,420 @@
+Board sync & PR pipeline	UNKNOWN STEP	﻿2026-11-13T08:59:25.8929205Z Current runner version: '2.338.0'
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8943222Z Runner name: 'arc-pve-02-runner-pjcdd'
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8944557Z Runner group name: 'Default'
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8946019Z Machine name: 'arc-pve-02-runner-pjcdd'
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8952544Z ##[group]GITHUB_TOKEN Permissions
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8956177Z Actions: read
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8957026Z Checks: read
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8957965Z Contents: read
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8958798Z Issues: read
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8959610Z Metadata: read
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8961399Z PullRequests: write
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8962997Z ##[endgroup]
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8967567Z Secret source: Actions
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8969070Z Cache mode: write
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.8970471Z Prepare workflow directory
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.9786417Z Prepare all required actions
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:25.9920042Z Complete job name: Board sync & PR pipeline
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2352426Z ##[group]Run set -euo pipefail
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2353814Z ^[[36;1mset -euo pipefail^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2354839Z ^[[36;1mmkdir -p /tmp/board-sync^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2355823Z ^[[36;1m# BS403 m2 ④立卡腿程序（事件腿失败路径同签名自动立/更新卡——复用^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2356935Z ^[[36;1m# P9 哨兵幂等模式：标签 self-heal＋body 台账标记；台账=逐帧 JSON^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2358318Z ^[[36;1m# ＋计数帧 occurrences＋7 天 ≥3 次升级 rootfix-required。消费面^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2359661Z ^[[36;1m# 纯函数单源=parse：build_autocard_issue_title/body、^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2361445Z ^[[36;1m# parse_autocard_frames、autocard_occurrences_now）。^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2363221Z ^[[36;1mcat > /tmp/board-sync/autocard_leg.sh <<'AUTOCARD_EOF'^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2365094Z ^[[36;1mset -euo pipefail^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2366581Z ^[[36;1mAC_NUM=${AUTOCARD_PR_NUMBER:-unknown}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2368278Z ^[[36;1mAC_RUN=${AUTOCARD_RUN_ID:-unknown}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2369629Z ^[[36;1mAC_MARK="<!-- merge-autocard:${AC_NUM} -->"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2371118Z ^[[36;1m# 既有同签名卡幂等探测（标签面+标记面双锚）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2372311Z ^[[36;1mAC_EXISTING=$(gh api --method GET \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2374052Z ^[[36;1m  "search/issues?q=repo%3A${REPO_FULL}+is%3Aissue+is%3Aopen+label%3Aself-heal+%22${AC_MARK}%22" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2375726Z ^[[36;1m  --jq '.items[0].number // ""' 2>/dev/null || true)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2378133Z ^[[36;1mAC_TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2379446Z ^[[36;1mAC_BODY=$(AC_NUM="$AC_NUM" AC_TS="$AC_TS" AC_RUN="$AC_RUN" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2382600Z ^[[36;1m  AC_EXISTING="$AC_EXISTING" REPO_FULL="$REPO_FULL" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2383785Z ^[[36;1m  python3 <<'ACPY'^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2385053Z ^[[36;1mimport json, os, subprocess, sys^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2386262Z ^[[36;1msys.path.insert(0, "/tmp/board-sync")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2387416Z ^[[36;1mfrom board_sync_parse import (^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2388675Z ^[[36;1m    autocard_occurrences_now,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2389763Z ^[[36;1m    build_autocard_issue_body,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2391040Z ^[[36;1m    build_autocard_issue_title,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2392086Z ^[[36;1m    parse_autocard_frames,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2393028Z ^[[36;1m)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2393767Z ^[[36;1mframes = []^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2394619Z ^[[36;1mif os.environ.get("AC_EXISTING"):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2395576Z ^[[36;1m    try:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2396372Z ^[[36;1m        raw = subprocess.run(^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2399436Z ^[[36;1m            ["gh", "api", f"repos/{os.environ['REPO_FULL']}/issues/{os.environ['AC_EXISTING']}"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2401614Z ^[[36;1m            capture_output=True, text=True,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2402658Z ^[[36;1m        )^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2403830Z ^[[36;1m        frames = parse_autocard_frames(json.loads(raw.stdout).get("body") or "")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2405216Z ^[[36;1m    except Exception:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2406093Z ^[[36;1m        frames = []^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2407308Z ^[[36;1mframes.append({"ts": os.environ["AC_TS"], "run_id": os.environ["AC_RUN"]})^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2409124Z ^[[36;1mcounts = autocard_occurrences_now(frames, os.environ["AC_TS"])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2412107Z ^[[36;1mbody = build_autocard_issue_body(^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2413930Z ^[[36;1m    os.environ.get("AC_NUM"), frames, counts, counts["escalated"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2415548Z ^[[36;1m)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2416321Z ^[[36;1mprint(json.dumps({^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2417584Z ^[[36;1m    "title": build_autocard_issue_title(os.environ.get("AC_NUM")),^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2419042Z ^[[36;1m    "body": body,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2420097Z ^[[36;1m    "escalated": counts["escalated"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2422300Z ^[[36;1m    "occurrences": counts["occurrences"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2423848Z ^[[36;1m}, ensure_ascii=False))^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2424762Z ^[[36;1mACPY^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2425721Z ^[[36;1m)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2426912Z ^[[36;1mAC_TITLE=$(jq -r '.title' <<<"$AC_BODY")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2429412Z ^[[36;1mAC_ESCALATED=$(jq -r '.escalated' <<<"$AC_BODY")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2431463Z ^[[36;1mif [ -n "${AC_EXISTING:-}" ]; then^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2432658Z ^[[36;1m  gh api --method PATCH \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2433908Z ^[[36;1m    "repos/${REPO_FULL}/issues/${AC_EXISTING}" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2435546Z ^[[36;1m    -F title="$AC_TITLE" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2436654Z ^[[36;1m    -f body="$(jq -r '.body' <<<"$AC_BODY")" >/dev/null^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2438507Z ^[[36;1m  echo "✓ 自动卡已更新：#${AC_EXISTING}（occurrences=$(jq -r '.occurrences' <<<"$AC_BODY")，同签名单张在飞幂等）"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2440056Z ^[[36;1melse^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2441578Z ^[[36;1m  gh label create self-heal \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2442599Z ^[[36;1m    --repo "$REPO_FULL" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2443709Z ^[[36;1m    --description "自愈链：board-sync 直合 403 卡点单（自动立/自动销账）" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2445260Z ^[[36;1m    --color "D93F0B" 2>/dev/null || true^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2446524Z ^[[36;1m  gh api --method POST \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2447870Z ^[[36;1m    "repos/${REPO_FULL}/issues" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2449066Z ^[[36;1m    -F title="$AC_TITLE" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2450214Z ^[[36;1m    -f body="$(jq -r '.body' <<<"$AC_BODY")" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2451721Z ^[[36;1m    -F 'labels[]=self-heal' -F 'labels[]=needs-human' >/dev/null^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2453185Z ^[[36;1m  echo "✓ 自动卡已立起（PR #${AC_NUM} 事件腿失败帧；self-heal 哨兵标签）"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2454470Z ^[[36;1mfi^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2455277Z ^[[36;1mif [ "$AC_ESCALATED" = "true" ]; then^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2456358Z ^[[36;1m  gh label create "rootfix-required" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2457405Z ^[[36;1m    --repo "$REPO_FULL" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2458623Z ^[[36;1m    --description "BS403：7 天同签名 ≥3 次——强制升级根治工单" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2459772Z ^[[36;1m    --color "B60205" 2>/dev/null || true^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2461618Z ^[[36;1m  gh api --method POST \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2462938Z ^[[36;1m    "repos/${REPO_FULL}/issues/${AC_EXISTING}" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2464290Z ^[[36;1m    -F 'labels[]=rootfix-required' >/dev/null 2>&1 || true^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2465602Z ^[[36;1m  echo "✓ 升级标记已追加（rootfix-required：7 天滑窗同签名 ≥3 次）"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2466744Z ^[[36;1mfi^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2467469Z ^[[36;1mAUTOCARD_EOF^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2468736Z ^[[36;1mgh api -H "Accept: application/vnd.github.raw" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2470854Z ^[[36;1m  "repos/${REPO_FULL}/contents/scripts/board_sync_parse.py?ref=${DEFAULT_REF}" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2472590Z ^[[36;1m  > /tmp/board-sync/board_sync_parse.py^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2474013Z ^[[36;1m# 供给完整性：决策脚本不可加载=链路损坏，红灯（不静默放行）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2475644Z ^[[36;1mpython3 -c "import ast; ast.parse(open('/tmp/board-sync/board_sync_parse.py', encoding='utf-8').read())" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2478430Z ^[[36;1m  || { echo "::error::board_sync_parse.py 拉取损坏，fail-closed"; exit 1; }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2479882Z ^[[36;1mexport BOARD_SYNC_IMPORT_DIR=/tmp/board-sync^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2481575Z ^[[36;1m# P7-L6 护栏：钉死 ID live 对照——env 选项 ID 逐一对照 live 板字段^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2483782Z ^[[36;1m# 枚举，任一失效 → 红腿（防静默错写；板重建/字段重建即暴露）。^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2487407Z ^[[36;1mexport BOARD_PROJECT_ID STATUS_FIELD_ID FD_FIELD_ID \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2490566Z ^[[36;1m  STATUS_UNASSIGNED STATUS_DISPATCHED STATUS_IN_PROGRESS \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2493462Z ^[[36;1m  STATUS_ACCEPTANCE STATUS_BLOCKED FD_DISPATCHED FD_CLOSED^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2496429Z ^[[36;1mpython3 <<'PYEOF' || { echo "::error::钉死 ID live 对照失配，fail-closed 红腿"; exit 1; }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2499244Z ^[[36;1mimport json, os, subprocess, sys^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2502059Z ^[[36;1msys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2504526Z ^[[36;1mimport board_sync_parse as p^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2506411Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2514224Z ^[[36;1mcmd = ["gh", "api", "graphql", "-f", "query=query($id:ID!){node(id:$id){... on ProjectV2 {fields(first:50){nodes{... on ProjectV2SingleSelectField {name options{name id}}}}}}}", "-F", "id=" + os.environ["BOARD_PROJECT_ID"]]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2519679Z ^[[36;1m# 板 GraphQL 读面=BOARD_TOKEN（GITHUB_TOKEN 无 project scope）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2523095Z ^[[36;1menv_gh = {**os.environ, "GH_TOKEN": os.environ["BOARD_TOKEN"]}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2526164Z ^[[36;1mproc = subprocess.run(cmd, capture_output=True, text=True, env=env_gh)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2529764Z ^[[36;1mif proc.returncode != 0:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2532902Z ^[[36;1m    print(f"::error::live 板枚举失败：{proc.stderr[:300]}"); sys.exit(1)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2535560Z ^[[36;1mdata = json.loads(proc.stdout)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2537840Z ^[[36;1mlive = {}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2539728Z ^[[36;1mfor f in data["data"]["node"]["fields"]["nodes"]:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2542233Z ^[[36;1m    opts = f.get("options")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2544125Z ^[[36;1m    if opts is not None:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2546248Z ^[[36;1m        live[f["name"]] = {o["name"]: [o["id"]] for o in opts}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2549918Z ^[[36;1menv = os.environ^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2552026Z ^[[36;1mpinned = {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2553899Z ^[[36;1m    "Status|未派单": env["STATUS_UNASSIGNED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2556280Z ^[[36;1m    "Status|已派单": env["STATUS_DISPATCHED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2558682Z ^[[36;1m    "Status|施工中": env["STATUS_IN_PROGRESS"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2561238Z ^[[36;1m    "Status|待验收": env["STATUS_ACCEPTANCE"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2563424Z ^[[36;1m    "Status|阻塞": env["STATUS_BLOCKED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2565685Z ^[[36;1m    "Formal Dispatch|已派": env["FD_DISPATCHED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2568128Z ^[[36;1m    "Formal Dispatch|已收口": env["FD_CLOSED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2570147Z ^[[36;1m}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2571982Z ^[[36;1m# 字段 ID 面单独核（选项枚举不含字段自身 id）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2574538Z ^[[36;1mfield_ids = {name: ids[0] for name, opts in live.items() for ids in opts.values()}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2577600Z ^[[36;1mmismatches = p.verify_board_constants(live, pinned)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2580221Z ^[[36;1m# 重构板身份核：目标板必须存在且非母版（母版禁触护栏——P7-L6）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2582784Z ^[[36;1mif env["BOARD_PROJECT_ID"] == p.MASTER_PROJECT_ID:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2585394Z ^[[36;1m    mismatches.append("BOARD_PROJECT_ID 指向母版（禁触）")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2587087Z ^[[36;1mif mismatches:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2588197Z ^[[36;1m    for m in mismatches:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2589177Z ^[[36;1m        print(f"::error::{m}")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2590114Z ^[[36;1m    sys.exit(1)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2591254Z ^[[36;1mprint("✓ 钉死 ID live 对照全对齐（P7-L6 护栏通过）")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2592280Z ^[[36;1mPYEOF^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2593138Z ^[[36;1m# workflow_run 事件上下文只有上游 run 头；R2 腿 PR 号取^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2594453Z ^[[36;1m# workflow_run.pull_requests[0]（门跑在 PR head 上时的回链）。^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2596041Z ^[[36;1m# live 实证（run 42331016826）：wr-QG 的门跑挂 default-branch tip，^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2597376Z ^[[36;1m# pull_requests[] 恒空 → pr_number 空 → R2②③ 步 if 恒假静默零动作^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2598925Z ^[[36;1m# （#557/#559 merge 后未入队的同根因）。兜底=按上游 head SHA 经^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2600179Z ^[[36;1m# GraphQL 反查开放 PR（Commit.associatedPullRequests）。^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2601513Z ^[[36;1mSHA_PR_NUM=""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2614158Z ^[[36;1mif [ -z "${PR_NUMBER:-}${WR_PR_NUMBER:-}" ] && [ -n "${WR_HEAD_SHA:-}" ]; then^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2615806Z ^[[36;1m  # shellcheck disable=SC2016  # GraphQL 变量 $owner/$name/$sha 非.shell 展开^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2618944Z ^[[36;1m  SHA_PR_NUM=$(gh api graphql -f query='query($owner:String!,$name:String!,$sha:GitObjectID!){repository(owner:$owner,name:$name){object(oid:$sha){... on Commit {associatedPullRequests(first:10){nodes{number state}}}}}}' \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2622194Z ^[[36;1m    -F owner="${REPO_FULL%%/*}" -F name="${REPO_FULL##*/}" -F sha="$WR_HEAD_SHA" \^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2625147Z ^[[36;1m    --jq '[.data.repository.object.associatedPullRequests.nodes[] | select(.state == "OPEN")] | first | .number // ""') || true^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2627011Z ^[[36;1mfi^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2628842Z ^[[36;1m{^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2629947Z ^[[36;1m  echo "event_name=${EVENT_NAME}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2631439Z ^[[36;1m  echo "pr_number=${PR_NUMBER:-${WR_PR_NUMBER:-${SHA_PR_NUM:-}}}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2632840Z ^[[36;1m  echo "issue_number=${ISSUE_NUMBER}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2633884Z ^[[36;1m  echo "wr_run_id=${WR_EVENT_ID}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2635204Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2707479Z shell: /usr/bin/bash -e {0}
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2711102Z env:
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2712781Z   BOARD_PROJECT_ID: PVT_kwHODy384c4BqfEz
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2715238Z   STATUS_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2ATQ
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2717415Z   FD_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2AVg
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2719760Z   STATUS_UNASSIGNED: 142dddcd
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2721824Z   STATUS_DISPATCHED: 51d9de34
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2723767Z   STATUS_IN_PROGRESS: 1bd241a0
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2725579Z   STATUS_ACCEPTANCE: 93ab7513
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2727335Z   STATUS_BLOCKED: a1992f80
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2729444Z   FD_DISPATCHED: 65230d9e
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2731440Z   FD_CLOSED: 0d620e37
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2733123Z   REVIEWER_FALLBACK: hdot123
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2735373Z   RULESET_ID: 23079535
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2747433Z   GH_TOKEN: ***
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2749745Z   BOARD_TOKEN: ***
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2751717Z   REPO_FULL: hdot123/infraro-core
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2756457Z   DEFAULT_REF: main
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2758524Z   EVENT_NAME: pull_request
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2759891Z   PR_NUMBER: 671
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2760873Z   ISSUE_NUMBER: 
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2761630Z   WR_EVENT_ID: 
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2762375Z   WR_PR_NUMBER: 
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2763112Z   WR_HEAD_SHA: 
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:26.2763835Z ##[endgroup]
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.2640712Z ✓ 钉死 ID live 对照全对齐（P7-L6 护栏通过）
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3160201Z ##[group]Run set -euo pipefail
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3164670Z ^[[36;1mset -euo pipefail^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3168769Z ^[[36;1mpython3 <<'PYEOF'^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3173157Z ^[[36;1mimport json, os, subprocess, sys^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3179097Z ^[[36;1msys.path.insert(0, os.environ["BOARD_SYNC_IMPORT_DIR"])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3184908Z ^[[36;1mfrom board_sync_parse import (^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3189101Z ^[[36;1m    guard_master_project,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3193068Z ^[[36;1m    plan_transition,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3196310Z ^[[36;1m    propose_rewrite,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3198859Z ^[[36;1m    ticket_transition,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3201328Z ^[[36;1m)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3203040Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3205696Z ^[[36;1mGH_BIN = os.environ.get("GH_BIN", "gh")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3208785Z ^[[36;1mBOARD = os.environ["BOARD_PROJECT_ID"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3211623Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3213702Z ^[[36;1mdef gh_gql(query, **variables):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3217196Z ^[[36;1m    cmd = [GH_BIN, "api", "graphql", "-f", f"query={query}"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3220794Z ^[[36;1m    for key, value in variables.items():^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3223340Z ^[[36;1m        cmd += ["-F", f"{key}={value}"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3227124Z ^[[36;1m    proc = subprocess.run(cmd, capture_output=True, text=True)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3231335Z ^[[36;1m    if proc.returncode != 0:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3234446Z ^[[36;1m        raise RuntimeError(f"gh api graphql failed: {proc.stderr[:400]}")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3238700Z ^[[36;1m    data = json.loads(proc.stdout)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3241529Z ^[[36;1m    if data.get("errors"):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3244417Z ^[[36;1m        raise RuntimeError(f"graphql errors: {data['errors'][:2]}")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3247854Z ^[[36;1m    return data["data"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3249809Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3251905Z ^[[36;1mOWNER, NAME = os.environ["REPO_FULL"].split("/", 1)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3254550Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3256207Z ^[[36;1mISSUE_SHELL_QUERY = """^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3258862Z ^[[36;1mquery($owner: String!, $name: String!, $number: Int!) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3262475Z ^[[36;1m  repository(owner: $owner, name: $name) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3265089Z ^[[36;1m    issue(number: $number) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3267329Z ^[[36;1m      number closed^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3269339Z ^[[36;1m      parent { number }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3272112Z ^[[36;1m      projectItems(first: 10) { nodes { id project { id } } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3275318Z ^[[36;1m      subIssues(first: 50) { nodes { closed } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3278704Z ^[[36;1m      timelineItems(last: 50, itemTypes: [CROSS_REFERENCED_EVENT]) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3282246Z ^[[36;1m        nodes { ... on CrossReferencedEvent {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3285184Z ^[[36;1m          source { ... on PullRequest { number state merged } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3288176Z ^[[36;1m        } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3289770Z ^[[36;1m      }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3291384Z ^[[36;1m    }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3292773Z ^[[36;1m  }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3294336Z ^[[36;1m}"""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3296085Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3298109Z ^[[36;1mCLOSING_REFS_QUERY = """^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3301161Z ^[[36;1mquery($owner: String!, $name: String!, $number: Int!) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3304387Z ^[[36;1m  repository(owner: $owner, name: $name) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3307362Z ^[[36;1m    pullRequest(number: $number) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3311168Z ^[[36;1m      closingIssuesReferences(first: 20) { nodes { ... on Issue { number } } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3316357Z ^[[36;1m      projectItems(first: 10) { nodes { id project { id } } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3319712Z ^[[36;1m    }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3321697Z ^[[36;1m  }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3323076Z ^[[36;1m}"""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3324426Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3326336Z ^[[36;1mITEM_VALUES_QUERY = """^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3329553Z ^[[36;1mquery($id: ID!) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3333083Z ^[[36;1m  node(id: $id) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3336845Z ^[[36;1m    ... on ProjectV2Item {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3339971Z ^[[36;1m      id^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3342104Z ^[[36;1m      fieldValues(first: 30) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3344345Z ^[[36;1m        nodes {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3346566Z ^[[36;1m          ... on ProjectV2ItemFieldSingleSelectValue {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3350210Z ^[[36;1m            name field { ... on ProjectV2FieldCommon { id name } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3353368Z ^[[36;1m          }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3354887Z ^[[36;1m        }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3356319Z ^[[36;1m      }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3357711Z ^[[36;1m    }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3359647Z ^[[36;1m  }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3361706Z ^[[36;1m}"""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3363154Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3364814Z ^[[36;1mWRITE_MUTATION = """^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3367690Z ^[[36;1mmutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3371578Z ^[[36;1m  updateProjectV2ItemFieldValue(input: {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3374772Z ^[[36;1m    projectId: $project, itemId: $item, fieldId: $field,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3378319Z ^[[36;1m    value: {singleSelectOptionId: $option}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3380932Z ^[[36;1m  }) { projectV2Item { id } }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3383135Z ^[[36;1m}"""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3385476Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3386904Z ^[[36;1mdef issue_shell(number):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3390244Z ^[[36;1m    data = gh_gql(ISSUE_SHELL_QUERY, owner=OWNER, name=NAME, number=int(number))^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3394063Z ^[[36;1m    return data["repository"]["issue"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3396307Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3398857Z ^[[36;1mdef closing_refs(pr_number):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3403577Z ^[[36;1m    data = gh_gql(CLOSING_REFS_QUERY, owner=OWNER, name=NAME, number=int(pr_number))^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3408281Z ^[[36;1m    pr = data["repository"]["pullRequest"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3413441Z ^[[36;1m    refs = [n["number"] for n in (pr["closingIssuesReferences"]["nodes"] or [])]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3416864Z ^[[36;1m    pr_items = [^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3419537Z ^[[36;1m        n["id"] for n in (pr["projectItems"]["nodes"] or [])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3422827Z ^[[36;1m        if n["project"]["id"] == BOARD^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3425039Z ^[[36;1m    ]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3426900Z ^[[36;1m    return refs, pr_items^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3428961Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3430701Z ^[[36;1mdef board_item_id(issue_shell_data):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3434158Z ^[[36;1m    for node in issue_shell_data["projectItems"]["nodes"] or []:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3437204Z ^[[36;1m        if node["project"]["id"] == BOARD:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3439966Z ^[[36;1m            return node["id"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3442341Z ^[[36;1m    return None^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3444110Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3445645Z ^[[36;1mdef item_field_map(item_id):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3448160Z ^[[36;1m    data = gh_gql(ITEM_VALUES_QUERY, id=item_id)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3450738Z ^[[36;1m    values = {}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3453672Z ^[[36;1m    for node in data["node"]["fieldValues"]["nodes"] or []:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3458321Z ^[[36;1m        field = node.get("field") or {}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3461112Z ^[[36;1m        name = field.get("name")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3463195Z ^[[36;1m        if name:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3465354Z ^[[36;1m            values[name] = node.get("name")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3467590Z ^[[36;1m    return values^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3469410Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3471051Z ^[[36;1mdef compound_state(shell):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3474086Z ^[[36;1m    sub_closed = all(n["closed"] for n in shell["subIssues"]["nodes"] or [])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3477275Z ^[[36;1m    prs_merged = all(^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3479377Z ^[[36;1m        n["source"].get("merged") is True^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3482206Z ^[[36;1m        for n in shell["timelineItems"]["nodes"] or []^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3485386Z ^[[36;1m        if n["source"].get("number") is not None^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3487703Z ^[[36;1m    )^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3489437Z ^[[36;1m    return sub_closed, prs_merged^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3491670Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3493309Z ^[[36;1mdef process_issue(number, event, merged):^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3496191Z ^[[36;1m    """单 issue 面 → 纯函数映射 → 写指令（板外/无 item = 零动作）。"""^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3498782Z ^[[36;1m    shell = issue_shell(number)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3501164Z ^[[36;1m    item_id = board_item_id(shell)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3503316Z ^[[36;1m    if item_id is None:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3505455Z ^[[36;1m        return [], f"#{number}: 板上无 item（零动作）"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3508698Z ^[[36;1m    values = item_field_map(item_id)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3512476Z ^[[36;1m    category = values.get("类别")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3515882Z ^[[36;1m    base = {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3519186Z ^[[36;1m        "item_id": item_id,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3523108Z ^[[36;1m        "is_plan_row": category == "计划",^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3525551Z ^[[36;1m        "status": values.get("Status"),^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3528429Z ^[[36;1m        "formal_dispatch": values.get("Formal Dispatch"),^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3531891Z ^[[36;1m    }^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3533919Z ^[[36;1m    note = f"#{number}: 类别={category} Status={base['status']}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3537531Z ^[[36;1m    if base["is_plan_row"]:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3541283Z ^[[36;1m        base["sub_issues_all_closed"], base["all_prs_merged"] = compound_state(shell)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3545780Z ^[[36;1m        note += f" 复合={base['sub_issues_all_closed']}/{base['all_prs_merged']}"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3550078Z ^[[36;1m        return plan_transition(base, event=event, merged=merged), note^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3554084Z ^[[36;1m    return ticket_transition(base, event=event, merged=merged), note^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3556958Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3558548Z ^[[36;1mevent = os.environ["EVENT_NAME"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3561465Z ^[[36;1mmerged = os.environ.get("PR_MERGED", "false") == "true"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3564151Z ^[[36;1mwrites, notes = [], []^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3565893Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3567223Z ^[[36;1mif event == "issues":^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3569457Z ^[[36;1m    number = int(os.environ["ISSUE_NUMBER"])^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3572499Z ^[[36;1m    w, note = process_issue(number, "issues.closed", merged)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3575303Z ^[[36;1m    writes += w^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3576989Z ^[[36;1m    notes.append(note)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3579240Z ^[[36;1m    # 工单关闭可能补足其母计划行的复合条件（工单全关腿）→ 母行重评^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3581805Z ^[[36;1m    parent = issue_shell(number)["parent"]^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3584270Z ^[[36;1m    if parent is not None:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3587114Z ^[[36;1m        w, note = process_issue(parent["number"], "issues.closed", merged)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3590628Z ^[[36;1m        writes += w^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3592847Z ^[[36;1m        notes.append("parent " + note)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3594989Z ^[[36;1melse:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3596892Z ^[[36;1m    pr_number = os.environ.get("PR_NUMBER", "").strip()^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3600815Z ^[[36;1m    # 未合并 PR 事件（opened / closed-abandon）：R1 映射层对^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3603771Z ^[[36;1m    # merged=False 恒零动作（纯函数已闸），此处免 API 查询直收场^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3606712Z ^[[36;1m    if pr_number and merged:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3609757Z ^[[36;1m        refs, pr_items = closing_refs(pr_number)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3612990Z ^[[36;1m        for item_id in pr_items:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3616388Z ^[[36;1m            values = item_field_map(item_id)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3619689Z ^[[36;1m            writes += ticket_transition(^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3622909Z ^[[36;1m                {"item_id": item_id, "is_plan_row": False,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3625892Z ^[[36;1m                 "status": values.get("Status")},^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3629020Z ^[[36;1m                event="pull_request.closed", merged=merged,^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3632756Z ^[[36;1m            )^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3635326Z ^[[36;1m        for ref in refs:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3638596Z ^[[36;1m            w, note = process_issue(ref, "pull_request.closed", merged)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3642109Z ^[[36;1m            writes += w^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3644897Z ^[[36;1m            notes.append("closing " + note)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3648004Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3650083Z ^[[36;1m# 白名单闸复检（produce_rewrite 入口已闸；此处复检防步内拼装漂移）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3653406Z ^[[36;1mwrites = propose_rewrite(writes, event)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3685606Z ^[[36;1moption_ids = {^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3688196Z ^[[36;1m    ("Status", "已派单"): os.environ["STATUS_DISPATCHED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3691778Z ^[[36;1m    ("Status", "待验收"): os.environ["STATUS_ACCEPTANCE"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3695098Z ^[[36;1m    ("Formal Dispatch", "已收口"): os.environ["FD_CLOSED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3698387Z ^[[36;1m    ("Formal Dispatch", "已派"): os.environ["FD_DISPATCHED"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3701459Z ^[[36;1m}^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3702842Z ^[[36;1mapplied = []^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3704615Z ^[[36;1mfor write in writes:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3708780Z ^[[36;1m    option_id = option_ids.get((write["field"], write["option"]))^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3712469Z ^[[36;1m    if option_id is None:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3715209Z ^[[36;1m        raise RuntimeError(f"选项 ID 未钉死：{write}（红线：禁任意值写）")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3718287Z ^[[36;1m    # P7-L6 母版禁触护栏：写入指令逐条过闸（projectId=母版即拒——^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3720920Z ^[[36;1m    # 裁定格母版 #31 禁触从注释升级为代码护栏）^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3723609Z ^[[36;1m    guard_master_project({**write, "project_id": BOARD})^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3727325Z ^[[36;1m    gh_gql(WRITE_MUTATION, project=BOARD, item=write["item_id"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3732038Z ^[[36;1m           field=os.environ["STATUS_FIELD_ID" if write["field"] == "Status" else "FD_FIELD_ID"],^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3735843Z ^[[36;1m           option=option_id)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3738123Z ^[[36;1m    applied.append(write)^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3741497Z ^[[36;1m    print(f"✓ 回写 {write['item_id']} {write['field']}={write['option']}")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3744997Z ^[[36;1m^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3747233Z ^[[36;1msummary = "\n".join(f"- {note}" for note in notes) or "- 无受影响行（零动作）"^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3752199Z ^[[36;1mwith open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as fh:^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3757922Z ^[[36;1m    fh.write(f"### R1 Status roll-up\n{summary}\n\n回写 {len(applied)} 条\n")^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3762419Z ^[[36;1mprint(json.dumps({"writes": applied, "notes": notes}, ensure_ascii=False))^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3765809Z ^[[36;1mPYEOF^[[0m
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3794218Z shell: /usr/bin/bash -e {0}
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3796857Z env:
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3798528Z   BOARD_PROJECT_ID: PVT_kwHODy384c4BqfEz
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3801801Z   STATUS_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2ATQ
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3804854Z   FD_FIELD_ID: PVTSSF_lAHODy384c4BqfEzzho2AVg
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3807446Z   STATUS_UNASSIGNED: 142dddcd
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3809767Z   STATUS_DISPATCHED: 51d9de34
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3812232Z   STATUS_IN_PROGRESS: 1bd241a0
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3814282Z   STATUS_ACCEPTANCE: 93ab7513
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3816194Z   STATUS_BLOCKED: a1992f80
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3818209Z   FD_DISPATCHED: 65230d9e
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3819874Z   FD_CLOSED: 0d620e37
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3821806Z   REVIEWER_FALLBACK: hdot123
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3823509Z   RULESET_ID: 23079535
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3826150Z   GH_TOKEN: ***
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3827866Z   BOARD_SYNC_IMPORT_DIR: /tmp/board-sync
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3830039Z   REPO_FULL: hdot123/infraro-core
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3832122Z   EVENT_NAME: pull_request
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3833874Z   ISSUE_NUMBER: 
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3835382Z   PR_NUMBER: 671
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3836793Z   PR_MERGED: false
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.3838480Z ##[endgroup]
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.5021045Z {"writes": [], "notes": []}
+Board sync & PR pipeline	UNKNOWN STEP	2026-11-13T08:59:28.5671153Z Cleaning up orphan processes

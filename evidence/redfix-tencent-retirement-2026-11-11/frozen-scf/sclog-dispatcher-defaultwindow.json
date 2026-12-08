@@ -1,0 +1,13 @@
+{
+  "Response": {
+    "TotalCount": 0,
+    "Data": [],
+    "RequestId": "a92cb4fa-3a21-4f46-88f0-7d416e07630f",
+    "SearchContext": {
+      "Offset": "",
+      "Limit": 0,
+      "Keyword": "",
+      "Type": ""
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# VAL-KEY-003 执行②：webhook 重载与其余 6 路由存活验证
+重载证据（服务 file watcher 自动 reload，进程 PID 不变）:
+[webhook] 2026/11/21 03:12:43 hooks file ~/.factory/webhook/hooks.json modified
+[webhook] 2026/11/21 03:12:43 attempting to reload hooks from ~/.factory/webhook/hooks.json
+[webhook] 2026/11/21 03:12:43 found 6 hook(s) in file
+[webhook] 2026/11/21 03:12:43 	loaded: linear-to-droid
+[webhook] 2026/11/21 03:12:43 	loaded: wiki-refresh
+[webhook] 2026/11/21 03:12:43 	loaded: ci-failed
+[webhook] 2026/11/21 03:12:43 	loaded: factory-errors
+[webhook] 2026/11/21 03:12:43 	loaded: posthog-error
+[webhook] 2026/11/21 03:12:43 	loaded: ci-complete
+
+# 探针矩阵：无认证 POST（规则不满足→零脚本执行，只验路由在位与门完好）
+POST /hooks/ci-complete (无认证) → HTTP 200
+POST /hooks/wiki-refresh (无认证) → HTTP 200
+POST /hooks/factory-errors (无认证) → HTTP 200
+POST /hooks/release-broadcast (无认证) → HTTP 404
+
+# stderr 对账（各探针时点日志行）:
+[webhook] 2026/11/21 03:13:57 [710985] 200 | 30 B | 2.102375ms | 127.0.0.1:5555 | POST /hooks/ci-complete
+[webhook] 2026/11/21 03:13:57 [655588] incoming HTTP POST request from 127.0.0.1:57124
+[webhook] 2026/11/21 03:13:57 [655588] wiki-refresh got matched
+[webhook] 2026/11/21 03:13:57 [655588] wiki-refresh got matched, but didn't get triggered because the trigger rules were not satisfied
+[webhook] 2026/11/21 03:13:57 [655588] 200 | 30 B | 187.458µs | 127.0.0.1:5555 | POST /hooks/wiki-refresh
+[webhook] 2026/11/21 03:13:57 [753bd2] incoming HTTP POST request from 127.0.0.1:57126
+[webhook] 2026/11/21 03:13:57 [753bd2] factory-errors got matched
+[webhook] 2026/11/21 03:13:57 [753bd2] parameter node not found: X-Error-Token
+[webhook] 2026/11/21 03:13:57 [753bd2] factory-errors got matched, but didn't get triggered because the trigger rules were not satisfied
+[webhook] 2026/11/21 03:13:57 [753bd2] 200 | 30 B | 319.542µs | 127.0.0.1:5555 | POST /hooks/factory-errors
+[webhook] 2026/11/21 03:13:57 [ee6935] incoming HTTP POST request from 127.0.0.1:57128
+[webhook] 2026/11/21 03:13:57 [ee6935] 404 | 15 B | 76.625µs | 127.0.0.1:5555 | POST /hooks/release-broadcast
+
+# 存活判定: 在位路由未认证被拒（日志出现 rules were not satisfied）；release-broadcast 无路由对应（无其日志行）
+
+# 注：宿主绝对路径用户名段脱敏为 ~/（日志行结构保持原样）。

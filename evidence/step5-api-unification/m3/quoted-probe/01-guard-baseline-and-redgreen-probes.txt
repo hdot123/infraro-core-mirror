@@ -1,0 +1,15 @@
+== /tmp/probe-red-sym rc=1
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=1
+RED unregistered-quoted-payload-import: .github/workflows/ci.yml: python -c quoted payload from infra_core.engine.inflight_cap import no_such_quoted_probe_symbol resolves to src/infra_core/engine/inflight_cap.py owned by M-CAP; consumer M-TIERS; payload symbol clause requires symbol-level registration on M-CAP face — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload symbols)
+RED
+== /tmp/probe-red-mixed rc=1
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=1
+RED unregistered-quoted-payload-import: .github/workflows/ci.yml: python -c quoted payload from infra_core.engine.inflight_cap import extract_infra_ids, ghost_mixed_symbol resolves to src/infra_core/engine/inflight_cap.py owned by M-CAP; consumer M-TIERS; payload symbol clause requires symbol-level registration on M-CAP face — registered symbols on this face: ['authorize_slot_release_trigger', 'extract_infra_ids', 'is_evolution_card_title', 'pr_looks_evolution_related', 'resolve_max_inflight_prs', 'unreserve_release_pending'] (module-level api entries, entry faces and seams do not cover payload symbols)
+RED
+== /tmp/probe-green-reg rc=0
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=0
+clean
+== /tmp/probe-green-bare rc=0
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=0
+clean
+== restore check:

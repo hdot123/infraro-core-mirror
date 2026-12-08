@@ -1,0 +1,102 @@
+[
+  {
+    "conclusion": "skipped",
+    "name": "Auto-fix failing PR (BYOK)"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "Board sync & PR pipeline"
+  },
+  {
+    "conclusion": "success",
+    "name": "Catch & ticket workflow failures"
+  },
+  {
+    "conclusion": "success",
+    "name": "Frontdoor gate & dispatch"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "Notify CI complete to webhook gateway"
+  },
+  {
+    "conclusion": "success",
+    "name": "P7 · fallback tick (cancelled hole & stagnation catch-up)"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "R2 · infra failure rerun"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "absence-sentinel"
+  },
+  {
+    "conclusion": "success",
+    "name": "advisory-bundle"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "cancel-on-ci-fail"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "cancel-on-pr-closed"
+  },
+  {
+    "conclusion": "success",
+    "name": "ci-ok"
+  },
+  {
+    "conclusion": "success",
+    "name": "e2e-tests"
+  },
+  {
+    "conclusion": "success",
+    "name": "guards"
+  },
+  {
+    "conclusion": "success",
+    "name": "health-check"
+  },
+  {
+    "conclusion": "success",
+    "name": "integration-tests"
+  },
+  {
+    "conclusion": "success",
+    "name": "lint-bundle"
+  },
+  {
+    "conclusion": "success",
+    "name": "pytest"
+  },
+  {
+    "conclusion": "success",
+    "name": "quality-gate"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "quota-sweep"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "self-heal-rerun"
+  },
+  {
+    "conclusion": "success",
+    "name": "substrate-gate-suite"
+  },
+  {
+    "conclusion": "success",
+    "name": "test-groups"
+  },
+  {
+    "conclusion": "success",
+    "name": "type-bundle"
+  },
+  {
+    "conclusion": "skipped",
+    "name": "unlock-rerun"
+  }
+]

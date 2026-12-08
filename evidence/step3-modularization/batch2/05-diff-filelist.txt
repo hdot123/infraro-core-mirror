@@ -1,0 +1,41 @@
+# 05 diff 文件清单（git diff --name-status origin/main...HEAD）
+
+批2 施工 diff（PR 面文件集；squash 合并后同集）：
+
+```
+M	.evidence 证据集 evidence/step3-modularization/batch2/（本目录 01..07）
+A	docs/governance/gate-ledger.md          （§2 追加 boundary-add＋zone-delete 行）
+M	docs/specs/module-capabilities.toml     （M-QG/M-MERGE/M-CAP entry＋缝 reason/evidence＋删 SYS-GITHUB-OPS/SYS-SCRIPTS 区＋头注）
+M	docs/specs/modules.toml                 （9 条 paths＋头注中间态）
+M	evidence/step3-modularization/baseline-fingerprints/  （5 件活锚重算：M-CAP/M-MERGE/M-QG/M-SPEC/summary，--ref HEAD 锚 3302779）
+M	tests/test_module_capabilities_contract.py  （B2_ZONE_IDS 6 区＋批2 断言 4 例新增＋b1 断言更名承载）
+```
+
+## 原始清单（本批两 commit 合并口径，实测于 PR 前自查）
+
+```
+$ git diff --name-status 2708cd0..HEAD
+M	docs/governance/gate-ledger.md
+M	docs/specs/module-capabilities.toml
+M	docs/specs/modules.toml
+M	evidence/step3-modularization/baseline-fingerprints/M-CAP.json
+M	evidence/step3-modularization/baseline-fingerprints/M-MERGE.json
+M	evidence/step3-modularization/baseline-fingerprints/M-QG.json
+M	evidence/step3-modularization/baseline-fingerprints/M-SPEC.json
+M	evidence/step3-modularization/baseline-fingerprints/summary.json
+A	evidence/step3-modularization/batch2/01-baseline.md
+A	evidence/step3-modularization/batch2/02-guard-output.txt
+A	evidence/step3-modularization/batch2/03-probe-transcript.txt
+A	evidence/step3-modularization/batch2/04-test-output.txt
+A	evidence/step3-modularization/batch2/05-diff-filelist.txt
+A	evidence/step3-modularization/batch2/06-ledger-line.md
+A	evidence/step3-modularization/batch2/07-historical-anchors-post.sha256
+M	tests/test_module_capabilities_contract.py
+```
+
+## 允许面核查
+
+- 文件集 ⊆ {两 TOML、契约测试、evidence/step3-modularization/**、gate-ledger.md} ✅
+- 零 workflow 文件本体 ✅（board-sync/selfheal/frontdoor/exception-catcher/ci 仅作为登记文本出现在 TOML 条目内，不在 diff 列表）
+- 零脚本逻辑 / 零 check_module_wall.py / 零 hardening_baseline.py / 零 architecture.md ✅
+- VAL-CROSS-002：scripts/check_module_wall.py 与 tests/test_module_wall*.py 零 diff ✅

@@ -1,0 +1,13 @@
+/Users/[USER]/.factory/webhook/scripts/record-dispatch.sh:7:#   kind   派发种类（linear-gateway / error-gateway，缺省 linear-gateway）
+/Users/[USER]/.factory/webhook/scripts/record-dispatch.sh:30:KIND="${3:-linear-gateway}"
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:788:            ledger_budget_check "trigger-droid" "linear-gateway"
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:790:        ledger_claim "$ISSUE_UUID" "trigger-droid" "$ISSUE_REF" "${ISSUE_TITLE:0:200}" "${TEAM_KEY:-}" "linear-gateway"
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:1026:        local p_prompt="Linear 门铃触发。IssueRef=${p_ref}。Team=${p_team}。请按 linear-gateway skill 执行。
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:1121:                    --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:1134:                    --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:1172:                --tag "{\"name\":\"linear-gateway\",\"metadata\":{\"issueRef\":\"${p_ref}\",\"teamKey\":\"${p_team}\",\"triggerSource\":\"issue\",\"eventType\":\"Issue.${ACTION}\"}}" \
+/Users/[USER]/.factory/webhook/scripts/trigger-droid.sh:1426:            ledger_claim "$n_uuid" "trigger-droid" "$n_ref" "${n_title:0:200}" "${n_team:-$TEAM_KEY}" "linear-gateway"
+/Users/[USER]/.factory/webhook/scripts/README.md:52:| **Skill invoked** | `linear-gateway` |
+/Users/[USER]/.factory/webhook/scripts/README.md:72:- Backgrounds `droid exec --mission` with the `linear-gateway` tag, then returns
+/Users/[USER]/.factory/webhook/scripts/lib/dispatch-ledger.sh:202:    local p_kind="${6:-linear-gateway}" p_gh="${7:-}"
+/Users/[USER]/.factory/webhook/scripts/lib/dispatch-ledger.sh:237:    "kind": os.environ.get("LEDGER_KIND", "") or "linear-gateway",

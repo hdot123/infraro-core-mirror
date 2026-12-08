@@ -1,0 +1,5 @@
+M	docs/specs/module-capabilities.toml
+M	.evidence/mirrors.toml
+M	tests/test_module_capabilities_contract.py
+M	scripts/check_module_wall.py
+M	.github/workflows/droid-review.yml

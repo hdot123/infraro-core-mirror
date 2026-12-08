@@ -1,0 +1,7 @@
+census-task-dispatch.md: bytes=32607 sha256=8cc29550fb288353cdfd7635521ab77d58466f0489d10ee588fc483f7c2cbb6c lines=162 nonempty=True
+census-model-routing.md: bytes=31447 sha256=fc259466524455e2b458adec7749f7c668a9c1c2d96636bb730c400aceea7b1a lines=185 nonempty=True
+census-event-trigger.md: bytes=46837 sha256=49f159787ba396b42ce9bebe6ff5ca835b7ff1707c43759f42b92edefbb68567 lines=282 nonempty=True
+census-completeness.md: bytes=41242 sha256=48938ff5ea3077d3d64240c7bab5d76b346c88ba4167e72ef5b6a69c65f9282d lines=264 nonempty=True
+census-failure-surface.md: bytes=92221 sha256=d6840fef1e59879c0162d734a43f6db3e9fab62e6eaa9ca073bab25b058e3351 lines=738 nonempty=True
+census-bev-casefile.md: bytes=36683 sha256=c35841ec84b205814c1738fae4679d36675f98c3d60c16abfce05c3990ce75dc lines=295 nonempty=True
+ID_COUNT=44 EXPECTED=44 SET_EQUAL=True GAPS=[] EXTRA=[]

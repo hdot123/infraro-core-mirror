@@ -1,0 +1,20 @@
+# contract-first RED (fix-scrutiny-r1-wall-gaps, 2026-11-23)
+command: python3 -m pytest tests/test_api_scrutiny_fix_contract.py -q
+expected: 新判例全部红（守卫尚未扩展——多行 flow 零捕获/impact 仅 api 面/两形态符号假绿）
+
+FAILED tests/test_api_scrutiny_fix_contract.py::test_real_tree_exception_catcher_five_producers_captured
+FAILED tests/test_api_scrutiny_fix_contract.py::test_impact_state_read_faces_list_cross_module_readers
+FAILED tests/test_api_scrutiny_fix_contract.py::test_impact_mqg_includes_event_consumer_mmerge
+FAILED tests/test_api_scrutiny_fix_contract.py::test_wr_name_multiline_flow_all_one_per_line
+FAILED tests/test_api_scrutiny_fix_contract.py::test_probe_tree_multiline_flow_ghost_producer_red_then_removal_green
+FAILED tests/test_api_scrutiny_fix_contract.py::test_impact_event_faces_match_registry_cross_module
+FAILED tests/test_api_scrutiny_fix_contract.py::test_py_import_names_inline_first_symbol_paren_captures_symbols
+FAILED tests/test_api_scrutiny_fix_contract.py::test_py_import_names_backslash_continuation_captures_symbols
+FAILED tests/test_api_scrutiny_fix_contract.py::test_wr_dispatch_multiline_flow_list
+FAILED tests/test_api_scrutiny_fix_contract.py::test_impact_artifact_faces_list_download_consumers
+FAILED tests/test_api_scrutiny_fix_contract.py::test_wr_name_multiline_flow_list
+FAILED tests/test_api_scrutiny_fix_contract.py::test_real_tree_wr_names_roundtrip_against_yaml_parse
+FAILED tests/test_api_scrutiny_fix_contract.py::test_fallback_import_names_rejects_symbol_clause_from_line
+FAILED tests/test_api_scrutiny_fix_contract.py::test_wr_dispatch_types_multiline_one_per_line
+FAILED tests/test_api_scrutiny_fix_contract.py::test_probe_tree_backslash_form_unregistered_symbol_red
+========================= 15 failed, 3 passed in 6.68s =========================

@@ -1,0 +1,1 @@
+修复单④验活：前门链最小工单全链活体 1/1——task_id=gh-697-6896559024（Source Issue #697），执行 run 43727884292 于 pod 内施工本文件（无人工写入），执行腿 BYOM-only 机器校验步随 run 收尾常驻（droid-task.yml Assert factory_credits (BYOM-only)），usage.factory_credits=0；本文件由执行器交活产出，网关侧亲验由 muse-vm 席按回执段另行执行，本工单为 Mac 侧证据四样之载体（工单/点名/run/PR 四号随本行与 run 号可独立对账）。

@@ -1,0 +1,51 @@
+=== A. rg 全仓调用面（infra_core.governance 模块消费）===
+./src/infra_core/governance.py:11:`python -m infra_core.governance` 行为回归（判定表测试与双向 dry-run）。
+./src/infra_core/governance.py:99:        python -m infra_core.governance \
+./docs/specs/module-capabilities.toml:316:    "infra_core.governance",
+./docs/specs/module-capabilities.toml:317:    "infra_core.governance.check_governance",
+./docs/specs/module-capabilities.toml:1234:reason = "actions/governance-check/governance_check.py ↔ infra_core.governance 等价对（第五步 M2 裁定收敛为字节孪生双载体，mirrors.toml 第四对登记）：composite action 不能假设包已安装，判定逻辑自持是合法自包含分发轨道；src/ 侧为权威正本（governance.py:51 check_governance），action 侧为分发副本。M2 裁定（本批）把 98% AST 相似的等价双写收敛为逐字节一致的孪生判定体，11 决策表等价锁（TestActionScriptEquivalence）升级为字节锁（TestGovernanceActionByteTwin）后仍保留等价语义回归；suppress.json 真重复条目同批迁出，backlog #1 销账。"
+./docs/specs/module-capabilities.toml:1248:reason = "第五步 M2 governance 双写裁定落地（调用面核验后收敛单源判定体）：infra_core.governance 生产调用面核验为 docker CLI/dry-run 面仅（rg 全仓：src/ 零内部 import，workflow 消费全走 action 侧脚本，模块级消费仅 tests＋CLI 文档面）——正本重写为与 action 侧逐字节一致的单源判定体，双载体经 mirrors.toml 登记轨道（合法自包含分发副本）承载；字节锁（TestGovernanceActionByteTwin）＋等价决策表锁（TestActionScriptEquivalence，11 例）双保险；双向 dry-run 行为不退化（非 owner 改受保护路径 exit 1／owner 放行 exit 0）。"
+./actions/governance-check/governance_check.py:11:`python -m infra_core.governance` 行为回归（判定表测试与双向 dry-run）。
+./actions/governance-check/governance_check.py:99:        python -m infra_core.governance \
+./tests/test_naming_contract.py:229:        from infra_core.governance import DEFAULT_OWNER_LOGIN, DEFAULT_PROTECTED_PATTERNS
+./tests/test_naming_contract.py:408:        """infra_core.governance.check_governance 支持 memory-core 保护模式"""
+./tests/test_naming_contract.py:409:        from infra_core.governance import check_governance
+./tests/test_module_capabilities_contract.py:1109:    # M-GOV 行：infra_core.governance.check_governance → src/infra_core/governance.py:51
+./tests/test_governance.py:8:import infra_core.governance
+./tests/test_governance.py:12:from infra_core.governance import (
+./tests/test_governance.py:141:            [sys.executable, "-m", "infra_core.governance", *cli_args],
+./tests/test_governance.py:173:                "infra_core.governance",
+./tests/test_governance.py:253:        from infra_core.governance import check_governance as pkg_check
+./tests/test_governance.py:377:    PACKAGE_MODULE = Path(infra_core.governance.__file__)
+
+=== B. src/ 内部 import 面（生产调用者核验）===
+19:from __future__ import annotations
+21:import argparse
+22:import fnmatch
+23:import sys
+src/infra_core/governance.py
+src/infra_core/engine/__init__.py
+(src/ 文件含 governance 字样的仅上列；guard.py/cli.py 零 import infra_core.governance——rg A 面已证)
+
+=== C. workflow/CLI 消费面 ===
+./src/infra_core/governance.py:11:`python -m infra_core.governance` 行为回归（判定表测试与双向 dry-run）。
+./src/infra_core/governance.py:99:        python -m infra_core.governance \
+./README.md:172:python -m infra_core.governance --author someone-else --files .evolution/config.yml
+./README.md:175:python -m infra_core.governance --author someone-else --files README.md
+./README.md:178:python -m infra_core.governance --author hdot123 --files .evolution/config.yml
+./docs/governance/source-of-truth.md:30:| 模块 CLI | `python -m infra_core.engine.*` / `python -m infra_core.governance` |
+./actions/governance-check/governance_check.py:11:`python -m infra_core.governance` 行为回归（判定表测试与双向 dry-run）。
+./actions/governance-check/governance_check.py:99:        python -m infra_core.governance \
+./docs/architecture.md:79:- 本地 dry-run：`python -m infra_core.governance --author <login> --files <path>...`（退出码 0 放行 / 1 拒绝 / 2 输入错误）
+
+=== D. tests 引用面 ===
+tests/test_suppress_drift_guard.py
+tests/test_governance_paths_contract.py
+tests/test_naming_contract.py
+tests/test_module_capabilities_contract.py
+tests/test_governance.py
+tests/test_api_b3_contract.py
+
+=== E. workflow 对 action 侧的消费 ===
+docs/onboarding/templates/evolution-governance.thin-caller.yml:25:        uses: hdot123/infraro-core/actions/governance-check@87ab0ae3435d0e7aa6136e7e6f01095a7182313f # 87ab0ae（M-GOV S2 头注；与 origin/main 内容等价）
+.github/workflows/evolution-governance.yml:48:        uses: hdot123/infraro-core/actions/governance-check@87ab0ae3435d0e7aa6136e7e6f01095a7182313f # 87ab0ae（M-GOV S2 头注；与 origin/main 内容等价）

@@ -1,0 +1,70 @@
+{
+  "module": "M-RPACK",
+  "paths": [
+    "src/infra_core/packs/"
+  ],
+  "file_count": 13,
+  "files": [
+    {
+      "path": "src/infra_core/packs/__init__.py",
+      "sha256": "500e09f6062c95f6064518278df42f2d844eb10e120f6ca6bb70f2a0eb519627"
+    },
+    {
+      "path": "src/infra_core/packs/memory/__init__.py",
+      "sha256": "a7c8d5ad8933e9f83a2af399ce5fffc4323db60057eaa1c895354ea3d5016aa5"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_base.py",
+      "sha256": "02350b0da548a6667d0e39cbd3473dad5021b9d4b25c25e7e9b100949960a416"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_checks.py",
+      "sha256": "8263e1d49beb52699974e67226f188ac048180573cbe7cbbb4406701f208f8ad"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_cli.py",
+      "sha256": "d5dd1d381c93b06c3a1b28b8682f07e0d76d04769993263946fdb22393ae2058"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_infra.py",
+      "sha256": "c1741abb48ffcf0836663293867dd56d87b9fdf8d891b0b31e3509b9b80c9071"
+    },
+    {
+      "path": "src/infra_core/packs/memory/_daily_report.py",
+      "sha256": "fbd0ef4831765acab3c6557b261bbd5d4c95d804cfd4f6111e1985d71c2d4bf9"
+    },
+    {
+      "path": "src/infra_core/packs/memory/daily_audit.py",
+      "sha256": "605baa6a6c07193562466d12d59e751062e6ed24a4a21a0344a4e5abb011e4a4"
+    },
+    {
+      "path": "src/infra_core/packs/memory/error_patterns.py",
+      "sha256": "6ff91be4e8714a803659495c6e4e3ba1184e87321e38631eaf5a1512efc95cf5"
+    },
+    {
+      "path": "src/infra_core/packs/memory/hygiene.py",
+      "sha256": "5d440d967cb67862429467d5d0cb5c3a3f7e39156203d11facfa7aad49cedeb5"
+    },
+    {
+      "path": "src/infra_core/packs/memory/layout_audit.py",
+      "sha256": "f3eefb2f3785289070d4f740ff387a94c52f3b8068ec6b55fc4a3cf479f4759c"
+    },
+    {
+      "path": "src/infra_core/packs/memory/ownership_reader.py",
+      "sha256": "011352eddd1e832d81da2b19bb6af87d5e4e3b32ae6a4459b7004f0497488ec0"
+    },
+    {
+      "path": "src/infra_core/packs/memory/pack.py",
+      "sha256": "a6fb32fd1f2ed206d63ea2160271854f661049333e64597711ef64e486fefe8f"
+    }
+  ],
+  "sha256_of_files_payload": "3dc490b6946e9459ce69c991b55d3c8809620da4300b3e4a04c0cdcc4dcc283d",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

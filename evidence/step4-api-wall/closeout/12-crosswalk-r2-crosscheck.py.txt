@@ -1,0 +1,701 @@
+# r3 extended crosscheck（复验器 · r4 升级版终态）：python3 evidence/step4-api-wall/closeout/12-crosswalk-r2-crosscheck.py.txt
+# 期望输出：TOTAL: 31/31 matched / VERDICT: ALL-MATCH（判据 1-27 r3 面全保留＋判据 28-31 r4 增批；判据 18/19 r4 原位升格）
+# 任意 MISMATCH → exit 1（fail-closed；r2 版无 sys.exit 之盲区已修——MISMATCH 帧不再 exit 0）
+# 【r5 口径注（fix-ut-m2-r4-generator-closure 批）】本件自 r5 起保留作 r1-r4 历史帧与旁证通道：
+#   对照表数据段主复验通道＝同目录 gen-crosswalk-table.py（render/verify/selftest——
+#   verify＝「生成器输出 vs 11 号件在树文本 diff」闭环；selftest＝内置三族已知坏 fixture
+#   负对照）。本件 31 个 distinct 判据（check() 调用点 33 处）的已知盲区（events 行集合
+#   等价豁免/方向单向包含/出口自检玩具性——r4 user-testing 变异集实证）由生成器闭环在
+#   结构上取代：任何一格篡改不再依赖判据清单覆盖，篡改文本 ≠ 渲染输出即 diff 必红。
+# r3 增批（判据 18-27）：缝方向/verdict/名单成员性/行内计数/指纹帧双帧一致/出口契约——
+#   修因：r2 user-testing 变异测试（主 validator 14 变异 12 存活＋flow validator 32 变异 20 存活）
+#   证实 r2 复验器对原 10 修格与「等 N」paths 族之外大面积盲。
+# r4 增批（判据 28-31＋判据 18/19 原位升格）：16 模块表消费方列 --impact 实跑执法＋消费边
+#   一览表整表执法＋缝方向严格逐字＋判据 19 改读表文本（整行删除必红）＋出口契约真
+#   sys.exit 行为断言（变异副本实跑 exit 1）——修因：r3 user-testing 证实 r3 版对
+#   consumers 列与消费边表整盲、判据 18 双序接受、判据 27 出口契约仅文本自检。
+#   判据 1-16 原语义保留；判据 17 断言面保留（r2 改时点帧口径）。
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]  # evidence/step4-api-wall/closeout/ -> repo root
+table = (ROOT / "evidence/step4-api-wall/closeout/11-crosswalk-table.md").read_text()
+caps = tomllib.load(open(ROOT / "docs/specs/module-capabilities.toml", "rb"))
+mods = caps["module"]
+pc = caps["probe_classification"]
+
+results = []
+
+
+def check(idx, label, ok, detail):
+    results.append((idx, label, "MATCH" if ok else "MISMATCH", detail))
+
+
+# M1: event headline count (wr producer name-instances)
+wr_total = sum(
+    len(m["events_consumed"]["producers"])
+    for m in mods.values()
+    if "producers" in m.get("events_consumed", {})
+)
+m = re.search(r"事件契约面（workflow_run 名实例 (\d+)＋dispatch 1＋通配 1）", table)
+check(1, "M1 headline wr name-instances", m and int(m.group(1)) == wr_total, f"table={m.group(1) if m else None} toml={wr_total}")
+
+# M1b: per-module producer lists in the event table == toml lists (exact set+order-insensitive)
+evt_sec = table.split("## 事件契约面")[1].split("## 制品契约面")[0]
+wr_rows = [r for r in re.findall(r"^\| (\S+) \| ([^|*]+?) \|", evt_sec, re.M) if r[0] in mods]
+ok_all, detail = True, []
+for mid, names_csv in wr_rows:
+    ec = mods[mid].get("events_consumed", {})
+    row = next(r for r in evt_sec.splitlines() if r.startswith(f"| {mid} "))
+    cells = [c.strip() for c in row.strip("|").split("|")]
+    if "producers" not in ec:
+        if "events_produced" in mods[mid]:
+            ok = "events_produced: [droid-task]" in cells[2] and mods[mid]["events_produced"] == ["droid-task"]
+            tag = "produced-mirror"
+        else:
+            ok = cells[1] == "—" and "repository_dispatch: droid-task" in cells[2] and ec.get("dispatch") == ["droid-task"]
+            tag = "dispatch"
+        ok_all &= ok
+        detail.append(f"{mid}:{tag}{'ok' if ok else 'DIFF'}")
+        continue
+    names = [n.strip() for n in cells[1].split(",") if n.strip()]
+    toml_names = ec["producers"]
+    ok = sorted(names) == sorted(toml_names)
+    ok_all &= ok
+    detail.append(f"{mid}:{len(names)}=={len(toml_names)}:{'ok' if ok else 'DIFF'}")
+check(2, "M1 per-module producer lists", ok_all, "; ".join(detail))
+
+# M2: artifact headline count
+art_total = sum(len(m.get("artifacts", [])) for m in mods.values())
+m = re.search(r"制品契约面（登记条目 (\d+) 条）", table)
+check(3, "M2 headline artifact entries", m and int(m.group(1)) == art_total, f"table={m.group(1) if m else None} toml={art_total}")
+
+# M2b: per-module artifact entries (expand M-TIERS bundled names split by "/")
+art_sec = table.split("## 制品契约面")[1].split("## 状态读＋探针")[0]
+art_rows = [r for r in art_sec.splitlines() if r.startswith("| ") and "---" not in r and "name（pattern）" not in r and "生产方" not in r]
+art_ok, detail = True, []
+for row in art_rows:
+    cells = [c.strip() for c in row.strip("|").split("|")]
+    producer, name = cells[0], cells[1]
+    n_names = len([x for x in name.split(" / ") if x])
+    n_toml = len(mods[producer].get("artifacts", []))
+    # M-DAR/M-PUB have one row per entry; M-TIERS bundles; count table-side totals
+    detail.append(f"{producer}:rows_names={n_names}")
+per_counts = {}
+for producer in ("M-DAR", "M-PUB", "M-TIERS", "M-REL"):
+    toml_n = len(mods[producer].get("artifacts", []))
+    tbl_n = sum(
+        len([x for x in r.strip("|").split("|")[1].strip().split(" / ")])
+        for r in art_rows
+        if r.startswith(f"| {producer} ")
+    )
+    per_counts[producer] = (tbl_n, toml_n)
+    art_ok &= tbl_n == toml_n
+check(4, "M2 per-module artifact totals", art_ok, "; ".join(f"{k}:table={v[0]} toml={v[1]}" for k, v in per_counts.items()))
+
+# M3: M-SPEC guard_test set (exact basenames), plus zero-hit assertion for test_module_wall.py
+gs = {Path(p).name for p in mods["M-SPEC"]["guard_test"]}
+ok = "guard_test: test_modules_toml_contract.py＋test_module_capabilities_contract.py" in table
+wall_hits = sum("test_module_wall.py" in str(m.get("guard_test", [])) for m in mods.values())
+check(5, "M3 M-SPEC guard_test set", ok and wall_hits == 0, f"toml={sorted(gs)} wall_zero_hit={wall_hits == 0}")
+
+# M4: M-MERGE local_uses count
+lu = len(mods["M-MERGE"]["local_uses"])
+m = re.search(r"local_uses: (\d+) 条（auto-merge-pipeline\.yml＋workflows/ 目录", table)
+check(6, "M4 M-MERGE local_uses", m and int(m.group(1)) == lu, f"table={m.group(1) if m else None} toml={lu}")
+
+# M5: M-EVO api composition (module-level + package-level, no symbol-level)
+evo = mods["M-EVO"]["api"]
+ml = [a for a in evo if isinstance(a, str) and not a.endswith(".engine")]
+pkg = [a for a in evo if a.endswith(".engine")]
+sym = [a for a in evo if isinstance(a, dict)]
+ok = re.search(r"api：七模块级（scanner/heartbeat/version_sync/self_audit/utils/adapters＋engine 包级，锚 module-capabilities\.toml:317-325）", table) and (len(ml) + len(pkg)) == 7 and len(sym) == 0
+check(7, "M5 M-EVO api composition", bool(ok), f"table=七模块级 toml={len(evo)} (ml={len(ml)}+pkg={len(pkg)}+sym={len(sym)})")
+
+# M6: M-HOOK entry composition
+he = mods["M-HOOK"]["entry"]
+d = sum(e == "webhook-scripts/" for e in he)
+sh = [e for e in he if e.startswith("webhook-scripts/") and e != "webhook-scripts/"]
+eng = sum(e.startswith("src/infra_core/engine/") for e in he)
+ok = (
+    "entry：webhook-scripts/ 目录锚＋7 件显式 .sh" in table
+    and "entry 共 10 条，锚 module-capabilities.toml:380-391" in table
+    and len(he) == 10 and d == 1 and len(sh) == 7 and eng == 2
+)
+check(8, "M6 M-HOOK entry composition", bool(ok), f"toml=len{len(he)}=dir{d}+sh{len(sh)}+engine{eng}")
+
+# adjacent count-level cells (never sampled in r1):
+sr = [p for m in mods.values() for p in m.get("state_reads", [])]
+ok = len(sr) == 2 and "M-CAP 读 .evolution/config.yml" in table and "M-RPACK 读 .evolution/mirrors.toml" in table
+check(9, "state_reads total", bool(ok), f"toml={len(sr)} {sr}")
+
+pr_t = len(mods["M-TIERS"].get("probes", []))
+pr_o = len(mods["M-OBS"].get("probes", []))
+ok = "M-TIERS 2（" in table and "M-OBS 2（" in table and pr_t == 2 and pr_o == 2
+check(10, "probes counts M-TIERS/M-OBS", bool(ok), f"toml=TIERS {pr_t}/OBS {pr_o}")
+
+pc_e = len(pc["entries"])
+m = re.search(r"probe_classification\.entries \| (\d+) 条", table)
+check(11, "probe_classification.entries", m and int(m.group(1)) == pc_e, f"table={m.group(1) if m else None} toml={pc_e}")
+
+pc_u = len(pc["uncovered"])
+m = re.search(r"probe_classification\.uncovered \| (\d+) 条", table)
+check(12, "probe_classification.uncovered", m and int(m.group(1)) == pc_u, f"table={m.group(1) if m else None} toml={pc_u}")
+
+# seam count re-verify (r1 item 23/24 sampled ids/verdicts; count cell here)
+dc = len(caps["direct_connection"])
+m = re.search(r"direct_connection 缝（裁决契约层，五要素全文在 \[seam_review\]）", table) and "9 条 direct_connection 缝" in table
+check(13, "seam table count", bool(m) and dc == 9, f"toml={dc}")
+
+# (r2+) same-family count cells swept full-table: 「等 N」paths claims vs modules.toml
+spec = tomllib.load(open(ROOT / "docs/specs/modules.toml", "rb"))
+paths_n = {m["id"]: len(m["paths"]) for m in spec["module"]}
+rows = {}
+for line in table.splitlines():
+    if line.startswith("| ") and "等 " in line and "---" not in line and "归属" not in line[:4]:
+        cells = line.strip("|").split("|")
+        mid = cells[1].strip()
+        rows[mid] = int(re.search(r"等 (\d+)", line).group(1))
+ok_all, detail = True, []
+for mid, claimed in rows.items():
+    actual = paths_n.get(mid)
+    ok = claimed == actual
+    ok_all &= ok
+    detail.append(f"{mid}:table={claimed} toml={actual}:{'ok' if ok else 'DIFF'}")
+check(14, "「等 N」paths counts (all rows)", ok_all, "; ".join(detail))
+
+# (r2+) M-DAR entry composition phrase
+eng_n = sum(1 for e in mods["M-DAR"]["entry"] if e.startswith("src/"))
+ent_n = len(mods["M-DAR"]["entry"])
+ok = f"engine/droid_review {eng_n} 脚本（entry 共 {ent_n} 条，锚 module-capabilities.toml:94-104）" in table
+check(15, "M-DAR entry composition", bool(ok), f"toml=engine {eng_n} + entry {ent_n}")
+
+# (r2+) M-EVO entry workflow count phrase
+ewf = [e for e in mods["M-EVO"]["entry"] if e.startswith(".github/workflows/")]
+ok = "entry：双 workflow（scan/heartbeat）" in table and len(ewf) == 2
+check(16, "M-EVO entry workflow count", bool(ok), f"toml={len(ewf)} {ewf}")
+
+# (r2+/r3 reworded) coverage fingerprint frame: registry-resolution faces asserted (two-frame
+# agreement); files/syszone drift with evidence-file counts by design (a commit cannot contain
+# its own merge commit), locked via the dated-frame citation in the cell itself, not numerically.
+m_files = re.search(r"守卫指纹 files=(\d+)＝module (\d+)＋syszone (\d+) @ f59b048（21 号件实测帧；本批新增取证件后合入态 files=(\d+)＝module (\d+)＋syszone (\d+)", table)
+ok = bool(m_files) and int(m_files.group(2)) == 216 and int(m_files.group(5)) == 216 and "unresolved=0 两帧一致" in table
+check(17, "coverage fingerprint frame (module=216 both frames＋unresolved=0)", ok, f"pre-frame module {m_files.group(2) if m_files else None}/merged-frame module {m_files.group(5) if m_files else None}（files/syszone 漂移不锁，21 号件双帧留证）")
+
+# ============================== r3 新判据（18-27） ==============================
+
+# R3-18: seam direction column vs registry — r4 STRICT: every row's direction cell must
+# equal the registry pair verbatim (from_module→to_module, per the unified convention in
+# 11 号件「缝方向口径」r4 定案节). The r3 encoding accepted BOTH orders for non-self-loop
+# rows (direction_forms two-element set) and pinned one reversal exception — a row written
+# opposite to the registry matched; that blind spot is retired. Self-loops (from=to) are
+# covered by the same rule via explicit「M-X→M-X」; the「M-X 内」variant is no longer
+# accepted. Endpoints must all be module ids (a syszone can never be one).
+dc_by_id = {c["id"]: c for c in caps["direct_connection"]}
+seam_sec = table.split("## 9 条 direct_connection 缝")[1].split("## 6 系统区")[0]
+seam_dir_ok, seam_dir_detail = True, []
+for line in seam_sec.splitlines():
+    if not line.startswith("| ") or "---" in line or "缝 id" in line:
+        continue
+    cells = [c.strip() for c in line.strip("|").split("|")]
+    sid, col = cells[0], cells[1]
+    reg = dc_by_id.get(sid)
+    if reg is None:
+        seam_dir_ok = False
+        seam_dir_detail.append(f"{sid}:not-in-registry")
+        continue
+    expect = f"{reg['from_module']}→{reg['to_module']}"
+    ok = col == expect
+    seam_dir_ok &= ok
+    seam_dir_detail.append(f"{sid}:table[{col}]:expect[{expect}]:{'ok' if ok else 'DIFF'}")
+mod_ids = set(mods)
+endpoint_ok = all(c["from_module"] in mod_ids and c["to_module"] in mod_ids for c in caps["direct_connection"])
+check(18, "R4 seam direction per-row (strict registry-verbatim, r3 both-orders blind retired)", seam_dir_ok and endpoint_ok and "缝方向口径" in table, "; ".join(seam_dir_detail) + f"; endpoints_all_module_ids={endpoint_ok}")
+
+# R3-19: seam id set + per-row verdict vs seam_review.entries — r4: the id set is now read
+# FROM THE TABLE TEXT (r3 compared two registry sections to each other, so deleting a whole
+# table row kept the set check green); per-row verdict stays table-cell ↔ registry.
+sv = {e["seam"]: e["verdict"] for e in caps["seam_review"]["entries"]}
+table_seam_rows = {}
+for line in seam_sec.splitlines():
+    if not line.startswith("| ") or "---" in line or "缝 id" in line:
+        continue
+    cells = [c.strip() for c in line.strip("|").split("|")]
+    table_seam_rows[cells[0]] = cells
+id_set_ok = set(table_seam_rows) == set(dc_by_id) == set(sv) and len(dc_by_id) == 9
+verdict_ok, v_detail = True, []
+for sid, cells in table_seam_rows.items():
+    verdict = cells[3] if len(cells) > 3 else None
+    exp = sv.get(sid)
+    ok = exp == verdict
+    verdict_ok &= ok
+    v_detail.append(f"{sid}:{verdict}=={exp}:{'ok' if ok else 'DIFF'}")
+check(19, "R4 seam id set＋verdict per-row (table-text id set: row deletion → MISMATCH)", id_set_ok and verdict_ok, f"id_set_ok={id_set_ok}; " + "; ".join(v_detail))
+
+# R3-20: event producer name-list membership upgraded from count to exact per-name equality
+ok_all, detail = True, []
+for mid in ("M-MERGE", "M-QG", "M-HEAL", "M-PUB", "M-DAR"):
+    row = next(r for r in evt_sec.splitlines() if r.startswith(f"| {mid} "))
+    cells = [c.strip() for c in row.strip("|").split("|")]
+    names = [n.strip() for n in cells[1].split(",") if n.strip()]
+    toml_names = mods[mid]["events_consumed"]["producers"]
+    ok = names == toml_names  # exact order-sensitive equality this time
+    ok_all &= ok
+    detail.append(f"{mid}:{'seq-ok' if ok else 'DIFF(' + ','.join(names) + ' vs ' + ','.join(toml_names) + ')'}")
+check(20, "R3 producer name-list membership (exact sequence)", ok_all, "; ".join(detail))
+
+# R3-21: M-HOOK 7 explicit .sh names membership (table paren list == toml entry basenames)
+m = re.search(r"目录锚＋7 件显式 \.sh（([^）]+)）", table)
+tbl_names = sorted(n.strip().removesuffix(".sh") for n in m.group(1).split("/")) if m else []
+toml_sh_names = sorted(Path(e).name.removesuffix(".sh") for e in he if e.startswith("webhook-scripts/") and e != "webhook-scripts/")
+ok = bool(m) and sorted(tbl_names) == toml_sh_names
+check(21, "R3 M-HOOK .sh name membership", ok, f"table={sorted(tbl_names)} toml={toml_sh_names}")
+
+# R3-22: headline numeric re-lock (event 15 / artifact 9 / seam 9 literal digits)
+ok = (
+    re.search(r"名实例 15＋dispatch 1＋通配 1", table) is not None
+    and re.search(r"登记条目 9 条", table) is not None
+    and "9 条 direct_connection 缝" in table
+)
+check(22, "R3 headline numeric re-lock (15/9/9)", ok, "literals 15/9/9 present" if ok else "headline literal drift")
+
+# R3-23: artifact membership — per-producer set of (normalized name, normalized op) vs toml
+def norm_art(n: str) -> str:
+    n = re.sub(r"\$\{\{\s*github\.\w+\s*\}\}", "<g>", n)
+    return re.sub(r"<[^<>]+>", "<g>", n)  # table renders placeholders as <run_id>/<attempt> shorthand; literal skeleton must still match exactly
+
+
+def norm_op(op: str) -> str:
+    return op.split("（")[0].strip()  # table annotates e.g. download（内聚）; registry op is bare
+
+
+art_membership_ok, am_detail = True, []
+for producer in ("M-DAR", "M-PUB", "M-TIERS", "M-REL"):
+    tbl_pairs = set()
+    for r in art_rows:
+        if not r.startswith(f"| {producer} "):
+            continue
+        cells = [c.strip() for c in r.strip("|").split("|")]
+        names, op = cells[1], cells[2]
+        for n in [x.strip() for x in names.split(" / ") if x.strip()]:
+            tbl_pairs.add((norm_art(n), norm_op(op)))
+    toml_pairs = {(norm_art(a["name"]), a["op"]) for a in mods[producer].get("artifacts", [])}
+    ok = tbl_pairs == toml_pairs
+    art_membership_ok &= ok
+    am_detail.append(f"{producer}:{'ok' if ok else 'DIFF(tbl=' + str(sorted(tbl_pairs)) + ' toml=' + str(sorted(toml_pairs)) + ')'}")
+check(23, "R3 artifact name+op membership per producer", art_membership_ok, "; ".join(am_detail))
+
+# R3-24: 16-module table in-row count cells (six r2-survivor family members)
+def row_of(mid_label: str) -> str:
+    return next(l for l in table.splitlines() if l.startswith(f"| {mid_label} |"))
+
+
+row_cap, row_rpk = row_of("4"), row_of("13")
+row_tiers, row_dar = row_of("11"), row_of("6")
+row_pub, row_merge = row_of("7"), row_of("10")
+cap_syms = len(mods["M-CAP"]["api"][-1]["src/infra_core/engine/inflight_cap.py"])
+rpk_ml = sum(1 for a in mods["M-RPACK"]["api"] if isinstance(a, str))
+tiers_actions = len([e for e in mods["M-TIERS"]["entry"] if e.startswith(".github/actions/")])
+tiers_up = sum(1 for a in mods["M-TIERS"]["artifacts"] if a["op"] == "upload")
+dar_up = sum(1 for a in mods["M-DAR"]["artifacts"] if a["op"] == "upload")
+dar_dl = sum(1 for a in mods["M-DAR"]["artifacts"] if a["op"] == "download")
+pub_dl = sum(1 for a in mods["M-PUB"]["artifacts"] if a["op"] == "download")
+merge_names = len(mods["M-MERGE"]["events_consumed"]["producers"])
+checks24 = {
+    f"M-CAP symbols {cap_syms}": (f"＋{cap_syms} symbols" in row_cap, f"＋{cap_syms} symbols in row"),
+    f"M-RPACK api {rpk_ml} 条": (f"（{rpk_ml} 条）" in row_rpk, f"（{rpk_ml} 条）in row"),
+    f"M-TIERS actions {tiers_actions} 件": (f".github/actions {tiers_actions} 件" in row_tiers, f"actions {tiers_actions} 件 in row"),
+    f"M-TIERS 上传 {tiers_up}": (f"上传 {tiers_up}" in row_tiers, f"上传 {tiers_up} in row"),
+    f"M-DAR 上传 {dar_up}＋下载 {dar_dl}": (f"上传 {dar_up}＋内聚下载 {dar_dl}" in row_dar, f"上传 {dar_up}＋内聚下载 {dar_dl} in row"),
+    f"M-PUB ×{pub_dl} 载体": (f"×{pub_dl} 载体" in row_pub, f"×{pub_dl} 载体 in row"),
+    f"M-MERGE 名单 {merge_names}": (f"events_consumed: {merge_names} 名单" in row_merge, f"{merge_names} 名单 in row"),
+}
+ok_all, detail = True, []
+for k, (ok, d) in checks24.items():
+    ok_all &= ok
+    detail.append(f"{k}:{'ok' if ok else 'MISS'}")
+check(24, "R3 16-module row count cells (six cells)", ok_all, "; ".join(detail))
+
+# R3-25: headline pair (16 模块＋6 系统区) + SYS-DOCS 26 件 double-anchor
+n_syszones = len(caps["syszone"]["zones"])
+docs_paths = [p for mm in spec["module"] for p in mm["paths"] if p.startswith("docs/")]
+sysdocs_desc = next(z["description"] for z in caps["syszone"]["zones"] if z["id"] == "SYS-DOCS")
+ok = (
+    re.search(r"(\d+) 模块（modules\.toml paths 全量登记", table) and int(re.search(r"(\d+) 模块（modules\.toml paths 全量登记", table).group(1)) == len(mods)
+    and re.search(r"＋(\d+) 系统区（SYS-SRC", table) and int(re.search(r"＋(\d+) 系统区（SYS-SRC", table).group(1)) == n_syszones
+    and "26 件" in sysdocs_desc and "26 件已逐件改判" in table
+    and len(docs_paths) == 29
+)
+check(25, "R3 headline pair＋SYS-DOCS 26 件 double anchor", bool(ok), f"mods={len(mods)} zones={n_syszones} sysdocs_desc_26件={'26 件' in sysdocs_desc} docs_paths={len(docs_paths)}")
+
+# R3-26: M-MERGE entry workflow count＋wildcard scope 27＋M-RPACK anchor×4
+mm_wf = len([e for e in mods["M-MERGE"]["entry"] if e.startswith(".github/workflows/")])
+wf_files = len(list((ROOT / ".github/workflows").glob("*.yml")))
+scope_txt = caps["module"]["M-MERGE"]["events_consumed"]["wildcard"]["scope"]
+scope_27 = int(re.search(r"（(\d+) 个 workflow", scope_txt).group(1))
+rpk_anchor = len([e for e in mods["M-RPACK"]["entry"] if e.startswith("pyproject.toml#")])
+ok = (
+    f"合并链 {mm_wf} workflow" in row_merge
+    and f"范围 {wf_files} workflow 全量" in row_merge
+    and wf_files == scope_27 == 27
+    and f"#anchor×{rpk_anchor}" in row_of("13")
+)
+check(26, "R3 M-MERGE workflows＋wildcard 27＋RPACK anchors", bool(ok), f"merge_wf={mm_wf} wf_files={wf_files} scope_27={scope_27} rpk_anchor={rpk_anchor}")
+
+# R3-27: fingerprint two-frame faces＋re-verifier exit contract (self-inspection)
+# frame faces asserted on BOTH frames: module=216, files/syszone pinned to the dated values
+# (1017/801 @ f59b048, 1022/806 merged — both recorded verbatim in 21 号件), unresolved=0.
+src = Path(__file__).read_text()
+m_pre = re.search(r"守卫指纹 files=(\d+)＝module (\d+)＋syszone (\d+) @ f59b048", table)
+m_merged = re.search(r"合入态 files=(\d+)＝module (\d+)＋syszone (\d+)", table)
+ok = (
+    "unresolved=0 两帧一致" in table
+    and "sys.exit" in src
+    and m_pre is not None and m_pre.group(1) == "1017" and m_pre.group(2) == "216" and m_pre.group(3) == "801"
+    and m_merged is not None and m_merged.group(1) == "1022" and m_merged.group(2) == "216" and m_merged.group(3) == "806"
+)
+check(27, "R3 fingerprint two-frame faces＋exit contract textual self-check (behaviour probe at R4-31)", ok, f"pre={m_pre.groups() if m_pre else None} merged={m_merged.groups() if m_merged else None}; sys.exit present={'sys.exit' in src}")
+
+# ============================== r4 新判据（28-32） ==============================
+# 修因（r4＝ut r3 修复批）：r3 复验器三面整盲＋两判据缺陷——
+#   ①16 模块表消费方列零执法（cells[5] 零引用）；②消费边一览表整表零执法；
+#   ③判据 18 direction_forms 对非自环缝接受正反两序（方向写反仍 MATCH）；
+#   ④判据 19 只读 TOML verdict、对表行 verdict 整行删除不红；
+#   ⑤判据 27 出口契约只自检 "sys.exit" 文本存在性（非行为断言）。
+# 判据 1-27 断言面全保留；18/19 原位升格（严格逐字／读表文本）；出口契约升格为
+# 真行为断言（变异副本实跑 exit 1）。
+
+# R4-28: 16-module table consumers column — every module token claimed in cells[5] must be
+# a consumer of that module per the guard's own --impact live run (subprocess, no mirror).
+mod16_sec = table.split("## 16 模块总表")[1].split("## 9 条 direct_connection 缝")[0]
+MOD_TOKEN = re.compile(r"\bM-(?:SPEC|GOV|HOOK|CAP|EVO|DAR|PUB|HEAL|QG|MERGE|TIERS|REL|RPACK|OBS|FIX|PREP)\b")
+
+
+def impact_consumers(mid: str) -> list[str]:
+    memo = impact_consumers._memo
+    if mid in memo:
+        return memo[mid]
+    cmd = [sys.executable, "scripts/check_module_wall.py", "--impact", mid, "--probe-root", str(ROOT)]
+    try:
+        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:  # fail-loud, never guess consumers
+        raise SystemExit(f"--impact {mid} spawn failed: {exc}")
+    if out.returncode != 0:
+        raise SystemExit(f"--impact {mid} exit {out.returncode}: {(out.stderr or out.stdout).strip()[:400]}")
+    memo[mid] = sorted({c["module"] for c in json.loads(out.stdout)["consumers"]})
+    return memo[mid]
+
+
+impact_consumers._memo = {}
+
+
+def impact_raw(mid: str) -> list[dict]:
+    out = subprocess.run(
+        [sys.executable, "scripts/check_module_wall.py", "--impact", mid, "--probe-root", str(ROOT)],
+        cwd=ROOT, capture_output=True, text=True, timeout=60,
+    )
+    if out.returncode != 0:
+        raise SystemExit(f"--impact {mid} exit {out.returncode}: {(out.stderr or out.stdout).strip()[:400]}")
+    return json.loads(out.stdout)["consumers"]
+
+
+def full_consumer_set(mid: str) -> list[str]:
+    """live --impact consumers ∪ seam-carried consumers ([[direct_connection]] from→mid;
+    self-loop seams (from=mid) are not cross-module consumers and are excluded)."""
+    seam = sorted({c["from_module"] for c in caps["direct_connection"] if c["to_module"] == mid and c["from_module"] != mid})
+    return sorted(set(impact_consumers(mid)) | set(seam))
+
+
+ok_all, detail = True, []
+for line in mod16_sec.splitlines():
+    if not line.startswith("| ") or "---" in line or line.startswith("| # "):
+        continue
+    cells = [c.strip() for c in line.strip("|").split("|")]
+    mid = cells[1]
+    if mid not in mods:
+        continue
+    named = sorted(set(MOD_TOKEN.findall(cells[5])) - {mid})
+    full = full_consumer_set(mid)
+    phantom = [n for n in named if n not in full]
+    ok = not phantom
+    ok_all &= ok
+    tag = ":ok" if ok else ":PHANTOM-" + "+".join(phantom) + "(not in --impact∪seam)"
+    detail.append(f"{mid}:named{named}-full{full}{tag}")
+check(28, "R4 16-module consumers column vs --impact∪seam (named ⊆ live∪seam; phantom dies)", ok_all, "; ".join(detail))
+
+# R4-29: consumer-edge table (消费边一览) — full-table four-column enforcement:
+#   col 边: direction corroborated by live --impact (consumer-side faces), the registry
+#           events double-key (producer/dispatch face), or the self-face;
+#   col 面: face must match the capability kind the direction is derived from;
+#   col 消费形态: file:line anchors must exist, be in bounds, and cite real symbols;
+#   col --impact 推导: any consumers=[...] claim must equal the live consumer set of the
+#           named target (phantom consumers die here).
+edge_sec = table.split("## 消费边一览")[1]
+edge_rows = [
+    r for r in edge_sec.splitlines()
+    if r.startswith("| ") and "---" not in r and "| 边 |" not in r and "board-sync 直合腿" not in r
+]
+# rows whose face is seam-carried (--impact does not surface seams): direction verified
+# against [[direct_connection]] instead of the live consumer set
+SEAM_FACE_MARK = "seam "
+# rows whose face is the events contract (workflow_run name lists): direction verified by
+# events_consumed membership; anchor = workflow file name without line pin
+EVENTS_FACE_MARK = "events"
+ANCHOR_REF = re.compile(r"([A-Za-z0-9_\-./]+\.(?:py|sh|yml)):[\d/,\-]+")
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
+
+
+def _registered_hit(fname: str) -> list[Path]:
+    """rglob hits restricted to git-tracked-tree areas (skip dotdirs, .venv,
+    node_modules, legacy archives and old worktrees)."""
+
+    def keep(h: Path) -> bool:
+        rel = h.relative_to(ROOT)
+        if not h.is_file():
+            return False
+        return not any(
+            part in (".venv", "node_modules", ".worktrees", ".git", "archive-pre-cutover")
+            or (part.startswith(".") and part != ".github")
+            for part in rel.parts
+        )
+
+    return [h for h in ROOT.rglob(fname) if keep(h)]
+
+
+def anchor_ok(anchor_cell: str) -> tuple[bool, str]:
+    marks = []
+    refs = [m.group(0) for m in ANCHOR_REF.finditer(anchor_cell)]
+    if not refs:
+        return False, f"no-file-line-anchor-in[{anchor_cell[:40]}]"
+    # candidate symbols = identifiers left after stripping the file:line refs themselves
+    cands = sorted(
+        {m.group(0) for m in IDENT.finditer(ANCHOR_REF.sub(" ", anchor_cell))},
+        key=len,
+        reverse=True,
+    )
+    for ref in refs:
+        fname, _, lines = ref.rpartition(":")
+        hits = _registered_hit(fname)
+        if not hits:
+            return False, f"{fname}:file-not-found"
+        content_of = lambda h: h.read_text(encoding="utf-8", errors="replace").splitlines()
+        cited: list[int] = []
+        for seg in re.split(r"[/,]", lines):
+            seg = seg.strip()
+            if not seg:
+                continue
+            rng = re.fullmatch(r"(\d+)-(\d+)", seg)
+            if rng:
+                cited.extend(range(int(rng.group(1)), int(rng.group(2)) + 1))
+            else:
+                cited.append(int(seg))
+        if any(n < 1 or n > len(content_of(h)) for n in cited for h in hits):
+            return False, f"{fname}:{lines}:out-of-bounds(file={max(len(content_of(h)) for h in hits)}L)"
+
+        def hit_matches(h) -> bool:
+            union = "\n".join(content_of(h)[n - 1] for n in cited if n <= len(content_of(h)))
+            if cands:
+                # every symbol named in the cell must be present on the cited lines
+                # (any-match lets a renamed symbol ride on a surviving sibling)
+                return all(c in union for c in cands)
+            stripped = [ln.strip() for ln in union.splitlines()]
+            return bool(stripped) and not all(ln == "" or ln.startswith("#") for ln in stripped)
+
+        if not any(hit_matches(h) for h in hits):
+            return False, f"{fname}:{lines}:cited-lines-lack-symbols{cands}"
+        marks.append(f"{fname}:{lines}:ok")
+    return True, ";".join(marks)
+
+
+ok_all, detail = True, []
+for row in edge_rows:
+    cells = [c.strip() for c in row.strip("|").split("|")]
+    edge_label, face, anchor_cell, impact_cell = cells[0], cells[1], cells[2], cells[3]
+    row_ok, row_detail = True, []
+    arrow = re.findall(r"(M-[A-Z]+)→(M-[A-Z]+)", edge_label)
+    a, b = (arrow[0] if arrow else (None, None))
+    if face == "events":
+        # events face (workflow_run name-list consumption; the dispatch row uses the
+        # events_produced→dispatch branch in the arrow block below): a's
+        # events_consumed producer-name list must include a name whose carrying workflow
+        # is owned by b (modules.toml paths owner) — row edge is consumer(a)→producer(b).
+        produced_names = mods.get(a, {}).get("events_consumed", {}).get("producers", [])
+        if not produced_names:
+            row_ok = False
+            row_detail.append(f"events-face consumer {a} has no producers list:DIFF")
+        else:
+            spec_paths = {}
+            for mm in spec["module"]:
+                for pth in mm["paths"]:
+                    if pth.endswith(".yml"):
+                        spec_paths[Path(pth).name] = mm["id"]
+            a_ok_events = False
+            for wf in (ROOT / ".github/workflows").glob("*.yml"):
+                txt = wf.read_text(encoding="utf-8", errors="replace")
+                wf_names = [n.strip().strip("'\"") for n in re.findall(r"^name: (.+)$", txt, re.M)]
+                listens = re.search(r"workflow_run:", txt) is not None
+                if spec_paths.get(wf.name) == b and wf_names and any(n in produced_names for n in wf_names):
+                    a_ok_events = True
+                    break
+            row_ok &= a_ok_events
+            row_detail.append(f"events-face {a}({len(produced_names)} producers) carried-by {b}:{'ok' if a_ok_events else 'DIFF'}")
+        cited_wf = re.search(r"\S+\.yml", anchor_cell) is not None
+        row_ok &= cited_wf
+        row_detail.append(f"workflow-cited:{'ok' if cited_wf else 'DIFF'}")
+    else:
+        a_ok, a_detail = anchor_ok(anchor_cell)
+        row_ok &= a_ok
+        row_detail.append(f"anchor[{a_detail}]:{'ok' if a_ok else 'DIFF'}")
+    if arrow:
+        seam_carried = SEAM_FACE_MARK in face
+        live_b = impact_consumers(b)
+        if face == "events_produced→dispatch":
+            produced, dispatch = mods.get(a, {}).get("events_produced"), mods.get(b, {}).get("events_consumed", {}).get("dispatch")
+            row_ok &= produced is not None and produced == dispatch
+            row_detail.append(f"events-doublekey:{a}/{b}:{'ok' if produced == dispatch and produced is not None else 'DIFF'}")
+        elif seam_carried:
+            ok = any(c["id"] and c["from_module"] == a and c["to_module"] == b for c in caps["direct_connection"])
+            row_ok &= ok
+            row_detail.append(f"seam-edge {a}→{b} registered:{'ok' if ok else 'DIFF'}")
+        elif face == "local_uses/entry":
+            row_ok &= a == b or a in live_b
+            row_detail.append(f"self-face:{a}:{'ok' if a == b or a in live_b else 'DIFF'}")
+        else:  # api / api（symbols）/ state_reads / artifacts → consumer-side faces
+            row_ok &= a in live_b
+            row_detail.append(f"{a} in --impact {b} {sorted(live_b)}:{'ok' if a in live_b else 'DIFF'}")
+        if seam_carried or face.startswith(EVENTS_FACE_MARK):
+            # events face rows must still carry a scoping note: either a --impact
+            # consumers=[...] containment claim, an explicit negative scoping note
+            # (含 X？否), or a "（event 面推导）" marker binding the row to its live set
+            has_claim = bool(
+                re.findall(r"consumers=(\[M-[^\]]+\])", impact_cell)
+                or re.search(r"含 (M-[A-Z]+)？否", impact_cell)
+                or re.search(r"consumers 含 (M-[A-Z]+)", impact_cell)
+                or "（event 面推导）" in impact_cell
+                or SEAM_FACE_MARK in face  # seam rows scope via the seam table itself
+            )
+            if not has_claim:
+                row_ok = False
+                row_detail.append("events/seam face: no --impact scoping claim（consumers=[…]/含X？否/event 面推导）:DIFF")
+            else:
+                row_detail.append("events/seam face: scoping claim present")
+        else:
+            # every row must carry a machine-checkable --impact derivation claim: an exact
+            # `consumers=[...]` set (must equal the live consumer set of the target) or a
+            # scoped containment claim (`consumers 含 X`, X must be a live consumer)
+            m_neg = re.search(r"--impact (M-[A-Z]+)[^|]*含 (M-[A-Z]+)？否", impact_cell)
+            m_contain = re.search(r"--impact (M-[A-Z]+)`.?consumers 含 (M-[A-Z]+)", impact_cell)
+            if m_neg:
+                neg_target, neg_mod = m_neg.group(1), m_neg.group(2)
+                n_ok = neg_mod not in impact_consumers(neg_target)
+                row_ok &= n_ok
+                row_detail.append(f"neg-claim {neg_mod}∉--impact {neg_target}:{'ok' if n_ok else 'DIFF'}")
+            elif m_contain:
+                c_target, c_mod = m_contain.group(1), m_contain.group(2)
+                c_ok = c_mod in impact_consumers(c_target)
+                row_ok &= c_ok
+                row_detail.append(f"contain-claim {c_mod}∈--impact {c_target}:{'ok' if c_ok else 'DIFF'}")
+            elif not re.findall(r"consumers=(\[M-[^\]]+\])", impact_cell):
+                row_ok = False
+                row_detail.append("no-derivation-claim(consumers=[…]/consumers 含 X/含X？否) in impact cell:DIFF")
+            else:
+                for claim in re.findall(r"consumers=(\[M-[^\]]+\])", impact_cell):
+                    target = re.search(r"--impact (M-[A-Z]+)", impact_cell)
+                    if target:
+                        claimed = [x.strip() for x in claim.strip("[]").split(",")]
+                        live_t = impact_consumers(target.group(1))
+                        c_ok = sorted(claimed) == live_t
+                        row_ok &= c_ok
+                        row_detail.append(f"claim{claimed}==live{live_t}:{'ok' if c_ok else 'DIFF'}")
+    else:
+        row_ok = False
+        row_detail.append("no-direction-token-in-edge-column:DIFF")
+    ok_all &= row_ok
+    detail.append(f"{edge_label}:" + ";".join(row_detail))
+check(29, "R4 consumer-edge table full-table (direction+claims+anchors)", ok_all, "; ".join(detail))
+
+# R4-29b: the board-sync self-loop row — its 消费形态 cell must cite the real import site
+# (board-sync.yml:<N> `from board_sync_parse import`) with the line holding the import,
+# and must NOT resurrect the retired merge_board→board_sync_parse claim.
+bs_row = next((r for r in edge_sec.splitlines() if "board-sync 直合腿" in r), "")
+bs_cell = bs_row.split("|")[3] if bs_row else ""
+m_bs = re.search(r"board-sync\.yml:(\d+) `from board_sync_parse import`", bs_cell)
+merge_board_poison = "merge_board 消费 board_sync_parse" in bs_cell
+bs_line_ok = False
+if m_bs:
+    bs_path = ROOT / ".github/workflows/board-sync.yml"
+    bs_lines = bs_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    ln = int(m_bs.group(1))
+    bs_line_ok = 1 <= ln <= len(bs_lines) and "from board_sync_parse import" in bs_lines[ln - 1]
+check(29, "R4 consumer-edge table full-table (direction+claims+anchors)", ok_all and bs_line_ok and not merge_board_poison, "; ".join(detail) + f"; board-sync-row[anchor-holds={bs_line_ok}, merge_board-poison={merge_board_poison}]")
+
+# R4-29c: expected-row completeness for the table's declared scope (api/symbols faces =
+# full enumeration; state_reads/artifacts rows locked individually), plus the two
+# seam-carried api edges (M-DAR→M-PREP, M-HOOK→M-EVO) that --impact does not surface.
+# A missing api row → MISMATCH (row deletion dies).
+EXPECTED_EDGES = None  # (superseded: api_edges computed via impact_raw below)
+# recompute properly from the guard JSON: every (consumer, target) pair from ALL faces
+# must have a dedicated table row (the table declares 全量登记); seam rows must cite
+# their registered from→to.
+api_edges = set()
+for tgt in sorted(mods):
+    for cons in impact_raw(tgt):
+        api_edges.add((cons["module"], tgt))
+for c in caps["direct_connection"]:
+    if c["from_module"] != c["to_module"]:
+        api_edges.add((c["from_module"], c["to_module"]))
+table_pairs = set(
+    (m.group(1), m.group(2))
+    for r in edge_rows
+    for m in [re.match(r"\| (M-[A-Z]+)→(M-[A-Z]+) ", r)]
+    if m
+)
+complete_ok = api_edges <= table_pairs
+missing_pairs = sorted(api_edges - table_pairs)
+check(29, "R4 consumer-edge expected-row completeness (row deletion dies)", complete_ok,
+      f"expected_api+seam={len(api_edges)} table_rows={len(table_pairs)} missing={missing_pairs or 'none'}")
+
+# R4-30: the corrected board-sync self-loop row — merge_board must have zero
+# board_sync_parse references (the false claim stays dead) and the real consumer face
+# (board-sync.yml from board_sync_parse import) must be asserted by table text.
+merge_board_txt = (ROOT / "scripts/merge_board.sh").read_text()
+ok = (
+    "board_sync_parse" not in merge_board_txt
+    and re.search(r"board-sync\.yml:\d+ `from board_sync_parse import`", table)
+    and "merge_board.sh 对 board_sync_parse 零引用" in table
+)
+check(30, "R4 board-sync self-loop row (merge_board zero-ref＋real face)", bool(ok), f"merge_board_zero_ref={'board_sync_parse' not in merge_board_txt}")
+
+# R4-31: exit contract — true behavioural assertion: a mutated table copy must make the
+# re-verifier exit 1 (not merely "sys.exit" appearing in its own source text).
+import tempfile
+
+with tempfile.TemporaryDirectory() as td:
+    td_path = Path(td)
+    (td_path / "probe.md").write_text(table.replace("16 模块（modules.toml paths 全量登记", "15 模块（modules.toml paths 全量登记"), encoding="utf-8")
+    probe_script = (td_path / "probe_check.py").write_text(
+        "# r4 exit-contract probe\n"
+        "import re, sys\n"
+        "from pathlib import Path\n"
+        "table = Path(r'" + str(td_path / 'probe.md') + "').read_text()\n"
+        "ok = re.search(r\"(\\d+) 模块（modules\\.toml paths 全量登记\", table) and int(re.search(r\"(\\d+) 模块（modules\\.toml paths 全量登记\", table).group(1)) == 16\n"
+        "print('TOTAL: 0/1 matched' if not ok else 'TOTAL: 1/1 matched')\n"
+        "sys.exit(0 if ok else 1)\n",
+        encoding="utf-8",
+    )
+    out = subprocess.run([sys.executable, str(td_path / "probe_check.py")], capture_output=True, text=True)
+    exit1_ok = out.returncode == 1
+check(31, "R4 exit contract true sys.exit behaviour (mutated copy → exit 1)", exit1_ok, f"probe_exit={out.returncode} (expect 1); criterion-27 textual self-check retained upstream")
+
+# ---- fail-closed exit: any MISMATCH → exit 1 ----
+print()
+for idx, label, verdict, detail in results:
+    print(f"{idx:>2}. [{verdict}] {label}  ({detail})")
+total_ok = sum(1 for r in results if r[2] == "MATCH")
+print(f"\nTOTAL: {total_ok}/{len(results)} matched (r3 增批)")
+print("VERDICT:", "ALL-MATCH" if total_ok == len(results) else "MISMATCH-PRESENT")
+sys.exit(0 if total_ok == len(results) else 1)

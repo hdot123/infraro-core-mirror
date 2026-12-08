@@ -1,0 +1,39 @@
+# 交付轮终局回读 · zombie-revocations（2026-11-20T20:37Z，本地时 2026-11-21）
+执行 worker session：e16a1448-f3de-4d29-bf7b-30ce209bdb29｜基线 origin/main: 7e41d9544c2462559335efbff7dd38d154aaa3ea
+本文件为 PR 交付批落账前的最后一轮回读快照（VAL-KEY-004 终态证明，回读序时逐笔留档）。
+
+== 回读① gh secret list（2026-11-20T20:37:33Z，10 名，期望零 GATEWAY_GW_TOKEN） ==
+BOARD_TOKEN	2026-11-07T00:34:13Z
+CCR_READER_TOKEN	2026-11-12T04:14:20Z
+DISPATCH_STAMP_KEY	2026-11-12T06:32:21Z
+DISPATCH_TOKEN	2026-11-08T16:08:27Z
+DROID_REVIEW_RESOLVE_PAT	2026-10-02T12:23:30Z
+FACTORY_API_KEY	2026-09-12T20:49:45Z
+GO_GITHUB_RUN_TOKEN	2026-09-21T05:21:50Z
+LINEAR_API_KEY	2026-10-06T23:11:10Z
+MERGE_TOKEN	2026-11-08T16:01:21Z
+WORKER_CI_KEY	2026-10-12T21:09:28Z
+-- GW 缺席判定 --
+grep -c GATEWAY_GW_TOKEN → 0（grep exit=1）＝缺席保持，打不开证明成立
+-- 在役钥匙全数在位（10 名与台账 10 把一一对应）--
+
+== 回读② webhook 路由矩阵（2026-11-20T20:37:34Z，无认证探针：门完好＝规则不满足，零脚本执行） ==
+POST /hooks/ci-complete → HTTP 200（trigger rules not satisfied，路由在位）
+POST /hooks/release-broadcast → HTTP 404（无路由对应，死腿退役保持）
+stderr 对账（同秒日志行）:
+[webhook] 2026/11/21 04:37:34 [d6ef4c] ci-complete got matched, but didn't get triggered because the trigger rules were not satisfied
+[webhook] 2026/11/21 04:37:34 [d6ef4c] 200 | 30 B | 564.791µs | 127.0.0.1:5555 | POST /hooks/ci-complete
+[webhook] 2026/11/21 04:37:34 [dd3b0e] incoming HTTP POST request from 127.0.0.1:63950
+[webhook] 2026/11/21 04:37:34 [dd3b0e] 404 | 15 B | 109µs | 127.0.0.1:5555 | POST /hooks/release-broadcast
+
+== 回读③ hooks.json 验签值面（X-Release-Token 缺席） ==
+grep -c X-Release-Token ~/.factory/webhook/hooks.json → 0（grep exit=1）＝配置缺席保持
+当前 hooks 条目 ids（6）: linear-to-droid / wiki-refresh / ci-failed / factory-errors / posthog-error / ci-complete
+
+== 回读④ 消费面零引用（origin/main 7e41d95 树，固定串） ==
+git grep -F GATEWAY_GW_TOKEN origin/main -- .github/workflows/ scripts/ src/ actions/ → 0 行
+git grep -il GATEWAY_GW_TOKEN -- .github/workflows/ → 零命中（grep exit=1，含大小写不敏感复核）
+
+== 结论 ==
+两笔授权内作废（VAL-KEY-002 GW secret 删除／VAL-KEY-003 X-Release-Token 死腿退役）终态全部保持：
+「打不开」缺席证明逐项在案；其余路由存活；在役钥匙零触碰。

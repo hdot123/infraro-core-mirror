@@ -1,0 +1,5 @@
+# 正向对照探针（VAL-M3-001 绿腿，2026-11-25）：同形态载荷改走符号级登记面在册符号 extract_infra_ids
+# 命令: python3 scripts/check_module_wall.py --full-repo（真树 ci.yml 临时注入登记符号载荷后）
+exit=0
+mode=full-repo root=/Users/[USER]/infraro-core files=1108 refs_scanned=450 resolved(module=216 syszone=892 unresolved=0) violations=0
+clean

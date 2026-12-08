@@ -1,0 +1,3 @@
+FAILED tests/test_api_collab_contract.py::test_real_tree_local_uses_all_registered
+FAILED tests/test_api_collab_contract.py::test_negative_bad_probe_classification_shape_rejected
+========================= 50 failed, 9 passed in 6.17s =========================

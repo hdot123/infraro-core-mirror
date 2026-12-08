@@ -1,0 +1,26 @@
+{
+  "Response": {
+    "RequestId": "9f320428-66f6-4663-b064-c38e9efe3014",
+    "TotalCount": 1,
+    "Triggers": [
+      {
+        "AddTime": "2026-10-24 20:10:03",
+        "AvailableStatus": "Available",
+        "BindStatus": "on",
+        "BoundResources": "",
+        "CustomArgument": "",
+        "Description": "",
+        "Enable": 1,
+        "InstanceStatus": "",
+        "ModTime": "2026-10-24 20:10:03",
+        "Qualifier": "$DEFAULT",
+        "ResourceId": "qcs::scf:jp:uin/100000611594:function/webhook-topology/SCF-timer-1792843769",
+        "TriggerAttribute": "single",
+        "TriggerDesc": "{\"cron\":\"0 0 */1 * * * *\"}",
+        "TriggerId": 390077,
+        "TriggerName": "SCF-timer-1792843769",
+        "Type": "timer"
+      }
+    ]
+  }
+}

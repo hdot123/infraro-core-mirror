@@ -1,0 +1,45 @@
+# 71 号件——退役路径缺位探针（union tree a938fce，M2 prq 退役 + 全 M3 批联合终态）
+date: 2026-11-25T09:31Z
+
+== $test ! -e scripts/pr_queue_controller.sh ==
+ABSENT (exit 0) — 退役本体缺位确认
+== $test ! -e .github/workflows/pr-queue-controller.yml ==
+ABSENT (exit 0) — 退役本体缺位确认
+== $test ! -e tests/test_pr_queue_controller.py ==
+ABSENT (exit 0) — 退役本体缺位确认
+
+== 删除提交追溯（git log --diff-filter=D）==
+-- scripts/pr_queue_controller.sh --
+d4a13ab feat(wall): droid-review 调用面统一登记——三链入 v5 调用者键＋engine 内部零 diff（step5-m2-droid-review-call-surface） (#850)
+-- .github/workflows/pr-queue-controller.yml --
+d4a13ab feat(wall): droid-review 调用面统一登记——三链入 v5 调用者键＋engine 内部零 diff（step5-m2-droid-review-call-surface） (#850)
+-- tests/test_pr_queue_controller.py --
+d4a13ab feat(wall): droid-review 调用面统一登记——三链入 v5 调用者键＋engine 内部零 diff（step5-m2-droid-review-call-surface） (#850)
+
+== LB1: 旧 extract_linkback 自写副本体缺位 ==
+-- scripts/check_pr_ref_consistency.py 委托形态（现场行）--
+10:``evolution_utils.extract_linkback_anchor`` (step5 M2 dedup, VAL-M2-003);
+52:_extract_linkback_anchor: Callable[[str], str | None] | None = None
+96:def extract_linkback_from_comments(comments_text: str) -> str | None:
+100:    ``evolution_utils.extract_linkback_anchor`` (registered api face
+101:    ``infra_core.engine.evolution_utils``). The former local copy of the
+112:    global _extract_linkback_anchor
+113:    if _extract_linkback_anchor is None:
+115:            from infra_core.engine.evolution_utils import (
+-- 旧三层 regex 自写体 rg（应在脚本零命中）--
+rg-exit=1 (1=零命中,旧副本体不可直连)
+== 字节孪生面补探针（union 树；governance/MPUB 吸收态一致性）==
+a993352ceed1821bab80ee3f9bb354d980f23cf640583bfcb5e24f0db997898b  actions/governance-check/governance_check.py
+a993352ceed1821bab80ee3f9bb354d980f23cf640583bfcb5e24f0db997898b  src/infra_core/governance.py
+（两行哈希一致=governance 判定体字节孪生在 union 保持）
+actions/droid-review-aggregate/module_resolution.py
+scripts/module_resolution.py
+dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e  actions/droid-review-aggregate/module_resolution.py
+dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e  scripts/module_resolution.py
+（哈希一致=mpub 共享解析器分发包平铺副本一致）
+== 字节孪生哈希对（实测）==
+governance: a993352ceed1821bab80ee3f9bb354d980f23cf640583bfcb5e24f0db997898b（两载体一致）
+mpub module_resolution: dfc70165a668296592f40e7cc78c368750294d0a41c45816d33cb2c4c6cdb35e（两载体一致）
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

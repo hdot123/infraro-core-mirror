@@ -1,0 +1,18 @@
+# A7 呈裁面只读盘点：1P vault sever（ozqqpvh5）GitHub 族条目在位确认
+盘点时点(UTC): 2026-11-20T19:17:00Z｜通道: 1password-connect MCP 只读（条目名/元数据，零值面）
+本 mission 授权面不含 1P revoke——5 条僵尸条目全部在位未动，呈大哥裁（A7）。
+
+| 条目名 | 1P item id | updated_at | 呈裁定位 |
+|---|---|---|---|
+| GitHub / hdot123 / Personal Access Token | 74dnxrf4f2 | 2026-09-03 | 僵尸候选（P9 T3） |
+| GitHub- GitHub OAuth App | yu422nbnwa | 2026-09-04 | 僵尸候选（P9 T2） |
+| github-drive-backup | 7kcu7rgmrl | 2026-08-24 | 僵尸候选（P9 T3） |
+| GitHub-PAT-h0-diag-throwaway | lu7zau56t7 | 2026-09-29 | 僵尸候选（P9 T2，链亡 40+ 天） |
+| GitHub-PAT-dispatch-token-automerge | vpwoong4ah | 2026-10-13 | automerge 同值性案（P9 EXEC-3，随 A3 裁） |
+
+# 其余 PAT 类在役条目（不在呈裁删除名单，仅对账在位）：
+| GitHub-PAT-autoresolve-infraro-core-专用… | avsp6x77 | 2026-10-01 | 现役休眠（DROID_REVIEW_RESOLVE_PAT 同值） |
+| GitHub-PAT-ghproxy-mirror-readonly | r47xd7edzn | 2026-09-04 | 现役（cf/gh-proxy） |
+| GitHub-PAT-dispatch-infraro-core | zqedhjcjwm | 2026-09-13 | 现役改能力（DISPATCH_TOKEN 同值） |
+| GitHub-PAT-A-Z | qc4ug2e3yz | 2026-09-19 | 引擎白名单（P9 T4 收窄待裁） |
+| GitHub / hdot123/gitlab-ci-release-sync / PAT | rv6wgrnn | 2026-08-24 | 现役（release 面） |

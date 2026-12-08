@@ -1,0 +1,18 @@
+# crosswalk verify ＋ selftest（TOML 抽样行入表重渲染后，2026-11-24）
+
+## render
+rendered: evidence/step4-api-wall/closeout/11-crosswalk-table.md (135 lines in generated block)
+exit: 0
+
+## verify
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+exit: 0
+
+## selftest
+selftest[count-cell-drift]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[event-carrier-fake-anchor]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[seam-direction-reversal]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[impl-anchor-drift]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest[caller-authz-cell-tamper]: CAUGHT（篡改文本 ≠ 渲染输出 → verify exit 1 路径）
+selftest: PASS — 全部已知坏 fixture 被结构性捕获（verify 对其 exit 1）
+exit: 0

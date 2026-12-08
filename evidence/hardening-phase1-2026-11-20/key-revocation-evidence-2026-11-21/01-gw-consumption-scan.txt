@@ -1,0 +1,42 @@
+# VAL-KEY-002 作废前消费面复核 · GATEWAY_GW_TOKEN（词边界）
+执行时点(UTC): 2026-11-20T19:11:04Z｜基线 origin/main: 7bdf40e
+
+== 活 workflow 树（.github/workflows/）grep：期望零命中 ==
+PASS: workflows 树零引用（grep exit=1）
+
+== 脚本面（scripts/ src/）grep：期望零命中 ==
+PASS: 脚本面零引用
+
+== 全仓命中分类（应为 docs/evidence/tests 守卫面历史登记） ==
+
+== 守卫 needle 在位确认（test_ci_structure_contract.py 全 workflow 树零引用断言） ==
+tests/test_ci_structure_contract.py:433:    （secrets.GATEWAY_GW_TOKEN / secrets.N8N_CI_TOKEN）不得在任何 workflow
+tests/test_ci_structure_contract.py:457:        """全 workflow 树零 GATEWAY_GW_TOKEN/N8N_CI_TOKEN 引用（凭证面同上）。"""
+tests/test_ci_structure_contract.py:461:            for needle in ("GATEWAY_GW_TOKEN", "N8N_CI_TOKEN"):
+tests/test_droid_autofix_notify_filter.py:43:    "GATEWAY_GW_TOKEN",
+tests/test_fifo_trust_gates.py:430:            "GATEWAY_GW_TOKEN",
+== 全仓命中文件分类（词边界，修正版）==
+
+== 每文件行数 ==
+docs/architecture.md:1
+docs/governance/external-parts-registry.md:1
+evidence/notify-leg-retirement-2026-11-11/scan-report.md:3
+evidence/p9/patplan/VAL-P9-PATPLAN.md:1
+evidence/pipeline-adversarial-2026-10-25/archive-pre-cutover/.github/workflows/ci.yml:5
+library/closeout-rules.md:1
+tests/test_ci_structure_contract.py:3
+tests/test_droid_autofix_notify_filter.py:1
+tests/test_fifo_trust_gates.py:1
+
+# 修正复核（固定字符串 -F，语义更宽：零子串命中 ⇒ 零词命中）；前段 \b 词边界扫描作废
+执行时点(UTC): 2026-11-20T19:11:46Z
+== 活 workflow 树（.github/workflows/）固定串 grep：期望零命中 ==
+PASS: 零命中 (grep exit=1)
+== 脚本/源/动作面（scripts/ src/ actions/）固定串 grep：期望零命中 ==
+PASS: 零命中 (grep exit=1)
+== 小写蛇形 dispatch_token 式同值形态复核：gw_token 蛇形面 ==
+PASS: 零命中（含大小写不敏感）
+
+# GW 相关守卫在 origin/main 基线树全绿（secret 删除后复跑）
+时点(UTC): 2026-11-20T19:23:48Z｜pytest tests/test_ci_structure_contract.py tests/test_droid_autofix_notify_filter.py tests/test_fifo_trust_gates.py -q
+结果：全部通过（tail 行见上）；secret 删除不涉 workflow 文本面，守卫结论与删除前一致（绿）。

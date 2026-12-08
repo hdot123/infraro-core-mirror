@@ -1,0 +1,19 @@
+FAILED tests/test_api_b3_contract.py::test_mixed_change_with_declaration_green_and_recorded
+FAILED tests/test_api_b3_contract.py::test_guard_uses_shared_resolver - Asser...
+FAILED tests/test_api_b3_contract.py::test_external_faces_entries_shape - Key...
+FAILED tests/test_api_b3_contract.py::test_sysdocs_count_reconciliation - Ass...
+FAILED tests/test_api_b3_contract.py::test_nine_seams_each_have_review_record
+FAILED tests/test_api_b3_contract.py::test_exempt_zone_reverse_validation_red_on_dead_entry
+FAILED tests/test_api_b3_contract.py::test_sysdocs_twenty_six_files_all_reassigned
+FAILED tests/test_api_b3_contract.py::test_shared_resolver_module_exists_and_stdlib_only
+FAILED tests/test_api_b3_contract.py::test_seam_review_verdicts_all_maintain
+FAILED tests/test_api_b3_contract.py::test_pending_exceptions_registry_has_mpub_entry
+FAILED tests/test_api_b3_contract.py::test_mixed_change_without_declaration_red
+FAILED tests/test_api_b3_contract.py::test_shared_resolver_semantics - FileNo...
+FAILED tests/test_api_b3_contract.py::test_external_faces_table_exists - Asse...
+FAILED tests/test_api_b3_contract.py::test_sysdocs_zone_retains_no_tracked_files
+FAILED tests/test_api_b3_contract.py::test_check_fix_has_test_in_registry_faces
+FAILED tests/test_api_b3_contract.py::test_guard_module_resolution_still_fail_loud
+FAILED tests/test_api_b3_contract.py::test_shared_resolver_parity_full_tree
+FAILED tests/test_api_b3_contract.py::test_exempt_zones_no_dead_entries - Ass...
+========================= 18 failed, 4 passed in 3.03s =========================

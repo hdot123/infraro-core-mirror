@@ -1,0 +1,8 @@
+M	docs/specs/module-capabilities.toml
+M	docs/specs/modules.toml
+M	evidence/step3-modularization/baseline-fingerprints/M-EVO.json
+M	evidence/step3-modularization/baseline-fingerprints/M-GOV.json
+M	evidence/step3-modularization/baseline-fingerprints/M-SPEC.json
+M	evidence/step3-modularization/baseline-fingerprints/summary.json
+M	tests/test_module_capabilities_contract.py
+M	tests/test_modules_toml_contract.py

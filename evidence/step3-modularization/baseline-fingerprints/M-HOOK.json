@@ -1,0 +1,128 @@
+{
+  "module": "M-HOOK",
+  "paths": [
+    "webhook-scripts/",
+    "src/infra_core/engine/anchor_gate.py",
+    "src/infra_core/engine/extract_anchor.py"
+  ],
+  "file_count": 27,
+  "files": [
+    {
+      "path": "src/infra_core/engine/anchor_gate.py",
+      "sha256": "74e54c928fc07d17492992ac1590c999e6944db55172621ddffe27e8b9692998"
+    },
+    {
+      "path": "src/infra_core/engine/extract_anchor.py",
+      "sha256": "9799a2de05f02147d0eecf297f07607df503717ca9419654a42463c9ad182690"
+    },
+    {
+      "path": "webhook-scripts/MANIFEST.sh",
+      "sha256": "6e192b0907ecf57fb4262da99864cf8a2cfa948348a15c3a7d4b98df7bd21169"
+    },
+    {
+      "path": "webhook-scripts/ci-failed.sh",
+      "sha256": "eab72b641437415220c61e395330eb8af1598ac2e19ac3524cee9589642e3eca"
+    },
+    {
+      "path": "webhook-scripts/ci-timeout-watchdog.sh",
+      "sha256": "236f9895d91c6b86fbd1c65f36bf92a90ed239ea3f0c6f86ec24ad119e08083b"
+    },
+    {
+      "path": "webhook-scripts/drift-gate.sh",
+      "sha256": "50a849263c1bce8b468c7d7ac4b4ec56e5704739ad17132767f3e3ec3a771109"
+    },
+    {
+      "path": "webhook-scripts/gateway-patrol.sh",
+      "sha256": "9c2bd36f6022289f031de9b16ad9a2df0d55b67ce42d755177860637d651e0e5"
+    },
+    {
+      "path": "webhook-scripts/lib/dispatch-ledger.sh",
+      "sha256": "504c399d50d9e1aef63249e35039e1b88e9e29c1bbce85760940a0996b8ee200"
+    },
+    {
+      "path": "webhook-scripts/lib/evolution-channel.sh",
+      "sha256": "ebb8321f8e72bc3e030f693b17112693076a820faec40d51ac87ac10fcbeeeba"
+    },
+    {
+      "path": "webhook-scripts/lib/evolution-guard.sh",
+      "sha256": "ca70d218f3c9495a98f46ca46e99104832409f0b2e2b9bdf3905d6b250ab16f9"
+    },
+    {
+      "path": "webhook-scripts/lib/linear-queue.sh",
+      "sha256": "02164d3d09447dc4ddaf6d0139849034cfd4003a684d56569aab32ddf2fa424c"
+    },
+    {
+      "path": "webhook-scripts/lib/op-mcp.sh",
+      "sha256": "0a290f25fe76efb6bd3880b7d464568e21f6524c6a7947c6d0ea084b622957cd"
+    },
+    {
+      "path": "webhook-scripts/lib/p0a-guard.sh",
+      "sha256": "cf35ed83fdc974e1d21c7f0798e51dc01fbfec69de4b471e5da32682de3ae7e4"
+    },
+    {
+      "path": "webhook-scripts/lib/posthog.sh",
+      "sha256": "2c5bbd5359e2e874f821de080277f9dea68ed72222c15d0ebf1a12c8278c63f9"
+    },
+    {
+      "path": "webhook-scripts/local_branch_cleanup.sh",
+      "sha256": "05b30f174b0a0826ba381d6ed3a7d6916d796f5a52dec550b7e8a45e4c3cd046"
+    },
+    {
+      "path": "webhook-scripts/poll-releases.sh",
+      "sha256": "ca47452d2bc97741b209ef147754b63e9e3fa5d253547008065764a3b8b21365"
+    },
+    {
+      "path": "webhook-scripts/reconcile-evolution.sh",
+      "sha256": "f049a79648a7e252ff9b802b36fe4f4ef7af3e86699de6cfd2c02d9a2c31d4e2"
+    },
+    {
+      "path": "webhook-scripts/record-dispatch.sh",
+      "sha256": "82cfec7f315f4ee095ada9627679eaa7b1d4cf4aa1ce1156978705bc7819ac39"
+    },
+    {
+      "path": "webhook-scripts/sync-webhook-scripts.sh",
+      "sha256": "631ce6c857b69bee5f9ad84cc85523378ed3430a287d816480216c0f1e169ef4"
+    },
+    {
+      "path": "webhook-scripts/trigger-ci-droid.sh",
+      "sha256": "86d128c91040bfc17ae1f7890f3e30ac6f8760dc0f3b3b20721b5c8b629f73ae"
+    },
+    {
+      "path": "webhook-scripts/trigger-droid.sh",
+      "sha256": "1bf9418d44543d1a8e86be67ded6587a11a127a00343018c46463aecb576a83f"
+    },
+    {
+      "path": "webhook-scripts/trigger-error-droid.sh",
+      "sha256": "4be01e766858c3e11f36400d02b8ec4c5b306c5ea5288845ed582951b44f4ac2"
+    },
+    {
+      "path": "webhook-scripts/trigger-release.sh",
+      "sha256": "14da1468f781caf68c793d819f41bf54259403c67e95abe5dce24c9a71191b69"
+    },
+    {
+      "path": "webhook-scripts/webhook-hygiene.sh",
+      "sha256": "85cbde0c70cfb72c7bc76a5d64af1296b924e97c5c14b4aec4165a03d078e243"
+    },
+    {
+      "path": "webhook-scripts/wiki-refresh.sh",
+      "sha256": "9da82f00704b9f807d06bd5e97e5f396b002d0435cd28acac8c058d5ab0305a3"
+    },
+    {
+      "path": "webhook-scripts/write-pending-ci.sh",
+      "sha256": "7d2ece41e91931e44237f6ed75061d95f409107fd9fced9542cbbdbedca4e30d"
+    },
+    {
+      "path": "webhook-scripts/write_comment.py",
+      "sha256": "bd47106f0e2c9544fe18e98dc81715d7d023fafa85849bef762472a19c04bcfb"
+    }
+  ],
+  "sha256_of_files_payload": "1a0baccaf0102a51774d26934e95ad3b4da96316114311d3c21f4040a4724dbc",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

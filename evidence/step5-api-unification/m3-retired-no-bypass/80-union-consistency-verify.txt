@@ -1,0 +1,19 @@
+# 80 号件——union 终态一致性复渲染 verify＋计数锁五文件集（VAL-CROSS-001 承载）
+date: 2026-11-25T09:43Z
+tree: a938fce（= main + #853 + #855 + #856 + #857 联合，TOML 声明行合流）
+
+== crosswalk verify（重渲染后逐字节）==
+verify: OK — 11 号件生成段与渲染输出逐字节一致
+VERIFY-EXIT=0
+== crosswalk selftest（六族 CAUGHT）==
+SELFTEST-EXIT=0
+selftest: PASS — 全部已知坏 fixture 经真 verify 路径捕获（CAUGHT）＋clean 对照通过
+== 计数锁五文件集（test-count-locks 同口径五文件）==
+COUNTLOCKS-EXIT=0
+211 passed in 75.97s（/tmp/o7 实测帧，2026-11-25）
+== hardening seal verify（--ref HEAD，union 快照）==
+SEAL-VERIFY-EXIT=0
+verify: OK（16 模块管辖面指纹＋汇总与落盘快照全部一致）
+
+---
+Dated note 2026-11-26（scrutiny 轮2 blocking 处置）：本件为 pre-integration union record（探针树 a27362e@a938fce，非集成终态树）；集成终态 main@e19767d 重导证据见 81-86 号件。历史帧不作废，只标注属性。

@@ -1,0 +1,41 @@
+# key-registry 对账输出（2026-11-21 · VAL-KEY-001 Evidence）
+# 命令口径：gh secret list 实测 ＋ 全仓 secrets.* 词边界 grep（扫描面 .github/actions/scripts/src/substrate/cf）
+
+## gh secret list 实测名单
+  BOARD_TOKEN
+  CCR_READER_TOKEN
+  DISPATCH_STAMP_KEY
+  DISPATCH_TOKEN
+  DROID_REVIEW_RESOLVE_PAT
+  FACTORY_API_KEY
+  GATEWAY_GW_TOKEN
+  GO_GITHUB_RUN_TOKEN
+  LINEAR_API_KEY
+  MERGE_TOKEN
+  WORKER_CI_KEY
+
+## 台账条目数
+  repo_secret 核心=11（收口名单）+platform_builtin 参考 1=12 条
+  dangling_name=8  repo_variable=24  mac_face=9  onepassword_item=13
+
+## gh secret list ↔ 台账（双向一一对应）
+  gh 实测 11 名 ↔ 台账 11 名；差集 gh有账无=[] 账有gh无=[]
+
+## 消费面对账（grep ↔ 台账 consumes 行，零缺漏）
+  BOARD_TOKEN: 精确形态 grep 行命中=7
+  CCR_READER_TOKEN: 精确形态 grep 行命中=2
+  DISPATCH_STAMP_KEY: 精确形态 grep 行命中=3
+  DISPATCH_TOKEN: 精确形态 grep 行命中=25（含蛇形同值形态 8 行）
+  DROID_REVIEW_RESOLVE_PAT: 精确形态 grep 行命中=1
+  FACTORY_API_KEY: 精确形态 grep 行命中=2（含蛇形同值形态 3 行）
+  GATEWAY_GW_TOKEN: 精确形态 grep 行命中=0
+  GO_GITHUB_RUN_TOKEN: 精确形态 grep 行命中=2（含蛇形同值形态 2 行）
+  LINEAR_API_KEY: 精确形态 grep 行命中=3（含蛇形同值形态 1 行）
+  MERGE_TOKEN: 精确形态 grep 行命中=8
+  WORKER_CI_KEY: 精确形态 grep 行命中=2（含蛇形同值形态 4 行）
+  GITHUB_TOKEN: 精确形态 grep 行命中=41
+  合计行引用=精确形态 96＋蛇形同值形态 18；孤儿名（台账未登记的引用名）=[]
+
+## 契约测试
+  pytest tests/test_key_registry_contract.py → 15 passed（schema+完备字段+负对照+零值泄漏扫描）
+  校验结论：_validate 通过＝对账零缺漏（孤儿=0 幽灵=0）

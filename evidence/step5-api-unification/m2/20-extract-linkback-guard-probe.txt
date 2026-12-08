@@ -1,0 +1,18 @@
+mode=full-repo root=/private/tmp/wallprobe-extract-linkback files=1092 refs_scanned=449 resolved(module=217 syszone=875 unresolved=0) violations=2
+RED non-whitelisted-direct-import: scripts/check_pr_ref_consistency.py: from infra_core.engine.evolution_utils import extract_linkback_anchor resolves to src/infra_core/engine/evolution_utils.py owned by M-EVO; consumer M-GOV; symbol(s) extract_linkback_anchor not on M-EVO public API face — registered symbols on this face: none; no whitelist seam M-GOV->M-EVO
+RED non-whitelisted-direct-import: src/infra_core/engine/inflight_cap.py: from infra_core.engine.evolution_utils import extract_linkback_anchor resolves to src/infra_core/engine/evolution_utils.py owned by M-EVO; consumer M-CAP; symbol(s) extract_linkback_anchor not on M-EVO public API face — registered symbols on this face: none; no whitelist seam M-CAP->M-EVO
+RED
+
+=== probe record (2026-11-25, step5 M2 extract_linkback dedup, VAL-M2-003) ===
+GREEN frame: probe tree = git archive HEAD + working-tree check_pr_ref_consistency.py
+  (delegating import at scripts/check_pr_ref_consistency.py:115) + full registry
+  -> violations=0. Authorization path: M-EVO module-level api entries
+  ("infra_core.engine.evolution_utils" + package-level "infra_core.engine"),
+  api-face authorization only; zero direct_connection rows carry M-GOV->M-EVO
+  (verified: no such seam exists in tree; probe tree unchanged).
+RED frame: probe tree with both module-level M-EVO api entries stripped
+  -> exit 1, two non-whitelisted-direct-import findings (guard script line +
+  pre-existing inflight_cap.py caller) — the import is enforcement-covered by
+  the registered api face; no new seam, no whitelist widening.
+Conclusion: delegation rides the registered api face; guard authorization
+  for M-GOV->M-EVO comes from the registry, removable -> red (no self-authorization).

@@ -1,0 +1,52 @@
+{
+  "module": "M-CAP",
+  "paths": [
+    "src/infra_core/engine/inflight_cap.py",
+    ".github/workflows/droid-task.yml",
+    "docs/guides/evolution-inflight-pr-cap.md",
+    "scripts/assert_factory_credits_zero.py",
+    ".github/workflows/droid-frontdoor.yml",
+    "scripts/frontdoor_parse.py",
+    ".github/task/droids/developer.md"
+  ],
+  "file_count": 7,
+  "files": [
+    {
+      "path": ".github/task/droids/developer.md",
+      "sha256": "971f19e8f0c2ad3ae8e7a82e27899bba323d50a5b2aabcd861f582b805bbe431"
+    },
+    {
+      "path": ".github/workflows/droid-frontdoor.yml",
+      "sha256": "ac64d6c1588f1d925ad1db4de39b37977b5eff4d44d7f3acbe195659e46ac4dd"
+    },
+    {
+      "path": ".github/workflows/droid-task.yml",
+      "sha256": "b9ce41239e548d9ff7c1442f3f466b045000cad386a7c4ad7802b76f675c4461"
+    },
+    {
+      "path": "docs/guides/evolution-inflight-pr-cap.md",
+      "sha256": "b3351e80343cbe07840ba9fbdff76d51c6e963ee0e5d766522597d8effe99e42"
+    },
+    {
+      "path": "scripts/assert_factory_credits_zero.py",
+      "sha256": "82fffb97269ac4474aa3dac2c02436061958f4394537460e4d1c4756bb94480b"
+    },
+    {
+      "path": "scripts/frontdoor_parse.py",
+      "sha256": "1e861a677ccde34e498f5b92a65ed2144e82f8fd22912a8ff99fd537bca41ede"
+    },
+    {
+      "path": "src/infra_core/engine/inflight_cap.py",
+      "sha256": "85f28f60c4731df7834034000971b0792df7b7aaa846c25c580237643d5367b4"
+    }
+  ],
+  "sha256_of_files_payload": "ba55896e31cb7129ea637fb7ccdc9796bd436d5ce7e6d93968551c59345f8ed6",
+  "file_errors": [],
+  "test_assets": {
+    "dir": "tests",
+    "tracked": 0,
+    "test_modules": [],
+    "helpers": [],
+    "fixtures": []
+  }
+}

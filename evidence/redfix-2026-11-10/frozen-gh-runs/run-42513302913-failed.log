@@ -1,0 +1,80 @@
+Execute droid task	Validate payload	﻿2026-11-08T19:06:57.6292714Z ##[group]Run set -euo pipefail
+Execute droid task	Validate payload	2026-11-08T19:06:57.6293927Z [36;1mset -euo pipefail[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6294611Z [36;1m# 验证必需字段（值经 env: 传入，脚本零内联表达式）[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6295460Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6296157Z [36;1mif [[ -z "$KIND" || -z "$TASK_ID" || -z "$REPO" ]]; then[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6297219Z [36;1m  echo "::error::Missing required payload fields (kind/task_id/repo)"[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6298124Z [36;1m  exit 1[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6298658Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6299174Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6299864Z [36;1m# 刀0.6 切换点（直狠版裁定 2026-11-06）：白名单仅 github-frontdoor。[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6301102Z [36;1m# 老 kind（linear-gateway/error-gateway）在此拒收——老链断的第一道闸，[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6302155Z [36;1m# 拒绝面单一（本步 fail-closed），Gate A 的 linear-gateway 条件与 inflight[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6303125Z [36;1m# 帽闸的 linear-gateway 条件对新链天然不命中（无老 kind 单可进闸）。[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6304012Z [36;1mif [[ "$KIND" != "github-frontdoor" ]]; then[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6305838Z [36;1m  echo "::error::Invalid kind: $KIND (only github-frontdoor is accepted; linear-gateway/error-gateway retired at the knife06 cutover)"[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6307326Z [36;1m  exit 1[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6307883Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6308392Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6309033Z [36;1m# P8-M2 铸造口校验：repository_dispatch 铸造通道必须有 cast-stamp[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6310009Z [36;1m# （HMAC-SHA256，键=DISPATCH_TOKEN 值，msg=payload 规范形 JSON）。[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6311669Z [36;1m# 只有前门（droid-frontdoor Prepare 步）与空位放行（inflight_cap[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6313169Z [36;1m# dispatch_droid_task）两个持 DISPATCH_TOKEN 的合法铸单方能算出——[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6314407Z [36;1m# 任何绕过前门六道闸直接铸造 github-frontdoor 的 token（无 stamp/[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6315657Z [36;1m# 错 stamp）在此 fail-closed 拒收，身份链强度不再等于最弱的可派发[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6316578Z [36;1m# token。payload 规范形由事件文件（GITHUB_EVENT_PATH）重读，stamp[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6317588Z [36;1m# 键本身从规范形剔除后再计算（铸单侧同构）。[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6318562Z [36;1mpython3 - <<'PY'[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6319920Z [36;1mimport hashlib, hmac, json, os, sys[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6321285Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6322085Z [36;1mtry:[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6323260Z [36;1m    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6325245Z [36;1m        payload = json.load(fh).get("client_payload") or {}[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6326864Z [36;1mexcept Exception as exc:[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6328615Z [36;1m    print(f"::error::cast-stamp: unreadable event payload ({exc})")[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6329585Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6330542Z [36;1mexpected = os.environ.get("P_CAST_STAMP") or ""[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6331442Z [36;1mkey = os.environ.get("P_CAST_KEY") or ""[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6332252Z [36;1mstamp_face = dict(payload)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6333506Z [36;1mstamp_face.pop("cast_stamp", None)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6335397Z [36;1mcanonical = json.dumps(stamp_face, sort_keys=True, separators=(",", ":"))[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6338106Z [36;1mcomputed = hmac.new(key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256).hexdigest()[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6339263Z [36;1mif not expected:[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6340712Z [36;1m    print("::error::cast-stamp: missing cast_stamp — direct casts bypassing the frontdoor gates are rejected (P8-M2)")[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6341971Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6342859Z [36;1mif not key:[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6343913Z [36;1m    print("::error::cast-stamp: DISPATCH_TOKEN unavailable — cannot verify cast authorization")[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6345235Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6345994Z [36;1mif not hmac.compare_digest(computed, expected):[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6347235Z [36;1m    print("::error::cast-stamp: HMAC mismatch — cast not authorized by the DISPATCH_TOKEN holder (P8-M2)")[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6348375Z [36;1m    sys.exit(1)[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6349090Z [36;1mprint("✓ cast-stamp verified (P8-M2 铸造口校验通过)")[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6350786Z [36;1mPY[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6351338Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6351890Z [36;1m# 验证 kind-specific context 字段[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6352674Z [36;1mif [[ "$KIND" == "github-frontdoor" ]]; then[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6353484Z [36;1m  # 前门单必带 role（原案 §3.3；执行器侧纵深校验，前门已先验一轮）[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6354247Z [36;1m  if [[ -z "${P_ROLE:-}" ]]; then[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6355327Z [36;1m    echo "::error::github-frontdoor requires payload.role"[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6356207Z [36;1m    exit 1[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6356761Z [36;1m  fi[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6357274Z [36;1mfi[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6357787Z [36;1m[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6358532Z [36;1mecho "✓ Payload validated: kind=$KIND task_id=$TASK_ID repo=$REPO"[0m
+Execute droid task	Validate payload	2026-11-08T19:06:57.6389361Z shell: /usr/bin/bash -e {0}
+Execute droid task	Validate payload	2026-11-08T19:06:57.6391005Z env:
+Execute droid task	Validate payload	2026-11-08T19:06:57.6391646Z   KIND: linear-gateway
+Execute droid task	Validate payload	2026-11-08T19:06:57.6392259Z   TASK_ID: INFRA-1595
+Execute droid task	Validate payload	2026-11-08T19:06:57.6393016Z   REPO: hdot123/infraro-core
+Execute droid task	Validate payload	2026-11-08T19:06:57.6393741Z   P_ROLE: 
+Execute droid task	Validate payload	2026-11-08T19:06:57.6394278Z   P_ERROR_TYPE: 
+Execute droid task	Validate payload	2026-11-08T19:06:57.6394978Z   P_METHOD: 
+Execute droid task	Validate payload	2026-11-08T19:06:57.6395541Z   P_FAILED_EVENT: 
+Execute droid task	Validate payload	2026-11-08T19:06:57.6396117Z   P_IDENTIFIER: INFRA-1595
+Execute droid task	Validate payload	2026-11-08T19:06:57.6396735Z   P_TEAM_KEY: INFRA
+Execute droid task	Validate payload	2026-11-08T19:06:57.6397519Z   P_TITLE: Create P9 PAT plan evidence for token inventory and convergence
+Execute droid task	Validate payload	2026-11-08T19:06:57.6398410Z   P_CAST_STAMP: 
+Execute droid task	Validate payload	2026-11-08T19:06:57.6400048Z   P_CAST_KEY: ***
+Execute droid task	Validate payload	2026-11-08T19:06:57.6400919Z ##[endgroup]
+Execute droid task	Validate payload	2026-11-08T19:06:57.6681208Z ##[error]Invalid kind: linear-gateway (only github-frontdoor is accepted; linear-gateway/error-gateway retired at the knife06 cutover)
+Execute droid task	Validate payload	2026-11-08T19:06:57.6710145Z ##[error]Process completed with exit code 1.

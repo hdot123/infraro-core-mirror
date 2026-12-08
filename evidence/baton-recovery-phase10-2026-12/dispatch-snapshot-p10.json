@@ -1,0 +1,554 @@
+{
+  "schema": "route-dispatch-baseline/2-phase10",
+  "frozen_at": "2026-12-06T13:24:12+08:00",
+  "repo": "hdot123/infraro-core",
+  "baseline_commit": "7d074aa2947170acd9aae82967e5d7235ad0b28c",
+  "baseline_commit_short": "7d074aa",
+  "generation_command": "python3 $TMPDIR/m10-staging/gen_dispatch_snapshot.py --output <target>",
+  "generation_note": "all metadata derived from git objects at fixed ref; repeated runs are byte-identical",
+  "source_snapshot": {
+    "path": "evidence/route-baseline-phase9-2026-12/dispatch-snapshot.json",
+    "sha256": "1c0c8789b84c22d400dcd531c3ca7dcd3729f410369a8cde82c7ae5b3f2583c2",
+    "baseline_commit": "947906d",
+    "entry_count": 47
+  },
+  "semantics_classes": [
+    "ROUTE-ONLY",
+    "DIRECT-MODEL",
+    "DESCRIPTIVE",
+    "FALLBACK-LITERAL"
+  ],
+  "entry_count": 47,
+  "entries": [
+    {
+      "id": "TD-01",
+      "dispatch_entry": "src/infra_core/engine/inflight_cap.py:979-990",
+      "route_name": "repository_dispatch[droid-task]",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:17",
+      "note": "HMAC cast_stamp fail-closed; no model literal"
+    },
+    {
+      "id": "TD-02",
+      "dispatch_entry": "src/infra_core/engine/inflight_cap.py:887,896",
+      "route_name": "repository_dispatch[droid-task]",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:18",
+      "note": "event_type/kind/task_id only"
+    },
+    {
+      "id": "TD-03",
+      "dispatch_entry": ".github/workflows/droid-frontdoor.yml:468-482",
+      "route_name": "repository_dispatch[droid-task]",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:19",
+      "note": "entrance only; model routing delegated"
+    },
+    {
+      "id": "TD-04",
+      "dispatch_entry": "scripts/frontdoor_parse.py:219-263",
+      "route_name": "repository_dispatch[droid-task]",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:20",
+      "note": "pure parse, no model"
+    },
+    {
+      "id": "TD-05",
+      "dispatch_entry": ".github/workflows/droid-task.yml:649-653",
+      "route_name": "droid exec -m \"$BYOM_MODEL\"",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:21",
+      "note": "route variable passthrough"
+    },
+    {
+      "id": "TD-06",
+      "dispatch_entry": ".github/workflows/droid-task.yml:147-170",
+      "route_name": "repository_dispatch[droid-task]",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:22",
+      "note": "HMAC verify gate"
+    },
+    {
+      "id": "TD-07",
+      "dispatch_entry": ".github/workflows/droid-task.yml:333-337",
+      "route_name": "inflight_cap check (unreachable)",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:23",
+      "note": "defer step dead; release leg still gated by slots_available"
+    },
+    {
+      "id": "TD-08",
+      "dispatch_entry": "webhook-scripts/trigger-droid.sh:933-955",
+      "route_name": "linear-to-droid",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:24",
+      "note": "Mac front door; one-card-one-dispatch ledger"
+    },
+    {
+      "id": "TD-09",
+      "dispatch_entry": "webhook-scripts/trigger-droid.sh:392-413,460-479",
+      "route_name": "route_repo three-level",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:25",
+      "note": "projectNames→default→repos[0]"
+    },
+    {
+      "id": "TD-10",
+      "dispatch_entry": "~/.factory/config/repositories.yml:154-161",
+      "route_name": "repositories.yml",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:26",
+      "note": "external config, no model"
+    },
+    {
+      "id": "TD-11",
+      "dispatch_entry": "webhook-scripts/lib/dispatch-ledger.sh:148,168,200",
+      "route_name": "ledger_claim/dispatch_done",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:27",
+      "note": "dedup after success only; L5 resend does not take claim"
+    },
+    {
+      "id": "TD-12",
+      "dispatch_entry": "src/infra_core/engine/evolution_scanner.py:53-58",
+      "route_name": "evolution→inflight_cap seam",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:28",
+      "note": "Issue cast even at cap"
+    },
+    {
+      "id": "TD-13",
+      "dispatch_entry": ".github/workflows/evolution-scan.yml:16-23",
+      "route_name": "evolution-scan chain",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:29",
+      "note": "description of chain only"
+    },
+    {
+      "id": "TD-14",
+      "dispatch_entry": "~/.factory/webhook/hooks.json:3-4",
+      "route_name": "linear-to-droid (dormant)",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:30",
+      "note": "read id/execute-command only; no value"
+    },
+    {
+      "id": "TD-15",
+      "dispatch_entry": "webhook-scripts/lib/evolution-channel.sh:117-156",
+      "route_name": "evolution_reject_or_pass",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:31",
+      "note": "REJECTED zero droid exec"
+    },
+    {
+      "id": "TD-16",
+      "dispatch_entry": "webhook-scripts/reconcile-evolution.sh:1696-1698",
+      "route_name": "reconcile-evolution resend",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:32",
+      "note": "L5 resend without claim"
+    },
+    {
+      "id": "TD-17",
+      "dispatch_entry": "webhook-scripts/trigger-ci-droid.sh:56,247-261",
+      "route_name": "ci-complete session injection",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-task-dispatch.md:33",
+      "note": "pending-ci file routing"
+    },
+    {
+      "id": "TD-18",
+      "dispatch_entry": "docs/specs/module-capabilities.toml:908-910",
+      "route_name": "events_produced=[\"droid-task\"]",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:34",
+      "note": "registry only"
+    },
+    {
+      "id": "TD-19",
+      "dispatch_entry": "docs/specs/modules.toml:206-217",
+      "route_name": "M-CAP paths registration",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:35",
+      "note": "registry only"
+    },
+    {
+      "id": "TD-20",
+      "dispatch_entry": "docs/governance/gate-ledger.md:85",
+      "route_name": "SYS-GITHUB-OPS/SYS-SCRIPTS (deleted)",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-task-dispatch.md:36",
+      "note": "historical, not running"
+    },
+    {
+      "id": "MR-01",
+      "dispatch_entry": ".github/actions/setup-byom-go-github/action.yml:15,82,131",
+      "route_name": "custom:DeepSeek-V4.1-Flash-Go / dynamic/droid-review",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:50-54",
+      "note": "ruling #7: custom: alias counts as route name"
+    },
+    {
+      "id": "MR-02",
+      "dispatch_entry": "src/infra_core/engine/droid_review/lib/lead_session.sh:23-27",
+      "route_name": "BYOM_MODEL (with fallback literal)",
+      "model_selection_semantics": "FALLBACK-LITERAL",
+      "evidence": "census-model-routing.md:58-59",
+      "note": "lead_session.sh:27 deepseek-v4.1-flash remains failure-surface residue, registration only"
+    },
+    {
+      "id": "MR-03",
+      "dispatch_entry": "webhook-scripts/gateway-patrol.sh:22-23",
+      "route_name": "custom:Hy3-Go-([REDACTED-HOST]) / claude-sonnet-5",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:63-64",
+      "note": "ruling #7 reclassifies both as route names; no overline"
+    },
+    {
+      "id": "MR-04",
+      "dispatch_entry": ".github/workflows/droid-task.yml:651-653",
+      "route_name": "-m \"$BYOM_MODEL\"",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:57",
+      "note": "variable passthrough"
+    },
+    {
+      "id": "MR-05",
+      "dispatch_entry": "src/infra_core/engine/droid_review/run_lead.sh:80,306",
+      "route_name": "-m \"$BYOM_MODEL\"",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:60-61",
+      "note": "variable passthrough"
+    },
+    {
+      "id": "MR-06",
+      "dispatch_entry": "scripts/assert_factory_credits_zero.py:95-113",
+      "route_name": "BYOM-only guard",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:77",
+      "note": "no model literal, credits==0"
+    },
+    {
+      "id": "MR-07",
+      "dispatch_entry": "docs/governance/external-parts-registry.md:21",
+      "route_name": "E4 registry (account1 CF blocked)",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-model-routing.md:32",
+      "note": "account1 token unavailable, pending verification"
+    },
+    {
+      "id": "MR-08",
+      "dispatch_entry": "webhook-scripts/... (CF worker config)",
+      "route_name": "dynamic/droid-review via CF AI Gateway",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:34",
+      "note": "fixed external relay, route name only"
+    },
+    {
+      "id": "MR-09",
+      "dispatch_entry": "CF SYS-CF gh-proxy",
+      "route_name": "GitHub API reverse proxy",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-model-routing.md:35",
+      "note": "SYS-CF is GitHub API relay, unrelated to model routing"
+    },
+    {
+      "id": "MR-01-C1",
+      "dispatch_entry": ".github/workflows/droid-task.yml:278",
+      "route_name": "setup-byom-go-github (with byom-model)",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:85",
+      "note": "call site 1/3"
+    },
+    {
+      "id": "MR-01-C2",
+      "dispatch_entry": ".github/workflows/droid-review-lead.yml:353",
+      "route_name": "setup-byom-go-github (default byom-model)",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:78",
+      "note": "call site 2/3; with: lacks byom-model"
+    },
+    {
+      "id": "MR-01-C3",
+      "dispatch_entry": ".github/workflows/droid-review-lead.yml:746",
+      "route_name": "setup-byom-go-github (default byom-model)",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-model-routing.md:79",
+      "note": "call site 3/3; with: lacks byom-model"
+    },
+    {
+      "id": "ET-01",
+      "dispatch_entry": "webhook-scripts/trigger-droid.sh:249-250",
+      "route_name": "linear-to-droid",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:17",
+      "note": "Mac front door"
+    },
+    {
+      "id": "ET-02",
+      "dispatch_entry": "webhook-scripts/trigger-ci-droid.sh:56,247-261",
+      "route_name": "ci-complete",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:18",
+      "note": "session injection; upstream exa chain retired"
+    },
+    {
+      "id": "ET-03",
+      "dispatch_entry": "webhook-scripts/trigger-release.sh:1696 (via ET-05)",
+      "route_name": "release-gateway",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:19",
+      "note": "active trigger via poll-releases"
+    },
+    {
+      "id": "ET-04",
+      "dispatch_entry": "webhook-scripts/trigger-error-droid.sh:25",
+      "route_name": "error-gateway",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:20",
+      "note": "PostHog error route"
+    },
+    {
+      "id": "ET-05",
+      "dispatch_entry": "webhook-scripts/poll-releases.sh:3",
+      "route_name": "poll-releases",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-event-trigger.md:21",
+      "note": "list polling, no model"
+    },
+    {
+      "id": "ET-06",
+      "dispatch_entry": "~/Library/LaunchAgents/com.factory.poll-releases.plist:12-13",
+      "route_name": "launchd timers",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-event-trigger.md:22",
+      "note": "full set 10 / supplement 7; per-piece judgment only"
+    },
+    {
+      "id": "ET-07",
+      "dispatch_entry": "~/.factory/webhook/hooks.json:3,116,216,296,339,429",
+      "route_name": "webhooks H1-H6",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:23",
+      "note": "id/execute-command only"
+    },
+    {
+      "id": "ET-08",
+      "dispatch_entry": "scripts/board_sync_parse.py:1490-1520",
+      "route_name": "should_auto_merge",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:24",
+      "note": "lane PR → False; no model"
+    },
+    {
+      "id": "ET-09",
+      "dispatch_entry": "scripts/board_sync_parse.py:1507-1512",
+      "route_name": "queue_guard_merge_verdict",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:25",
+      "note": "five verdicts; only MERGE_OK passes"
+    },
+    {
+      "id": "ET-10",
+      "dispatch_entry": "scripts/board_sync_parse.py:497-507,511-546",
+      "route_name": "is_whitelisted / LANE",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:26",
+      "note": "AST sync lock at tests/test_board_sync_workflow.py:5158"
+    },
+    {
+      "id": "ET-11",
+      "dispatch_entry": "docs/architecture.md:232-254",
+      "route_name": "exa.edu.kg chain (retired)",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-event-trigger.md:27",
+      "note": "retired CF Worker/domain; ET-02 Mac leg still running"
+    },
+    {
+      "id": "ET-12",
+      "dispatch_entry": "actions/auto-merge/action.yml:260",
+      "route_name": "gh pr merge --squash --delete-branch",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:28",
+      "note": "current merge executor; not auto-merge.yml:36-49 stage 2"
+    },
+    {
+      "id": "ET-13",
+      "dispatch_entry": ".github/workflows/quality-gate.yml:228,275-293",
+      "route_name": "QG verdict path actions",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:29",
+      "note": "cancel/neutral; no model literal"
+    },
+    {
+      "id": "ET-14",
+      "dispatch_entry": "docs/guides/escape-hatch-do-not-merge.md:1-19",
+      "route_name": "do-not-merge label",
+      "model_selection_semantics": "ROUTE-ONLY",
+      "evidence": "census-event-trigger.md:30",
+      "note": "escape hatch"
+    },
+    {
+      "id": "ET-15",
+      "dispatch_entry": "docs/specs/module-capabilities.toml:527-533",
+      "route_name": "events_consumed [\"*\"]",
+      "model_selection_semantics": "DESCRIPTIVE",
+      "evidence": "census-event-trigger.md:31",
+      "note": "wildcard registration, no model"
+    }
+  ],
+  "file_count": 29,
+  "files": [
+    {
+      "path": ".github/actions/setup-byom-go-github/action.yml",
+      "sha256": "94cf2f375dd89b18f0dfd6fd7d203d8dd8e9c61f4e1336fcb54409d3bdc08740"
+    },
+    {
+      "path": ".github/workflows/droid-frontdoor.yml",
+      "sha256": "ac64d6c1588f1d925ad1db4de39b37977b5eff4d44d7f3acbe195659e46ac4dd"
+    },
+    {
+      "path": ".github/workflows/droid-review-lead.yml",
+      "sha256": "fa8e71cf54f6f3c02cc01692573d2de716ee533e70d291f2c11189ad11f63b38"
+    },
+    {
+      "path": ".github/workflows/droid-task.yml",
+      "sha256": "b9ce41239e548d9ff7c1442f3f466b045000cad386a7c4ad7802b76f675c4461"
+    },
+    {
+      "path": ".github/workflows/evolution-scan.yml",
+      "sha256": "fb91ace6474de1b189dd7e4a20332c4b77cdce0b56be5132362ab404459e70cb"
+    },
+    {
+      "path": ".github/workflows/quality-gate.yml",
+      "sha256": "e59631fed824abe6670f8cc8d6af50a0fdf819fd20adbfa972fa1a1975ec54da"
+    },
+    {
+      "path": "actions/auto-merge/action.yml",
+      "sha256": "b5643ab96f66bb5980af3824f8af0a67c3c6927e3df9f6d84fcea18212bd0061"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "0bfff4825d2bb7dabe2b1c8c71964b21b415d984fad26d1721369935f1c90c81"
+    },
+    {
+      "path": "docs/governance/external-parts-registry.md",
+      "sha256": "4d5092b7fc88d46fc43e49c1e1f634773ab91fd62b7460f5d6a7608e5e0eef57"
+    },
+    {
+      "path": "docs/governance/gate-ledger.md",
+      "sha256": "cfddce88a227a9627815683d0ab0f1a6ba42b70b670e1c234bfbbca63cf624a6"
+    },
+    {
+      "path": "docs/guides/escape-hatch-do-not-merge.md",
+      "sha256": "bdefc065072313af6cb286375085406d354bbc451a46b80660f68415b4163a28"
+    },
+    {
+      "path": "docs/specs/module-capabilities.toml",
+      "sha256": "7c183a6324d1b60348a155ca089092300738acdf4c7509e22ddf229829b4b792"
+    },
+    {
+      "path": "docs/specs/modules.toml",
+      "sha256": "cc2311c404573ae78fe11fee0f6e7749828e779a28378e7acecb328e1764ace8"
+    },
+    {
+      "path": "scripts/assert_factory_credits_zero.py",
+      "sha256": "82fffb97269ac4474aa3dac2c02436061958f4394537460e4d1c4756bb94480b"
+    },
+    {
+      "path": "scripts/board_sync_parse.py",
+      "sha256": "339a5c303606442718b8271df5695081a2c9185a44db4dffb67f60c639875eff"
+    },
+    {
+      "path": "scripts/frontdoor_parse.py",
+      "sha256": "1e861a677ccde34e498f5b92a65ed2144e82f8fd22912a8ff99fd537bca41ede"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/lib/lead_session.sh",
+      "sha256": "53996e5be4fe2ed5e5ab328588fb0db3163fc742f422ab466d34cf2b9c3a6631"
+    },
+    {
+      "path": "src/infra_core/engine/droid_review/run_lead.sh",
+      "sha256": "8b8cb527606146fe675d29f5a0bee7c90266a7204f06fa163689d4c78de3512a"
+    },
+    {
+      "path": "src/infra_core/engine/evolution_scanner.py",
+      "sha256": "39fa3bed9babfd4d8e371876e338cf727c78fcfa63419062916e596eb4e5675b"
+    },
+    {
+      "path": "src/infra_core/engine/inflight_cap.py",
+      "sha256": "85f28f60c4731df7834034000971b0792df7b7aaa846c25c580237643d5367b4"
+    },
+    {
+      "path": "webhook-scripts/gateway-patrol.sh",
+      "sha256": "9c2bd36f6022289f031de9b16ad9a2df0d55b67ce42d755177860637d651e0e5"
+    },
+    {
+      "path": "webhook-scripts/lib/dispatch-ledger.sh",
+      "sha256": "504c399d50d9e1aef63249e35039e1b88e9e29c1bbce85760940a0996b8ee200"
+    },
+    {
+      "path": "webhook-scripts/lib/evolution-channel.sh",
+      "sha256": "ebb8321f8e72bc3e030f693b17112693076a820faec40d51ac87ac10fcbeeeba"
+    },
+    {
+      "path": "webhook-scripts/poll-releases.sh",
+      "sha256": "ca47452d2bc97741b209ef147754b63e9e3fa5d253547008065764a3b8b21365"
+    },
+    {
+      "path": "webhook-scripts/reconcile-evolution.sh",
+      "sha256": "f049a79648a7e252ff9b802b36fe4f4ef7af3e86699de6cfd2c02d9a2c31d4e2"
+    },
+    {
+      "path": "webhook-scripts/trigger-ci-droid.sh",
+      "sha256": "86d128c91040bfc17ae1f7890f3e30ac6f8760dc0f3b3b20721b5c8b629f73ae"
+    },
+    {
+      "path": "webhook-scripts/trigger-droid.sh",
+      "sha256": "1bf9418d44543d1a8e86be67ded6587a11a127a00343018c46463aecb576a83f"
+    },
+    {
+      "path": "webhook-scripts/trigger-error-droid.sh",
+      "sha256": "4be01e766858c3e11f36400d02b8ec4c5b306c5ea5288845ed582951b44f4ac2"
+    },
+    {
+      "path": "webhook-scripts/trigger-release.sh",
+      "sha256": "14da1468f781caf68c793d819f41bf54259403c67e95abe5dce24c9a71191b69"
+    }
+  ],
+  "sha256_of_files_payload": "1c16ac45a07fb62e0c3edaba9e26b10548ec7d9a0402337f6c59bdfae49d3427",
+  "external_faces": [
+    {
+      "path": "~/.factory/config/repositories.yml",
+      "kind": "host-file",
+      "sha256": "e3c4aec3c4545ea68a14fa26d35324d2e94f7caf02b278c0e8cc323adb297cc7",
+      "note": "read-only live measurement at generation time"
+    },
+    {
+      "path": "~/.factory/webhook/hooks.json",
+      "kind": "host-file",
+      "sha256": "a85d8d45b2021e69bb5458a0d71c652fd4268b480027d1045b0d5b7e705547df",
+      "note": "read-only live measurement at generation time"
+    },
+    {
+      "path": "webhook-scripts/...",
+      "kind": "non-file-face",
+      "sha256": null,
+      "note": "cloud/config face, no single host file"
+    },
+    {
+      "path": "CF",
+      "kind": "non-file-face",
+      "sha256": null,
+      "note": "cloud/config face, no single host file"
+    },
+    {
+      "path": "~/Library/LaunchAgents/com.factory.poll-releases.plist",
+      "kind": "host-file",
+      "sha256": "297bfce989cd37071d975a2645976afe9f1e1b36f3235fc864efc1c0d42da8f3",
+      "note": "read-only live measurement at generation time"
+    }
+  ],
+  "file_errors": [],
+  "self_sha256": "3f0a01f1c15fab9d58ad5ec236ab1fb0c57c57d85f34539774337b9935d72769"
+}
